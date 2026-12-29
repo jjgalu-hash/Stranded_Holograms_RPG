@@ -6,11 +6,12 @@ A browser game about building an island and living on it with hologram people. A
 
 | Folder | What it holds |
 | --- | --- |
-| `island/` | The game: `index.html`, the code in `js/`, the character art in `art/` |
+| `island/` | The game: `index.html`, the code in `js/`, the character art in `art/`, the soundtrack in `music/` |
 | `island/art/originals/` | The original character sheets and walk videos, made with Grok |
 | `island/art/tools/` | Scripts that prepare the character art |
 | `download/` | The version players run on their own computer. `BigBangBuilder.zip` is the finished download, the rest is what makes and tests it |
 | `hologram-demo/` | The first test of the hologram look, with Kira's original art and the tools that turn sheets and videos into characters |
+| `music-originals/` | The full-size soundtrack files and the original sound effects code |
 | `pictures/`, `island-previews/` | Screenshots |
 
 ## Run the game from this folder

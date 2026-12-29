@@ -1,6 +1,6 @@
 // Everything placed on the island: what fills which cell, placing, picking, and where people can roll.
 import * as THREE from 'three';
-import {scene, camera, march, U, V3, clamp, canvas, calm} from './core.js';
+import {scene, camera, march, U, V3, clamp, canvas, calm, pane} from './core.js';
 import {ground, mow, rocks, gridAt, near as land, EAST, ZONES} from './island.js';
 import {isSmooth, surface, crown} from './forms.js';
 import {ready, matOf, okMat, badMat, popMat, pickMat} from './shapes.js';
@@ -69,7 +69,7 @@ const lowest = (it, w, d) => { let m = 99; for (let i = 0; i <= w; i += Math.max
 
 /* ---------- what is under the pointer ---------- */
 const ray = new THREE.Raycaster(), v = new V3();
-export const aim = (x, y) => { ray.setFromCamera(new THREE.Vector2(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2), camera); return ray.ray; };
+export const aim = (x, y) => { ray.setFromCamera(new THREE.Vector2(x / pane.w * 2 - 1, 1 - y / innerHeight * 2), camera); return ray.ray; };
 export function look(x, y, leaves = false) {
   const r = aim(x, y), o = r.origin.clone().divideScalar(U); let id, land;
   const hit = march(o, r.direction, 260, (a, b, c, t) => { if (a > -510 && a < 510 && c > -510 && c < 510 && b > -12 && b < 230 && (id = full.get(key(a, b, c)))) return true; r.at(t * U, v); return v.y < Math.max(ground(v.x, v.z), -.05) && (land = true); });

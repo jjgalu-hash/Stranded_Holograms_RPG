@@ -3,6 +3,7 @@ import * as THREE from 'three';
 export const $ = id => document.getElementById(id), TAU = Math.PI * 2, V3 = THREE.Vector3;
 export const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 export const phone = matchMedia('(pointer:coarse)').matches;
+export const pane = {side: 0, get w() { return innerWidth - this.side; }}; // the game's part of the window: the chat panel can take a strip on the right
 export const clamp = THREE.MathUtils.clamp;
 export const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 export const U = .5;                                     // one building cell, in metres

@@ -2,7 +2,7 @@
 # Makes the download from the island's current files. Usage: build.sh <island folder> <output zip>. Needs node, npm and zip.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd); island=$1; out=$2; w=$(mktemp -d); d=$w/BigBangBuilder; mkdir -p "$d/game"
-tar --exclude=./art/originals --exclude=./art/tools -C "$island" -cf - ./index.html ./js ./art | tar -xf - -C "$d/game"
+tar --exclude=./art/originals --exclude=./art/tools -C "$island" -cf - ./index.html ./js ./art ./music | tar -xf - -C "$d/game"
 node "$here/hook.mjs" "$d/game"
 (cd "$w" && npm pack --silent three@0.180.0 @fontsource/saira@6.0.1 >/dev/null && for t in *.tgz; do mkdir "x-$t"; tar xzf "$t" -C "x-$t"; done)
 t=$w/x-three-0.180.0.tgz/package; f=$w/x-fontsource-saira-6.0.1.tgz/package; l=$d/game/lib; mkdir -p "$l/three/addons" "$l/saira"

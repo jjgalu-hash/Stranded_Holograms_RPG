@@ -1,0 +1,65 @@
+// The windows around the island: your party, the news, and the chat. How they stand belongs to this browser, not to the island. Whatever people say is shown as plain text.
+const KEY = 'bigbangbuilder-screen';
+const SLIM = 40, LEAST = 260, GAME = 780; // the folded chat, the narrowest open chat, and the width the game always keeps
+export function desk({$, el, phone, clamp, calm, pane, resize}) {
+  const small = phone || innerWidth < 1000, look = {fold: {party: small, news: small, chat: small, dock: false}, at: null, see: 0, bubbles: true, wide: 0};
+  try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && typeof o === 'object') { for (const k in look.fold) if (typeof o.fold?.[k] === 'boolean') look.fold[k] = o.fold[k]; if (Array.isArray(o.at) && o.at.length === 2 && o.at.every(v => Number.isFinite(v))) look.at = o.at.map(v => clamp(v, 0, 1)); if (Number.isFinite(o.see)) look.see = clamp(o.see, 0, 70); if (o.bubbles === false) look.bubbles = false; if (Number.isFinite(o.wide)) look.wide = clamp(o.wide, 0, 4000); } } catch (e) { }
+  const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(look)); } catch (e) { } }, wins = {}, fresh = {news: 0, chat: 0}, TITLE = {party: 'Party', news: 'News', chat: 'Chat'};
+  const head = k => { const w = wins[k], shut = look.fold[k], n = fresh[k]; w.root.classList.toggle('shut', shut); w.title.textContent = TITLE[k] + (k === 'party' && w.count > 1 ? ` (${w.count})` : '') + (shut && n ? `, ${n} new` : ''); w.fold.textContent = shut ? '+' : '–'; w.fold.setAttribute('aria-expanded', !shut); w.fold.setAttribute('aria-label', (shut ? 'Open ' : 'Fold ') + TITLE[k].toLowerCase()); };
+  function fold(k, shut) { look.fold[k] = shut; if (!shut && k !== 'dock' && innerWidth <= 760) for (const o in TITLE) if (o !== k && !look.fold[o]) { look.fold[o] = true; head(o); } /* one at a time on a phone */ keep(); if (k === 'dock') return dock(); if (!shut) fresh[k] = 0; head(k); if (!shut && wins[k].list) wins[k].list.scrollTop = k === 'chat' ? 1e9 : 0; }
+  for (const k in TITLE) { const root = $(k + 'win'), w = wins[k] = {root, title: root.querySelector('b'), fold: root.querySelector('.fold'), list: root.querySelector('.list'), css: '', count: 0}; w.fold.onclick = e => { e.stopPropagation(); fold(k, !look.fold[k]); }; if (k !== 'party') root.querySelector('.top').onclick = () => { if (look.fold[k]) fold(k, false); }; head(k); }
+  const dock = () => { document.body.classList.toggle('dockfold', look.fold.dock); $('dockopen').hidden = !look.fold.dock; }; $('dockfold').onclick = () => fold('dock', true); $('dockopen').onclick = () => fold('dock', false); dock();
+
+  /* the party window goes wherever it is dragged */
+  { const w = wins.party.root, top = w.querySelector('.top'); let from = null;
+    top.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; const r = w.getBoundingClientRect(); from = [e.clientX - r.left, e.clientY - r.top, e.clientX, e.clientY, false]; top.setPointerCapture(e.pointerId); });
+    top.addEventListener('pointermove', e => { if (!from) return; if (!from[4] && Math.hypot(e.clientX - from[2], e.clientY - from[3]) < 6) return; from[4] = true; look.at = [clamp((e.clientX - from[0]) / Math.max(1, pane.w - w.offsetWidth), 0, 1), clamp((e.clientY - from[1]) / Math.max(1, innerHeight - w.offsetHeight), 0, 1)]; });
+    const up = e => { if (!from) return; const moved = from[4]; from = null; if (moved) keep(); else if (e.type === 'pointerup' && look.fold.party) fold('party', false); }; top.addEventListener('pointerup', up); top.addEventListener('pointercancel', up); }
+
+  /* the chat takes the whole right side, as wide as its edge is dragged; on a small screen it opens over the game instead */
+  const docks = () => innerWidth >= GAME + LEAST + 20, chatWide = () => Math.round(clamp(look.wide || clamp(innerWidth * .24, 280, 380), LEAST, innerWidth - GAME));
+  { const grip = $('chatgrip'); let off = null; const set = v => { look.wide = clamp(v, LEAST, Math.max(LEAST, innerWidth - GAME)); };
+    grip.addEventListener('pointerdown', e => { off = innerWidth - e.clientX - chatWide(); grip.setPointerCapture(e.pointerId); grip.classList.add('held'); e.preventDefault(); });
+    grip.addEventListener('pointermove', e => { if (off !== null) set(innerWidth - e.clientX - off); });
+    const up = () => { if (off === null) return; off = null; grip.classList.remove('held'); keep(); }; grip.addEventListener('pointerup', up); grip.addEventListener('pointercancel', up);
+    grip.addEventListener('keydown', e => { const d = {ArrowLeft: 20, ArrowRight: -20}[e.key]; if (!d) return; e.preventDefault(); e.stopPropagation(); set(chatWide() + d); keep(); }); }
+  const put = (w, css) => { if (w.css !== css) w.root.style.cssText = w.css = css; };
+  function arrange({on, party, news}) { // every frame, but it only touches the page when something changed
+    const side = on && docks() ? (look.fold.chat ? SLIM : chatWide()) : 0; if (pane.side !== side) { pane.side = side; $('stage').style.right = side + 'px'; wins.chat.root.classList.toggle('docked', side > 0); resize(); if (!look.fold.chat) $('chatgrip').setAttribute('aria-valuenow', side); }
+    const W = pane.w, tight = W <= 760, touch = tight || document.body.classList.contains('touch'), edge = tight ? 10 : 16, kira = $('kira').offsetHeight, low = $('dock').offsetHeight, p = wins.party, n = wins.news, c = wins.chat, show = (w, v) => { if (w.root.hidden === v) w.root.hidden = !v; };
+    show(p, on && party); show(n, on && news); show(c, on); document.body.classList.toggle('partyopen', on && party && !look.fold.party); if (!on) return; let y = kira ? edge + kira + 8 : edge;
+    if (look.at) put(p, `left:${Math.round(look.at[0] * (W - p.root.offsetWidth))}px;top:${Math.round(look.at[1] * (innerHeight - p.root.offsetHeight))}px`); else { put(p, `left:${edge}px;top:${y}px`); if (party) y += p.root.offsetHeight + 8; }
+    const beside = W >= 1290 || !low, foot = (beside ? 16 : low + 28 + ($('fight').hidden ? 0 : $('fight').offsetHeight + 8)) + 'px';
+    put(n, touch ? `left:${edge}px;top:${y}px` : `left:16px;bottom:${foot}`);
+    put(c, side ? `right:${-side}px;width:${side}px` : !touch ? `right:16px;bottom:${foot}` : look.fold.chat ? `right:${edge}px;top:${$('side').offsetTop + $('side').offsetHeight + ($('side').offsetHeight ? 8 : 0)}px` : `right:${edge}px;bottom:${low + (low ? 24 : 10)}px;z-index:4;width:min(400px,calc(100% - ${edge * 2}px))`);
+  }
+
+  /* who is with you */
+  let seen = ''; const rows = {};
+  function party(l, open) { // l: [{name, shown, face, about, hp, max, shield, note}]
+    const w = wins.party, k = l.map(m => m.name + m.shown + m.about + m.face.length).join(); if (seen !== k) { seen = k; w.count = l.length; for (const n in rows) delete rows[n];
+      w.list.replaceChildren(...l.map(m => { const bar = el('div', {className: 'hp'}, el('i'), el('u')), note = el('small'), b = el('button', {className: 'mate', onclick: open}, el('img', {src: m.face, alt: ''}), el('span', {}, el('b', {textContent: m.shown}), note, bar)); rows[m.name] = {bar, note, m}; return b; }), el('button', {textContent: l.length > 1 ? 'Change party' : 'Invite somebody', onclick: open})); head('party'); }
+    for (const m of l) { const r = rows[m.name], css = m.hp / m.max * 100, t = m.note || m.about; if (r.note.textContent !== t) r.note.textContent = t; if (r.was !== css + '/' + m.shield) { r.was = css + '/' + m.shield; r.bar.firstChild.style.width = css + '%'; r.bar.lastChild.style.width = Math.min(100, m.shield / m.max * 100) + '%'; r.bar.classList.toggle('low', css < 35); r.bar.title = `${Math.round(m.hp)} of ${m.max}`; } }
+  }
+
+  /* what happened, newest first */
+  const item = e => el('p', {}, el('small', {textContent: e.day}), el('span', {textContent: e.s})), none = el('p', {className: 'none', textContent: 'Nothing yet. Births, couples, elections and discoveries show up here.'});
+  const news = {all(l) { wins.news.list.replaceChildren(...(l.length ? l.map(item) : [none])); }, add(e) { none.remove(); const b = wins.news.list; b.prepend(item(e)); while (b.children.length > 200) b.lastChild.remove(); if (look.fold.news) { fresh.news++; head('news'); } }};
+
+  /* who said what to whom */
+  const log = wins.chat.list, to = $('chatto'), box = $('chatbox'), hint = $('chatnow'), empty = el('p', {className: 'none', textContent: 'What people say to you ends up here. Pick somebody and write to them, wherever they are.'}); let mine = () => '';
+  const said = e => { const other = e.who === mine() ? e.to : e.who; return el('p', {}, el('button', {textContent: `${e.who} → ${e.to}:`, title: 'Write to ' + other, onclick: () => { choose(other); box.focus(); }}), el('span', {textContent: ' ' + e.s})); };
+  const choose = n => { if ([...to.options].some(o => o.value === n)) { to.value = n; to.onchange(); return true; } return false; };
+  const chat = {
+    all(l) { log.replaceChildren(...(l.length ? l.map(said) : [empty])); log.scrollTop = 1e9; },
+    add(e) { empty.remove(); const end = log.scrollHeight - log.scrollTop - log.clientHeight < 60; log.append(said(e)); while (log.children.length > 200) log.firstChild.remove(); if (end || e.who === mine()) log.scrollTop = 1e9; if (look.fold.chat && e.who !== mine()) { fresh.chat++; head('chat'); } },
+    people(l) { const k = l.map(o => o[0] + o[1]).join('|'); if (to.dataset.k === k) return; to.dataset.k = k; const was = to.value; to.replaceChildren(el('option', {value: '', textContent: 'New message to…'}), ...l.map(([v, t]) => el('option', {value: v, textContent: t}))); to.value = l.some(o => o[0] === was) ? was : ''; to.onchange(); },
+    say(t) { if (hint.textContent !== t) hint.textContent = t; hint.hidden = !t; }, choose, get to() { return to.value; }, get writing() { return document.activeElement === box || document.activeElement === to || !!box.value; },
+    start(who, send, picked) { mine = who; to.onchange = () => { $('chatsend').disabled = !to.value; box.placeholder = to.value ? 'Write to ' + to.value : 'Pick somebody first'; picked(to.value); }; to.onchange(); $('chatform').onsubmit = e => { e.preventDefault(); if (to.value && box.value.trim() && send(to.value, box.value)) box.value = ''; }; },
+  };
+
+  /* Options > Settings > Screen */
+  const bubbles = () => { document.documentElement.style.setProperty('--solid', 100 - look.see + '%'); $('seenow').textContent = look.see ? look.see + '%' : 'Off'; $('see').value = look.see; $('bubbles').checked = look.bubbles; document.body.classList.toggle('nobubbles', !look.bubbles); };
+  $('see').oninput = () => { look.see = clamp(+$('see').value, 0, 70); bubbles(); keep(); }; $('bubbles').onchange = () => { look.bubbles = $('bubbles').checked; if (!look.bubbles) fold('chat', false); bubbles(); keep(); }; $('winback').onclick = () => { look.at = null; keep(); }; bubbles();
+  return {look, fold, arrange, party, news, chat};
+}

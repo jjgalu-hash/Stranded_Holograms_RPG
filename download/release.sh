@@ -2,7 +2,7 @@
 # Repackage from the live island, test, and only then replace the download. Work folder: /root/w
 set -uo pipefail; W=/root/w; P=/mnt/project-files/download; cd $W
 rm -rf live run; mkdir live run; tar --exclude=./art/originals --exclude=./art/tools -C /mnt/project-files/island -cf - . | tar -xf - -C live
-dl/build.sh $W/live $W/BigBangBuilder.zip && (cd run && unzip -q ../BigBangBuilder.zip) && diff -rq live/js run/BigBangBuilder/game/js || exit 1
+dl/build.sh $W/live $W/BigBangBuilder.zip && (cd run && unzip -q ../BigBangBuilder.zip) && diff -rq live/js run/BigBangBuilder/game/js && diff -rq live/music run/BigBangBuilder/game/music || exit 1
 cd test; node t.mjs || exit 1; rm -rf ../run/BigBangBuilder/pictures web port; cp -r ../run/BigBangBuilder/game web; sed -i '/src="bridge.js"/d' web/index.html
 node t.mjs serve > serve.log 2>&1 & S=$!; python3 -m http.server 8123 --bind 127.0.0.1 -d web >/dev/null 2>&1 & H=$!; sleep 1.5
 timeout 100 node b.mjs > b.out 2>&1 & B=$!; timeout 100 node m.mjs > m.out 2>&1 & M=$!; wait $B; b=$?; wait $M; m=$?; kill $S $H

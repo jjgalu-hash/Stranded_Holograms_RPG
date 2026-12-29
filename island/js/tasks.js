@@ -41,7 +41,7 @@ export function cleanPlan(text, can) {
       for (let k = 0; k < n; k++) { if (pieces >= LIMIT.pieces) { cut = true; break; } pieces++; steps.push({act, shape: s, at: [int(at[0] + gap[0] * k, -LIMIT.reach, LIMIT.reach), int(at[1] + gap[1] * k, -LIMIT.reach, LIMIT.reach)], turn, stack}); }
     } else cut = true;
   }
-  return {joins: own(o, 'joins'), steps, pieces: pieces + homes, done: plain(own(o, 'done'), 200), cut};
+  return {joins: own(o, 'joins'), come: own(o, 'come') === true, party: own(o, 'party') === true, steps, pieces: pieces + homes, done: plain(own(o, 'done'), 200), cut};
 }
 // a spec as the Library stores it
 export function cast(s, fill, pack) {
