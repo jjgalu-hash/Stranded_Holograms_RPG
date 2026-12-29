@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>BigBangBuilder island</title>
+<meta name="claude:search" content="A 3D building game on a small island at sunset. You make cubes from 1x1x1 up to 16x16x16, carve pieces out of them, make boxes, pyramids, spheres, ovoids and donuts, grow and plant trees, keep every shape in a 3D Library, and place them in the world. Everyone rides a rolling ball in a glass capsule and can roll over and through what you build, while Kira suggests the next step. People take jobs as farmers, foresters, cooks, carpenters, shopkeepers and builders, earn coins and eat, and you can harvest, craft and trade in the town too. You choose which of eight hologram people to play, or create your own from a picture of five views, and the others wander the island and talk when you roll up to them. Signed-in players can wake them up so Claude speaks for them, recruit them, and give them building tasks in plain words, including homes and a whole village. The people make friends and rivals, form families, raise children, build and furnish the homes they need on two islands, come back as stars reborn, and each has a family tree.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0d1f24;--panel:#12292e;--well:#0b1c20;--line:#3b5a5e;--ink:#f6ece0;--soft:#b9c9c6;--hot:#ff8a5c}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.4 Saira,"Segoe UI",sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;outline-offset:-4px}
+h1,h2,p{margin:0}
+button,input{font:inherit;color:var(--ink)}
+button{font-size:15px;background:none;border:1px solid var(--line);border-radius:9px;min-height:44px;padding:0 14px;cursor:pointer;white-space:nowrap}
+button:hover{border-color:var(--soft)}
+button[aria-pressed=true]{background:var(--ink);color:#12292e;border-color:var(--ink)}
+button.go{background:var(--hot);border-color:var(--hot);color:#23120b;font-weight:600}
+button.go:hover{background:#ffa07a}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+.panel{position:fixed;background:var(--panel);border-radius:14px}
+#kira{left:16px;top:16px;width:min(400px,calc(100% - 32px - 104px));padding:12px 16px}
+#kira h1{font-size:18px;line-height:1.2;font-weight:600}
+#kira p{font-size:16px}
+#prog{height:4px;border-radius:2px;background:var(--well);margin-top:10px;overflow:hidden}
+#prog i{display:block;height:100%;width:0;background:var(--hot);transition:width .4s}
+#more{position:fixed;right:16px;top:16px;background:var(--panel)}
+#menu{right:16px;top:68px;width:min(340px,calc(100% - 32px));padding:14px 16px;z-index:5;max-height:calc(100% - 84px);overflow:auto}
+#menu dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0 0 12px;font-size:15px}
+#menu dt{color:var(--soft)}#menu dd{margin:0}
+#menu .row{display:grid;gap:8px}
+#dock{left:50%;bottom:16px;transform:translateX(-50%);width:min(920px,calc(100% - 24px));padding:12px}
+#act{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+#act div{flex:1 1 180px;line-height:1.25}
+#act b{font-weight:600;display:block}#act span{font-size:14px;color:var(--soft)}
+#act span.bad{color:#ff9c86}
+#shelf{display:flex;gap:12px;align-items:stretch}
+#shelf>button{flex:none;min-height:92px;padding:0 18px;font-size:16px}
+#lib{display:flex;gap:8px;overflow-x:auto;flex:1;scrollbar-width:thin;scrollbar-color:var(--line) transparent;align-items:center;padding:2px}
+#lib p{color:var(--soft);font-size:15px;padding:0 4px;max-width:44ch}
+.item{flex:none;width:88px;height:88px;padding:0;background:var(--well);border-color:transparent;overflow:hidden;position:relative}
+.item img{width:62px;height:62px;display:block;margin:2px auto 0;pointer-events:none}
+.item span{display:block;font-size:13px;line-height:1.2;padding:0 5px 4px;overflow:hidden;text-overflow:ellipsis}
+.item[aria-pressed=true]{background:#1d434b;color:var(--ink);border-color:var(--hot)}
+#bench{right:16px;top:76px;bottom:16px;width:320px;padding:16px;display:flex;flex-direction:column;gap:12px;overflow:auto}
+#bench>*{flex:none}
+#bench h2{font-size:20px;line-height:1.1;font-weight:600}
+.line{display:flex;gap:8px;align-items:center}
+.line>span:first-child{flex:1;font-size:15px}
+.step{display:flex;align-items:center;gap:4px}
+.step button{width:44px;padding:0;font-size:20px}
+.step output{min-width:62px;text-align:center;font-size:15px}
+#size{font-size:26px;font-weight:600;min-width:130px;flex:1}
+#kinds{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+#kinds button{padding:0;border-color:transparent;background:var(--well)}
+#kinds button[aria-checked=true]{background:var(--ink);color:#12292e}
+#kinds svg{display:block;width:26px;height:26px;margin:auto;fill:none;stroke:currentColor;stroke-width:1.500;stroke-linejoin:round;stroke-linecap:round}
+#dims{display:grid;gap:8px}
+#mats{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+#mats button{padding:0;height:44px;border:2px solid transparent;background-clip:padding-box}
+#mats button[aria-checked=true]{outline:2px solid var(--ink);outline-offset:1px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#facts,#doornote{font-size:15px;color:var(--soft)}#pass{margin-top:10px;font-size:14px}
+#name{width:100%;min-height:44px;border-radius:9px;border:1px solid var(--line);background:var(--well);padding:0 12px;font-size:16px;user-select:text;-webkit-user-select:text}
+#oakself{margin:-6px 0 16px}
+#oak{position:fixed;inset:0;z-index:8;background:#071319;overflow:hidden}#oakstage{position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}#oakstage:active{cursor:grabbing}#oakart{position:absolute;inset:0;width:100%;height:100%}#oakworld{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0}
+#oak header{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:16px;pointer-events:none}#oak header button{pointer-events:auto;background:var(--panel)}#oak h2{font-size:26px;line-height:1.1;font-weight:600}#oaksum{color:var(--soft);font-size:15px;margin-top:4px}
+.leaf{position:absolute;width:84px;height:84px;margin:-42px 0 0 -42px;padding:0;min-height:0;border:0;border-radius:50%;overflow:visible;touch-action:none;transition:opacity .25s}.leaf i{position:absolute;inset:0;border-radius:50%;padding:4px;box-shadow:0 0 22px color-mix(in srgb,var(--glow) 60%,transparent)}.leaf img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:50% 12%;background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--glow) 42%,#0d2830),#0a1d24);pointer-events:none}.leaf span{color:var(--ink);position:absolute;top:calc(100% + 5px);left:50%;transform:translateX(-50%) scale(var(--text,1));transform-origin:50% 0;font-size:14px;font-weight:500;white-space:nowrap;text-shadow:0 1px 4px #000,0 0 8px #000}
+.leaf.root{width:100px;height:100px;margin:-50px 0 0 -50px}.leaf.kid{width:66px;height:66px;margin:-33px 0 0 -33px}.leaf.star img{filter:grayscale(.85) brightness(.75)}.leaf.star i{opacity:.72}.leaf.star::after,.leaf.grave::after{content:"★";position:absolute;right:-2px;top:-4px;font-size:22px;line-height:1;color:#ffe7a6;text-shadow:0 0 10px #ffd36b}.leaf.grave::after{content:"✿";color:#ffb48a}.leaf.warm i{box-shadow:0 0 26px #ff9a5c}#oakworld.far .leaf:not(.root) span{display:none}#oakworld.picked .leaf{opacity:.22}#oakworld.picked .leaf.kin{opacity:1}#oakworld.picked .leaf.kin span{display:block}.leaf[aria-pressed=true] i{box-shadow:0 0 0 4px #fff,0 0 34px var(--glow)}.leaf:focus-visible{outline:3px solid #fff;outline-offset:6px}
+#oakworld.grow .leaf{animation:leaf .7s cubic-bezier(.2,1.3,.4,1) var(--late) backwards}@keyframes leaf{from{opacity:0;transform:scale(.2)}}
+#oakcard{left:16px;bottom:16px;width:min(360px,calc(100% - 32px));max-height:calc(100% - 120px);overflow:auto;padding:16px;z-index:1}#oakcard :is(h3,p){margin:0}#oakcard h3{font-size:22px;font-weight:600;line-height:1.15}#oakcard p{margin-top:4px;font-size:15px}#oakcard p.quiet{color:var(--soft)}.blood{display:flex;height:10px;border-radius:5px;overflow:hidden;margin:12px 0 6px}#oakcard .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}#oakcard .row span{flex:0 0 100%;color:var(--soft);font-size:14px}#oakcard .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+#oakzoom{position:absolute;right:16px;bottom:16px;display:flex;flex-direction:column;gap:8px}#oakzoom button{background:var(--panel);min-width:48px;padding:0 10px}#oakzoom button:not(:last-child){font-size:22px}@media(max-width:700px){#oakcard{max-height:42%;left:10px;bottom:10px;width:calc(100% - 20px)}#oak:has(#oakcard:not([hidden])) #oakzoom{display:none}#oak h2{font-size:21px}#oak header{padding:12px}}
+#save{margin:auto 0 -16px;padding-bottom:16px;display:grid;grid-template-columns:1fr auto;gap:8px;position:sticky;bottom:-16px;background:var(--panel)}
+#toast{position:fixed;left:50%;bottom:190px;transform:translateX(-50%);background:var(--ink);color:#12292e;border-radius:9px;padding:9px 16px;font-size:15px;max-width:calc(100% - 32px);pointer-events:none}
+#tags span{position:absolute;left:0;top:0;pointer-events:none;background:var(--panel);border-radius:8px;padding:3px 11px;font-size:16px;font-weight:600}
+.talk form{display:flex;gap:6px;margin:0 0 8px}.talk input{flex:1;min-height:44px;border-radius:9px;border:1px solid #a9b3ac;background:#fff;color:#12292e;padding:0 10px;font-size:16px;user-select:text;-webkit-user-select:text}
+.talk form button{background:#12292e;color:var(--ink);border-color:#12292e}
+.acts{display:flex;flex-wrap:wrap;gap:6px}.talk small{display:block;font-size:13px;line-height:1.3;margin-top:7px;color:#41565a}
+.talk p{max-height:30vh;overflow:auto;overflow-wrap:anywhere}
+#menu h2{font-size:17px;font-weight:600;margin:16px 0 4px}#menu .two{margin-bottom:8px}#menu [role=radio][aria-checked=true]{outline:2px solid var(--ink);outline-offset:-2px}#robots{display:grid;gap:8px}#robots label{display:grid;grid-template-columns:24px 1fr;gap:12px;align-items:center;min-height:48px;padding:8px 12px;border:1px solid #45636a;border-radius:9px;cursor:pointer}#robots input{width:22px;height:22px;margin:0;accent-color:#ff8a5c}#robots b{display:block;font-weight:600}#robots small{display:block;font-size:14px;color:var(--soft);line-height:1.3}#mindnote,#islenote,#robotnote,#romnote{font-size:14px;color:var(--soft);margin-bottom:10px}
+#self{left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;padding:20px 22px;z-index:6}
+#self h3{font-size:17px;font-weight:600;margin:4px 0 8px}:is(#tree,.tree){display:grid;gap:8px;margin-bottom:16px}:is(#tree,.tree)>div{display:grid;grid-template-columns:104px 1fr;gap:8px;align-items:start}:is(#tree,.tree)>div>span{color:var(--soft);font-size:14px;padding-top:9px}:is(#tree,.tree)>div>div{display:flex;flex-wrap:wrap;gap:6px}:is(#tree,.tree) button{min-height:38px;padding:0 11px;font-size:15px}:is(#tree,.tree) button:disabled{opacity:1;color:var(--soft);border-style:dashed}:is(#tree,.tree) .self{border-color:var(--ink);font-weight:600}#self .two{flex-wrap:wrap}#work{margin-bottom:16px}#worknow{margin:0 0 8px}#jobs{display:flex;flex-wrap:wrap;gap:6px}#jobs button{min-height:40px;padding:0 12px;font-size:15px}#jobs button[aria-pressed=true]{border-color:var(--ink);font-weight:600}
+#side{position:fixed;width:max-content;right:16px;top:66px;display:flex;flex-direction:column;align-items:flex-end;gap:8px;z-index:2;pointer-events:none}#side .panel{position:static}#poll{pointer-events:auto;padding:0 14px;min-height:44px;font-size:15px}body.trading #poll{display:none}.stand{display:flex;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid #ffffff1c}.stand img{width:54px;height:64px;object-fit:cover;border-radius:8px;background:var(--well);flex:none}.stand>div{flex:1}.stand>.btns{flex:none;display:flex;gap:6px}.stand b{font-size:17px;font-weight:600}#board .stand p{margin:2px 0 0;color:var(--soft);font-size:15px;line-height:1.35}.stand button{flex:none;min-width:84px}.stand button[aria-pressed=true]{background:var(--ink-on,#f6ecdf);color:#10201f}#boardbody p.quiet{color:var(--soft);font-size:15px;margin-top:10px}.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}.plans button{text-align:left;padding:10px 12px;display:flex;flex-direction:column;gap:2px}.plans small{color:var(--soft);font-size:14px;line-height:1.3;white-space:normal}details{margin-top:12px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+#bag{padding:7px 12px;font-size:15px;max-width:min(300px,calc(100% - 32px));pointer-events:none;text-align:right}#deed{position:fixed;left:50%;bottom:180px;transform:translateX(-50%);padding:0 20px;min-height:48px;font-size:17px;z-index:3}
+body.trading #bag,body.trading #deed{display:none}#trade{right:16px;top:66px;width:min(420px,calc(100% - 32px));max-height:calc(100% - 250px);overflow:auto;padding:16px 18px;z-index:4}#trade h2{font-size:22px;font-weight:600;line-height:1.1}#tradewho,#tradebag{color:var(--soft);font-size:15px;margin:4px 0 10px}#traderows{display:grid;gap:10px}#traderows>div{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#traderows p{flex:1 1 150px;margin:0}#traderows small{display:block;color:var(--soft);font-size:14px}#traderows button{min-height:44px;padding:0 12px;font-size:15px}#traderows button:disabled{opacity:.45}#tradebag{margin-top:12px}#tradeclose{width:100%}:is(#tabs,.ties){display:grid;gap:10px;margin-bottom:16px}:is(#tabs,.ties) p{margin:0}:is(#tabs,.ties) small{color:var(--soft);font-size:14px}:is(#tabs,.ties) .bar{display:block;position:relative;height:6px;margin:5px 0 3px;border-radius:3px;background:rgba(255,255,255,.14)}:is(#tabs,.ties) .bar i{position:absolute;top:0;bottom:0;border-radius:3px;background:#7fd8c8}:is(#tabs,.ties) .bar i.low{background:#ff8a5c}#csex button[aria-checked=true]{border-color:var(--ink);font-weight:600}
+#self h2{font-size:26px;line-height:1.1;font-weight:600}:is(#self,#board .sheet) dl{margin:14px 0}:is(#self,#board .sheet) dt{color:var(--soft);font-size:14px;margin-top:10px}:is(#self,#board .sheet) dd{margin:0;overflow-wrap:anywhere}#self .go{width:100%;margin-top:8px}
+#kira{z-index:3}#tags{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.bubble{position:absolute;left:0;top:0;width:max-content;max-width:min(320px,calc(100vw - 24px))}
+.bubble button{pointer-events:auto}
+.talk{pointer-events:auto;background:var(--ink);color:#12292e;border-radius:14px;padding:8px 12px 10px 14px}
+.talk .head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.talk b{font-size:16px;font-weight:600}.talk p{font-size:16px;line-height:1.35;margin:0 0 8px}
+.talk button{color:#12292e;border-color:#a9b3ac}.talk button:hover{border-color:#12292e}
+.talk .fold{border:0;width:44px;margin:-4px -8px -4px 0;padding:0;font-size:22px}
+.chip{background:var(--ink);color:#12292e;border:0;font-weight:600}
+#wake{position:fixed;left:50%;top:50%;transform:translateX(-50%);background:var(--ink);color:#12292e;z-index:4}
+.picking #kira,.picking #dock,.picking #more,.picking #tags,.picking #wake{display:none}
+#pick{left:50%;top:50%;transform:translate(-50%,-50%);width:min(760px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;padding:22px 24px 24px;z-index:6}
+#pick h2{font-size:32px;line-height:1.05;font-weight:600}#note{color:var(--soft);margin:6px 0 16px}
+#cast{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+#cast button{padding:8px 0 0;height:auto;overflow:hidden;background:linear-gradient(var(--well) 40%,color-mix(in srgb,var(--tint) 45%,var(--well)));border:2px solid transparent;color:var(--ink);font-size:17px;font-weight:600}
+#cast img{display:block;width:auto;height:min(168px,20vh);max-width:100%;object-fit:cover;object-position:top;margin:auto}
+#cast span{display:block;padding:7px 2px 9px;background:var(--well)}
+#cast button:hover,#cast button[aria-pressed=true]{border-color:var(--tint)}
+#cast .new{display:flex;flex-direction:column;border:2px dashed var(--soft)}#cast .new b{flex:1;display:grid;place-content:center;font-size:44px;font-weight:400;min-height:90px}
+#create{left:50%;top:50%;transform:translate(-50%,-50%);width:min(640px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;padding:22px 24px;z-index:7}
+#create h2{font-size:28px;line-height:1.1;font-weight:600;margin-bottom:12px}#create h3{font-size:17px;font-weight:600;margin:20px 0 6px}#create label{display:block;font-size:15px;color:var(--soft);margin:12px 0 5px}.soft{color:var(--soft);font-size:15px;margin-bottom:8px}
+#create input,#create textarea{width:100%;min-height:44px;font:inherit;font-size:16px;color:var(--ink);background:var(--well);border:1px solid #45636a;border-radius:9px;padding:10px 12px;user-select:text;-webkit-user-select:text;resize:vertical}
+#ctints{display:flex;gap:8px;flex-wrap:wrap}#ctints button{width:44px;height:44px;padding:0;border:3px solid transparent;border-radius:50%}#ctints button[aria-checked=true]{border-color:var(--ink)}
+#cprompt{font-size:14px;line-height:1.4;max-height:130px;overflow:auto;background:var(--well);border-radius:9px;padding:10px 12px;margin-bottom:8px;user-select:text;-webkit-user-select:text;overflow-wrap:anywhere}
+#cerr{min-height:22px;margin:8px 0;color:#ffb99a}#cviews{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}#cviews figure{margin:0;background:var(--well);border-radius:9px;text-align:center;font-size:12px;padding-bottom:6px}#cviews canvas{position:static;width:100%;height:auto;display:block}#cway{margin-top:10px}
+#cgo{width:100%;margin-top:18px}#cclose{width:100%;margin-top:8px}#cmine{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.mixing{display:grid;grid-template-columns:1fr 1fr auto;gap:8px}#create select{min-height:44px;min-width:0;font:inherit;color:var(--ink);background:var(--well);border:1px solid #45636a;border-radius:9px;padding:0 10px}#create [role=radio][aria-checked=true]:not(#ctints *){outline:2px solid var(--ink);outline-offset:-2px}
+#create .two button,#create .three button{white-space:normal;padding:8px;line-height:1.2;min-width:0}
+#create:not(.many) #cpile,#create.many :is(#cwho,#cshow,#cpair,#cadd,#cdress,#cgo,#cmine){display:none}#cpile{margin-top:14px}#cmanynow{margin:12px 0 0;min-height:1.3em}#clist{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px;margin-top:10px}#clist .all{grid-column:1/-1}#clist .one{display:grid;grid-template-columns:72px 1fr;gap:10px;background:var(--well);border-radius:12px;padding:10px;content-visibility:auto;contain-intrinsic-size:270px 170px}#clist img{width:72px;height:86px;object-fit:cover;border-radius:8px}#clist .one>div{display:grid;gap:8px;min-width:0;align-content:start}#clist select{width:100%;min-width:0;min-height:40px}#clist .one .kin{grid-column:1/-1;grid-template-columns:auto 1fr 1fr;align-items:center;font-size:15px}#clist .one .acts{grid-column:1/-1;display:flex;gap:6px}#clist .acts button{flex:1 1 auto}#clist .acts button{min-height:40px;padding:0 10px;font-size:14px}#clist .one .two button{min-height:40px;font-size:15px}#create.many{width:min(900px,calc(100% - 24px))}#cbases{display:flex;gap:8px;overflow-x:auto;padding:12px 2px 8px}#cbases button{flex:none;width:64px;height:74px;padding:0;overflow:hidden;background:var(--well)}#cbases img{width:100%;height:100%;object-fit:cover;display:block}#cbases button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:-3px}
+#cprev{display:flex;justify-content:center;align-items:flex-end;gap:4px;height:300px;overflow:hidden;background:var(--well);border-radius:12px;margin:4px 0 12px}#cprev canvas{position:static;display:block;height:290px;width:auto;min-width:0;transform:scale(var(--tall,1));transform-origin:50% 96%}
+#cparts{display:grid;gap:10px}#cparts>div{display:grid;grid-template-columns:76px 1fr;gap:8px;align-items:center}#cparts span{font-size:15px;color:var(--soft)}#cparts>div>div{display:flex;flex-wrap:wrap;gap:6px;align-items:center}#cparts button{width:34px;height:34px;min-height:0;padding:0;border:2px solid #ffffff2e;border-radius:50%}#cparts button.own{width:auto;padding:0 11px;border-radius:17px;font-size:14px}#cparts button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:1px}#create #cparts input{width:38px;height:36px;min-height:0;padding:2px}#create #ctall{padding:0;border:0;background:none}#crandom{width:100%}#create.dressing #cadd,#create:not(.dressing) #cdress{display:none}
+#create:not([hidden]){display:flex;flex-direction:column}#create>*{flex:none}#create.dressing #cwho,#create.dressing #cerr,#create.dressing #cgo,#create.dressing #cclose,#create.dressing #cmine{order:1}
+@media(min-width:900px){#create.dressing{width:min(900px,calc(100% - 24px))}#create.dressing #cdress{display:grid;grid-template-columns:400px 1fr;column-gap:20px;grid-template-areas:'b b' 'v p' 'h p' 'r p'}#cbases{grid-area:b}#cprev{grid-area:v}#cparts{grid-area:p;align-content:start;margin-top:4px}#cheight{grid-area:h}#crandom{grid-area:r}#create.dressing #cshow[hidden]~#cadd{display:none}}
+#board{left:50%;top:50%;transform:translate(-50%,-50%);width:min(720px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;padding:20px 22px;z-index:6}#board h2{font-size:26px;font-weight:600;line-height:1.15;margin-bottom:12px}#board h3{font-size:17px;font-weight:600;margin:16px 0 6px}#boardbody p{margin:0 0 8px;font-size:16px;line-height:1.45}
+.fact{display:flex;justify-content:space-between;gap:20px;padding:9px 0;border-bottom:1px solid #ffffff1c;font-size:16px}.fact span{color:var(--soft);flex:none;max-width:60%}.fact b{font-weight:500;text-align:right;overflow-wrap:anywhere}#boardacts{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 8px}#boardacts button{flex:1 1 180px}#boardclose{width:100%}
+#board .chart{position:static;display:block;width:100%;height:auto;border-radius:10px}.faces{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}.faces button{padding:0 0 8px;overflow:hidden;font-size:14px}.faces img{width:100%;aspect-ratio:5/6;object-fit:cover;display:block;background:var(--well);margin-bottom:6px}
+.class{border-left:4px solid var(--mark)}.class[aria-pressed=true] small{color:#3d5054}
+#board .lead{border:2px solid #ffc93c;border-radius:12px;padding:12px 14px;margin:0 0 14px}#board .lead small{display:block;color:#ffc93c;font-size:14px;font-weight:600}#board .lead>:last-child{margin-bottom:0}#board .stand p.tale,#boardbody p.tale{color:var(--ink);font-size:17px;line-height:1.45}#track{pointer-events:auto;padding:8px 14px;min-height:44px;font-size:15px;max-width:300px;white-space:normal;text-align:right;line-height:1.3}body.trading #track{display:none}#tags .bang{background:#ffc93c;color:#2a1a05;font-weight:700;font-size:20px;line-height:1;padding:5px 11px;border-radius:9px}
+#shade{position:fixed;inset:0;background:#05080d;opacity:0;pointer-events:none;transition:opacity .4s;z-index:9}#shade.on{opacity:1}body.away #dock,body.away #kira{display:none!important}
+#fight{position:fixed;left:50%;transform:translateX(-50%);display:flex;gap:10px;align-items:flex-end;z-index:3;width:min(760px,calc(100% - 20px));pointer-events:none}#fight .panel{position:static}#vitals{padding:9px 12px;display:grid;gap:6px;flex:0 1 210px;font-size:14px}#vitals>div{display:grid;grid-template-columns:72px 1fr;gap:8px;align-items:center}#vitals span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hp{position:relative;height:10px;border-radius:5px;background:#ffffff1f;overflow:hidden}.hp i{position:absolute;inset:0 auto 0 0;background:#7fe0a0;border-radius:5px}.hp.low i{background:#ff6a5c}.hp u{position:absolute;inset:0 auto 6px 0;background:#8fd2ff}
+#skills{display:flex;gap:8px;flex:1}#skills button{pointer-events:auto;position:relative;overflow:hidden;flex:1;background:var(--panel,#12292e);border:1px solid var(--line);border-bottom:3px solid var(--mark);min-height:58px;padding:6px 10px;display:flex;flex-direction:column;justify-content:center;text-align:left;white-space:normal;line-height:1.2}#skills b{font-size:16px;font-weight:600}#skills small{color:var(--soft);font-size:12.5px;margin-top:2px}#skills i{position:absolute;inset:0;background:#00000066;transform-origin:left;transform:scaleX(0);pointer-events:none}#skills .wait b{color:var(--soft)}body.fighting #deed{display:none}
+#tags .num{background:none;padding:0;box-shadow:none;border:0;color:#fff;font-weight:700;font-size:19px;text-shadow:0 0 4px #000,0 1px 2px #000}#tags .num.crit{color:#ffd35c;font-size:27px}#tags .num.ouch{color:#ff8a7c}#tags .num.good{color:#9dffb0}#tags .num.gold{color:#ffd35c}#tags .num.name{font-size:15px;font-weight:600}
+.find{display:flex;gap:18px;align-items:center}.find img{width:min(170px,38%);border-radius:14px;background:var(--well);flex:none}#board .find h3{margin:0 0 6px;font-size:21px}.finds button{white-space:normal;display:flex;flex-direction:column;align-items:center;padding-bottom:10px}.finds img{aspect-ratio:1}.finds i{display:grid;place-items:center;width:100%;aspect-ratio:1;font:600 34px/1 inherit;font-style:normal;color:var(--soft);background:var(--well);margin-bottom:6px}.finds span,.finds small{padding:0 6px;line-height:1.25}.finds small{color:var(--soft);font-size:13px;margin-top:3px}.find.r3 img,.finds .r3 img{box-shadow:inset 0 0 0 2px #7fc4ff}.find.r4 img,.finds .r4 img{box-shadow:inset 0 0 0 2px #ffc93c}#traderows img{width:44px;height:44px;border-radius:8px;background:var(--well);flex:none}
+#tip{position:fixed;left:0;top:0;z-index:2;pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:6px 12px;font-size:15px;line-height:1.3;width:max-content;max-width:min(420px,calc(100% - 20px));text-align:center}#nudge{position:fixed;left:12px;bottom:190px;z-index:2;display:grid;grid-template-columns:repeat(3,52px);gap:6px}#nudge[hidden],#tip[hidden],body.trading :is(#nudge,#tip){display:none}#nudge button{height:52px;min-height:0;padding:0;font-size:22px;background:var(--panel);touch-action:manipulation;user-select:none;-webkit-user-select:none}#nudge button:first-child{grid-column:2}#nudge button:nth-child(2){grid-column:1}#gait{display:none;position:fixed;right:12px;bottom:190px;flex-direction:column;gap:8px}body.touch #gait{display:flex}body.picking #gait,body.trading #gait,body #gait[hidden]{display:none}#gait button{width:64px;height:56px;padding:0;background:var(--panel);font-size:15px;touch-action:manipulation;user-select:none;-webkit-user-select:none}#gait [aria-pressed=true]{background:var(--ink,#f7ecdf);color:#12292e}
+#nope{margin-top:14px;width:100%}
+#msg button{margin:14px auto 0}#msg{position:fixed;inset:0;display:grid;place-content:center;text-align:center;padding:24px;background:var(--bg);font-size:18px;z-index:9}
+@media(max-width:760px){
+  .stand>.btns{flex-direction:column}#fight{flex-direction:column;align-items:stretch;gap:6px}#vitals{flex:none;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px;padding:7px 10px;font-size:12.5px}#vitals>div{grid-template-columns:1fr;gap:3px}#skills{flex:none}#skills button{padding:6px 8px}#skills small{font-size:11.5px}#kira{left:10px;top:10px;width:calc(100% - 118px);padding:9px 12px}#kira p{font-size:15px;line-height:1.3}#more{right:10px;top:10px}#side{right:10px;top:62px}#poll{max-width:92px;white-space:normal;text-align:center;font-size:13px;line-height:1.3;padding:6px 10px}#track{max-width:92px;font-size:13px;padding:6px 10px;text-align:center}#bag{max-width:92px;font-size:13px;line-height:1.35;padding:6px 9px}#trade{left:10px;right:10px;width:auto;top:auto;bottom:122px;max-height:52%}#menu{right:10px;top:62px}
+  #dock{bottom:10px;padding:10px;width:calc(100% - 20px)}#shelf>button{min-height:80px;padding:0 12px;white-space:normal;width:84px}.item{width:78px;height:80px}.item img{width:54px;height:54px}
+  #bench{top:auto;left:10px;right:10px;bottom:10px;width:auto;max-height:50%;padding:12px;gap:10px}#bench h2{display:none}
+  #pick{padding:16px 14px}#pick h2{font-size:26px}#cast{gap:7px}#cast button{font-size:14px}
+  body:has(#bench:not([hidden])) #pass{display:none}
+  #save{margin:0 0 -12px;padding-bottom:12px;bottom:-12px}#mats button{height:38px;min-height:38px}#size{font-size:22px}
+}
+.who{display:flex;gap:14px;align-items:center;margin-bottom:12px}.who img{width:64px;height:76px;object-fit:cover;border-radius:10px;background:var(--well)}#boardbody .who p{margin:0;color:var(--soft)}.pages{display:flex;gap:6px;overflow-x:auto;margin-bottom:14px;padding:2px;scrollbar-width:none}.pages button{flex:1 0 auto;padding:0 12px;font-size:15px}.pages [aria-selected=true]{background:var(--ink);color:#12292e;border-color:var(--ink)}#board .sheet dl{margin:0}#board .sheet dd p{margin:0 0 4px}#board .sheet .tree{margin-bottom:8px}#board[data-sheet]{height:min(720px,calc(100% - 24px));display:flex;flex-direction:column}#board[data-sheet]>*{flex:none}#board[data-sheet] #boardbody{flex:1 0 auto}#board[data-sheet] #boardclose{position:sticky;bottom:0;background:var(--panel);box-shadow:0 0 0 6px var(--panel),0 20px 0 6px var(--panel)}#board[hidden]{display:none!important}@media(max-width:760px){.pages{flex-wrap:wrap}}#gait #goself{height:64px;overflow:hidden}#goself img{width:100%;height:100%;object-fit:cover;display:block}
+</style></head><body>
+<canvas id="c" tabindex="0" aria-label="3D view of the island"></canvas>
+<section id="kira" class="panel" aria-live="polite"><h1>Kira</h1><p id="say"></p><div id="prog"><i></i></div><button id="pass">Skip tutorial</button></section>
+<button id="more" aria-expanded="false" aria-controls="menu">Options</button>
+<section id="menu" class="panel" hidden>
+  <dl id="help"></dl>
+  <div class="row"><button id="swap">Change character</button><button id="newone">Create a character</button><button id="selfbuild"></button><button id="tidy">Tidy up the village</button><button id="mine">Character sheet</button><button id="party">Your party</button><button id="oakopen">Family tree</button><button id="quests">Quests</button><button id="trove">Collection</button><button id="hall">Town hall</button><button id="homestead">Build a home for the next family</button><button id="enlarge">Enlarge the nearest one-room home</button><button id="tutor" hidden>Show the tutorial again</button><button id="skip">Unlock every size and carving</button><button id="newgame">Start new game</button><button id="wipe">Clear the island</button></div>
+  <h2>Your island</h2><p id="islenote">It lives in this browser. Save it to a file to keep a copy or move it to another browser. The file includes what people remember about you.</p>
+  <div class="row"><button id="islesave">Save my island</button><button id="isleload">Load an island</button><button id="isleback" hidden>Switch to the island from before</button><input id="islefile" type="file" accept=".json,application/json" hidden></div>
+  <h2>Romance</h2><p id="romnote">Automatic: people fall in love on their own. You decide: nobody becomes a couple until you ask them, and both only say yes if they adore each other. Couples who are already together stay together, and can still have children.</p>
+  <div class="two" role="radiogroup" aria-label="Romance"><button id="romauto" role="radio">Automatic</button><button id="rommine" role="radio">You decide</button></div><div class="row"><button id="matchmake" hidden>Pair two people</button></div>
+  <h2>Extra robots</h2><p id="robotnote">These are optional, and nothing in the game needs them. Check one and it joins the robot Claude on the island. Uncheck it and it leaves. Check it again and it comes back as it was.</p>
+  <div id="robots"></div>
+  <h2>Minds</h2><p id="mindnote">Checking whether Claude is available…</p>
+  <div class="row"><button id="psmsave">Save Persona_PSM.json</button><button id="psmload">Load Persona_PSM.json</button><input id="psmfile" type="file" accept=".json,application/json" hidden></div>
+</section>
+<section id="dock" class="panel">
+  <div id="act" hidden></div>
+  <div id="shelf"><button id="make" class="go">Open Builder</button><div id="lib" role="group" aria-label="3D Library"></div></div>
+</section>
+<section id="bench" class="panel" hidden>
+  <h2 id="title">Cube</h2>
+  <div id="kinds" role="radiogroup" aria-label="Shape"></div>
+  <div class="line" id="even"><div class="step" style="flex:1"><button id="less" aria-label="Smaller">−</button><output id="size"></output><button id="plus" aria-label="Bigger">+</button></div></div>
+  <div id="dims"></div>
+  <button id="stand">Stand it up</button>
+  <div id="styles" class="two"></div>
+  <button id="again">Grow another like it</button>
+  <div id="mats" role="radiogroup" aria-label="Material"></div>
+  <button id="cubify">Turn into cubes to carve</button>
+  <div id="carve" style="display:grid;gap:10px">
+    <div class="two"><button id="cut" aria-pressed="true">Carve</button><button id="fill" aria-pressed="false">Put back</button></div>
+    <button id="door" aria-pressed="false">Doorway, 4 wide and 7 tall</button><p id="doornote" hidden></p>
+    <div class="line"><span>Width</span><div class="step"><button id="w0" aria-label="Narrower">−</button><output id="wide"></output><button id="w1" aria-label="Wider">+</button></div></div>
+    <div class="line"><span>Height</span><div class="step"><button id="h0" aria-label="Lower">−</button><output id="high"></output><button id="h1" aria-label="Taller">+</button></div></div>
+    <div class="line"><span>Depth</span><div class="step"><button id="d0" aria-label="Shallower">−</button><output id="deep"></output><button id="d1" aria-label="Deeper">+</button></div></div>
+    <button id="thru" aria-pressed="false">Cut all the way through</button>
+    <div class="two"><button id="mx" aria-pressed="false">Mirror sides</button><button id="mz" aria-pressed="false">Mirror front</button></div>
+  </div>
+  <div class="two"><button id="undo">Undo</button><button id="redo">Redo</button></div>
+  <p id="facts"></p>
+  <input id="name" maxlength="24" aria-label="Name" placeholder="Name">
+  <div id="save"><button id="keep" class="go">Save to Library</button><button id="close">Close</button></div>
+</section>
+<div id="gait"><button id="goself" aria-label="Your character sheet"><img alt=""></button><button id="gorun" aria-pressed="false">Run</button><button id="gosneak" aria-pressed="false">Sneak</button><button id="gojump">Jump</button></div><div id="nudge" role="group" aria-label="Move the shape by one cube" hidden><button data-go="ArrowUp" aria-label="Away from you">↑</button><button data-go="ArrowLeft" aria-label="Left">←</button><button data-go="ArrowDown" aria-label="Toward you">↓</button><button data-go="ArrowRight" aria-label="Right">→</button></div><div id="tip" hidden></div><div id="tags"></div>
+<div id="shade" aria-hidden="true"></div><div id="fight" hidden><div id="vitals" class="panel"></div><div id="skills"></div></div><div id="side"><div id="bag" class="panel" hidden></div><button id="poll" class="panel" hidden></button><button id="track" class="panel" hidden></button></div><button id="deed" class="go" hidden></button>
+<section id="trade" class="panel" hidden role="dialog" aria-labelledby="tradename"><h2 id="tradename"></h2><p id="tradewho"></p><div id="traderows"></div><p id="tradebag"></p><button id="tradeclose">Close</button></section>
+<section id="oak" hidden role="dialog" aria-modal="true" aria-labelledby="oakname"><div id="oakstage"><canvas id="oakart"></canvas><div id="oakworld"></div></div><header><div><h2 id="oakname">The family tree</h2><p id="oaksum"></p></div><button id="oakclose">Close</button></header><div id="oakcard" class="panel" hidden></div><div id="oakzoom"><button id="oakin" aria-label="Zoom in">+</button><button id="oakout" aria-label="Zoom out">−</button><button id="oakfit">Fit</button></div></section>
+<section id="self" class="panel" hidden role="dialog" aria-labelledby="selfname"><h2 id="selfname"></h2><dl id="selfrows"></dl><div id="work" hidden><h3>Work</h3><p id="worknow"></p><div id="jobs"></div></div><h3>Family tree</h3><div id="tree"></div><button id="oakself">See the whole family tree</button><h3>How they feel about people</h3><div id="tabs"></div><div class="two"><button id="selfsleep">Let them sleep</button><button id="selfforget">Forget everything</button><button id="selfsex"></button><button id="selfage"></button><button id="selfpair" hidden>Find them a partner</button><button id="selflook">Change their look</button><button id="selfbig">Enlarge their home</button></div><button id="selfclose" class="go">Close</button></section>
+<section id="board" class="panel" hidden role="dialog" aria-labelledby="boardname"><h2 id="boardname"></h2><div id="boardbody"></div><div id="boardacts"></div><button id="boardclose">Close</button></section>
+<button id="wake" hidden>Click here to steer with the keyboard</button>
+<section id="pick" class="panel" hidden role="dialog" aria-labelledby="picktitle"><h2 id="picktitle">Choose your character</h2><p id="note"></p><div id="cast"></div><button id="nope" hidden>Keep playing</button></section>
+<section id="create" class="panel" hidden role="dialog" aria-labelledby="ctitle"><h2 id="ctitle">Create a character</h2>
+  <div id="cmode" class="three" role="radiogroup" aria-label="How to start"><button id="clook" role="radio" aria-checked="true">Pick a figure and colors</button><button id="cpicture" role="radio" aria-checked="false">Use your own picture</button><button id="cmany" role="radio" aria-checked="false">Add many at once</button></div>
+  <div id="cpile"><p class="soft">Make one sheet for each character, name each file after them, and choose them all here, as pictures or in one zip. They wait on this list and are born here one by one, as the children of the families on the island.</p><p class="soft">To choose their parents, add them to the file name, like “Rosa (Kira + Steven).png”. Rosa then waits for a child of Kira and Steven, or of their descendants. Skin tones follow the parents.</p><p class="soft">Put women and men in folders called “women” and “men” inside the zip, and that part is filled in for you.</p><div class="two"><button id="cmanypick" class="go">Choose pictures or a zip</button><button id="cmanycopy">Copy the prompt for Grok</button></div><input id="cmanyfile" type="file" multiple accept="image/png,image/jpeg,image/webp,.zip,application/zip" hidden><p id="cmanynow" role="status"></p><div id="clist"></div></div>
+  <div id="cwho"><label for="cname">Name</label><input id="cname" maxlength="20" autocomplete="off">
+  <label for="cabout" id="caboutl"></label><textarea id="cabout" maxlength="400" rows="2"></textarea>
+  <label id="csexl">Man or woman</label><div id="csex" class="two" role="radiogroup" aria-labelledby="csexl"><button id="cwoman" role="radio" aria-checked="false">Woman</button><button id="cman" role="radio" aria-checked="false">Man</button></div>
+  <label id="ctintl">Light color</label><div id="ctints" role="radiogroup" aria-labelledby="ctintl"></div></div>
+  <div id="cshow" hidden><h3>What should the picture show?</h3><div id="ckind" class="three" role="radiogroup" aria-label="What should the picture show?"><button id="knew" role="radio" aria-checked="true">Somebody new</button><button id="kmix" role="radio" aria-checked="false">A mix of two</button><button id="kchange" role="radio" aria-checked="false">New hair or clothes</button></div></div>
+  <div id="cpair"><label id="cpairl" for="ca">Mix two people</label><div class="mixing"><select id="ca" aria-label="First person"></select><select id="cb" aria-label="Second person"></select><button id="cblend">Mix them</button></div></div>
+  <div id="cdress"><div id="cbases" role="group" aria-label="Figure"></div><div id="cprev" aria-label="How they look"></div><div id="cparts"></div>
+  <div id="cheight"><label for="ctall">Height</label><input id="ctall" type="range" min="0.86" max="1.06" step="0.01" value="1"></div><button id="crandom">Surprise me</button></div>
+  <div id="cadd"><div id="cref" hidden><h3>Save the picture of them</h3><p class="soft">Add it to your message in Grok, together with the prompt.</p><button id="csave">Save the picture</button></div>
+  <div id="cdraws" hidden></div>
+  <h3>Copy this prompt into Grok</h3><p id="cprompt"></p><button id="ccopy">Copy the prompt</button>
+  <h3>Add the picture Grok makes</h3><p class="soft">Choose it, paste it or drop it here. It stays in this browser.</p><button id="cpick">Choose the picture</button><input id="cfile" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+  <div id="cviews" hidden></div><div id="cway" hidden><p class="soft">Which way does the side view look?</p><div class="two"><button id="cleft">Left</button><button id="cright">Right</button></div></div></div>
+  <p id="cerr" role="status"></p><button id="cgo" class="go" disabled></button><button id="cclose">Close</button><div id="cmine"></div></section>
+<div id="toast" role="status" hidden></div>
+<div id="msg">Raising the island…</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+<script type="module" src="js/main.js"></script>
+</body></html>

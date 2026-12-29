@@ -1,0 +1,1 @@
+export const HINT={Kira:{long:[.215,.3,.27],wide:.125,one:1},Shizuka:{long:[.17,.4,.3],locks:.008,wide:.07,legs:.6,top:[10,0,-1],bottom:[8,0,-1],main:[10,0,-1],one:1,brow:.078},Jimbo:{chin:.2,rich:.85,collar:.19,print:.075,cheek:.062,brow:.085},Julius:{main:[32,25,-62]}};

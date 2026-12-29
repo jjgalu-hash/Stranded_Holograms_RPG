@@ -1,0 +1,70 @@
+<!DOCTYPE html><body><script type="importmap">{"imports":{"three":"/tools/node_modules/three/build/three.module.js","three/addons/":"/tools/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+const L=new GLTFLoader(), get=n=>L.loadAsync('/dl/'+n+'.glb');
+// Bakes one character: 16 frames across (12 walk + 4 idle), 8 directions down.
+window.bake=async(name,walkFrom,TW,TH)=>{
+  const g=await get(name), src=await get(walkFrom);
+  const find=(...n)=>src.animations.find(a=>n.includes(a.name.toLowerCase()));
+  // A borrowed walk: copy each bone's world-space turn away from the T-pose, so rigs with other bone axes still match.
+  const wq=o=>o.getWorldQuaternion(new THREE.Quaternion());
+  const map=r=>{const m={};r.traverse(o=>{if(o.isBone)m[o.name]=o});return m};
+  let SB,SR,TB,TR,SM;
+  if(name!==walkFrom){src.scene.updateMatrixWorld(true);SB=map(src.scene);SR={};for(const n in SB)SR[n]=wq(SB[n]).invert();
+    const tm=new THREE.AnimationMixer(g.scene),tp=g.animations.find(a=>a.name==='TPose');tm.clipAction(tp).play();tm.setTime(0);tm.stopAllAction=()=>{};
+    g.scene.updateMatrixWorld(true);TB=map(g.scene);TR={};for(const n in TB)TR[n]=wq(TB[n]);SM=new THREE.AnimationMixer(src.scene);window.keep=tm}
+  if(name==='Xbot')g.scene.traverse(o=>{if(o.isMesh){const j=/joint/i.test(o.name+o.material.name);o.material=new THREE.MeshStandardMaterial({color:j?0x2a3a40:0xdfe9e6,roughness:.45,metalness:.1})}});
+  const clean=(c)=>{const k=c.clone();
+    k.tracks=k.tracks.filter(t=>name===walkFrom||(t.name.endsWith('.quaternion')));return k};
+  const walk=clean(find('walk')), idle=clean(find('idle'));
+  const R=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});
+  R.setPixelRatio(1);R.setSize(TW*2,TH*2);R.setClearColor(0,0);R.outputColorSpace=THREE.SRGBColorSpace;
+  const S=new THREE.Scene();const piv=new THREE.Group();S.add(piv);piv.add(g.scene);
+  // the lights stay with the camera so every view is lit alike
+  S.add(new THREE.HemisphereLight(0xffffff,0x8890a0,2.2));
+  const k=new THREE.DirectionalLight(0xffffff,2.6);k.position.set(-2,3,4);S.add(k);
+  const f=new THREE.DirectionalLight(0xffffff,1.2);f.position.set(3,1,2);S.add(f);
+  const M=new THREE.AnimationMixer(g.scene);
+  const pose=(c,t)=>{if(SB){const ry=piv.rotation.y;piv.rotation.y=0;piv.updateMatrixWorld(true);
+      SM.stopAllAction();SM.clipAction(c).reset().play();SM.setTime(t);src.scene.updateMatrixWorld(true);
+      g.scene.traverse(o=>{if(!o.isBone||!SB[o.name])return;const w=wq(SB[o.name]).multiply(SR[o.name]).multiply(TR[o.name]);
+        o.quaternion.copy(wq(o.parent).invert().multiply(w));o.updateMatrixWorld(true)});piv.rotation.y=ry;piv.updateMatrixWorld(true);return}
+    M.stopAllAction();const a=M.clipAction(c);a.reset().play();M.setTime(t);piv.updateMatrixWorld(true)};
+  pose(idle,0);
+  const bones={};g.scene.traverse(o=>{if(o.isBone)bones[o.name]=o;if(o.isMesh)o.frustumCulled=false});
+  const bb=()=>{const b=new THREE.Box3(),v=new THREE.Vector3();g.scene.traverse(o=>{if(!o.isSkinnedMesh)return;o.skeleton.update();const p=o.geometry.attributes.position;for(let i=0;i<p.count;i+=7){v.fromBufferAttribute(p,i);o.applyBoneTransform(i,v);v.applyMatrix4(o.matrixWorld);b.expandByPoint(v)}});return b};
+  let b=bb();const s=1.76/(b.max.y-b.min.y);g.scene.scale.multiplyScalar(s);
+  piv.updateMatrixWorld(true);
+  // which way does it face? toes minus heel
+  const wp=n=>bones[n].getWorldPosition(new THREE.Vector3());
+  pose(idle,0);const d=wp('mixamorigLeftToeBase').sub(wp('mixamorigLeftFoot'));const d2=wp('mixamorigRightToeBase').sub(wp('mixamorigRightFoot'));d.add(d2);
+  const face=Math.atan2(d.x,d.z);const base=Math.abs(face)>Math.PI/2?Math.PI:0;
+  const H=2,W=H*TW/TH;const cam=new THREE.OrthographicCamera(-W/2,W/2,H/2,-H/2,.1,20);
+  const pitch=.12;cam.position.set(0,.93+Math.sin(pitch)*6,Math.cos(pitch)*6);cam.lookAt(0,.93,0);
+  const rim=new THREE.ShaderMaterial({vertexShader:`#include <common>
+#include <skinning_pars_vertex>
+varying vec3 n;void main(){
+#include <beginnormal_vertex>
+#include <skinbase_vertex>
+#include <skinnormal_vertex>
+#include <defaultnormal_vertex>
+#include <begin_vertex>
+#include <skinning_vertex>
+#include <project_vertex>
+n=normalize(transformedNormal);}`,fragmentShader:`varying vec3 n;void main(){float r=pow(1.-abs(normalize(n).z),1.6);gl_FragColor=vec4(vec3(r),1.);}`,side:THREE.DoubleSide});
+  const mk=()=>{const c=document.createElement('canvas');c.width=TW*16;c.height=TH*8;const x=c.getContext('2d');x.imageSmoothingQuality='high';return[c,x]};
+  const[cc,cx]=mk(),[rc,rx]=mk();rx.fillRect(0,0,rc.width,rc.height);
+  for(let i=0;i<16;i++){
+    const w=i<12;pose(w?walk:idle,w?walk.duration*i/12:idle.duration*(i-12)/4);
+    // keep the hips over the centre and the lowest point on the platform
+    piv.rotation.y=0;g.scene.position.set(0,0,0);piv.updateMatrixWorld(true);
+    const bx=bb(),h=wp('mixamorigHips');g.scene.position.set(-h.x,-bx.min.y,-h.z);
+    for(let v=0;v<8;v++){
+      piv.rotation.y=base-v*Math.PI/4;piv.updateMatrixWorld(true); // v = camera's angle round the figure, 0 = front
+      S.overrideMaterial=null;R.render(S,cam);cx.drawImage(R.domElement,i*TW,v*TH,TW,TH);
+      S.overrideMaterial=rim;R.render(S,cam);rx.drawImage(R.domElement,i*TW,v*TH,TW,TH);
+    }}
+  return{face,c:cc.toDataURL('image/webp',.86),r:rc.toDataURL('image/webp',.7)};
+};window.ready=1;
+</script>

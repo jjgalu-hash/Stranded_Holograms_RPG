@@ -1,0 +1,32 @@
+# Stranded Holograms RPG
+
+A browser game about building an island and living on it with hologram people. Also called BigBangBuilder.
+
+## What is here
+
+| Folder | What it holds |
+| --- | --- |
+| `island/` | The game: `index.html`, the code in `js/`, the character art in `art/` |
+| `island/art/originals/` | The original character sheets and walk videos, made with Grok |
+| `island/art/tools/` | Scripts that prepare the character art |
+| `download/` | The version players run on their own computer. `BigBangBuilder.zip` is the finished download, the rest is what makes and tests it |
+| `hologram-demo/` | The first test of the hologram look, with Kira's original art and the tools that turn sheets and videos into characters |
+| `pictures/`, `island-previews/` | Screenshots |
+
+## Run the game from this folder
+
+There is no build step. Start a small web server and open http://localhost:8000:
+
+```
+python3 -m http.server 8000 -d island
+```
+
+The page loads three.js and a font from the internet. The people's live Claude replies work only on the claude.ai page, or in the download version with a player's own key.
+
+## Download version
+
+Unpack `download/BigBangBuilder.zip` and follow `READ ME FIRST.txt` inside.
+
+To rebuild the zip, first copy `download/blank-keys.env` to `download/files/keys.env`, then run `download/build.sh "$PWD/island" "$PWD/BigBangBuilder.zip"` from this folder. It needs node, npm and zip. `download/release.sh`, the tests and some art tools still use folder paths from the machine they were made on.
+
+**Never commit API keys.** `keys.env` is ignored by git, so real keys belong only there.

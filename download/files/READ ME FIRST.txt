@@ -1,0 +1,119 @@
+BIGBANGBUILDER, DOWNLOAD VERSION
+
+The same island as on the web, running on your own computer. With your own
+keys, Claude and three optional robots, Grokbot, Gemini and GPT, really talk.
+Those three can also draw new characters. Without keys the game still works,
+with the lines that were written for everybody.
+
+
+START THE GAME
+
+1. Install Node.js (the LTS version) from https://nodejs.org. It is free, and
+   it is the only thing you need to install.
+2. Unpack the whole zip into a normal folder that is not synced to a cloud
+   such as OneDrive, iCloud, Dropbox or Google Drive.
+3. Windows: double-click start-windows.bat.
+   Mac: open Terminal, type the word node and a space, drag the file start.mjs
+   into the window and press Enter.
+   Linux: run  node start.mjs  in this folder.
+4. Your browser opens http://127.0.0.1:4747. Keep the other window open while
+   you play. Close it to stop.
+
+If Windows warns about start-windows.bat, you can open Command Prompt and use
+the Mac way instead.
+
+
+BRING YOUR ISLAND FROM THE WEB VERSION
+
+1. In the web version, open Options and choose Save my island under Your
+   island. You get a file called My_island.json.
+2. In this version, choose Load an island in the same place and pick that file.
+   It replaces the island you have here, and asks you first.
+Only load island files from people you trust.
+
+
+ADD A KEY (optional)
+
+A key is a password that lets a program use an AI company in your name. Using
+it costs money, and that is separate from a subscription such as SuperGrok,
+ChatGPT Plus or Claude Pro.
+
+1. Make a new key just for this game, so you can delete it without breaking
+   anything else:
+     Grok     https://console.x.ai
+     Gemini   https://aistudio.google.com/api-keys
+     GPT      https://platform.openai.com/api-keys
+     Claude   https://platform.claude.com
+2. Set a small spending limit on that company's site first (see below).
+3. Open keys.env with Notepad or TextEdit, paste the key after the = sign and
+   save. If your computer asks what kind of file it is, keep the name keys.env.
+4. Start the game program again.
+
+Grokbot, Gemini and GPT are off at first. To see them on the island, check
+them in the game under Options, Extra robots. Having one draw a new character
+in the creator only needs the key.
+
+One key is enough. Start with Grok if you want new characters drawn.
+
+
+KEEP YOUR KEYS SAFE
+
+- Never paste a key into a chat, an email, a screenshot or a web page that asks
+  for it. Nobody who helps you with this game needs it.
+- To share the game, send the original zip. Do not send your own folder: your
+  keys are in keys.env.
+- Do not put your folder on GitHub or in a cloud folder.
+- If you think somebody saw a key, delete it on the company's site right away
+  and make a new one. That stops the old one everywhere.
+- Set limits at the company too, since the game's own daily limit only counts
+  what this game does:
+     Grok     buy a small amount of credit and leave auto top-up off:
+              https://console.x.ai/team/default/billing
+     Gemini   set a monthly spend cap: https://aistudio.google.com/spend
+     GPT      edit the key and choose "Set hard limit":
+              https://platform.openai.com/api-keys
+     Claude   buy a small amount of credit and leave auto-reload off:
+              https://platform.claude.com, under Billing
+
+
+WHAT IT COSTS
+
+The game stops at 1 dollar a day unless you change DAILY_LIMIT_USD. Each
+request sets money aside first, so the limit holds even if many come at once.
+The amounts are estimates, so the company's own bill can differ a little.
+
+  A new character by Grokbot: about 4 cents
+  A new character by Gemini:  about 7 cents
+  A new character by GPT:     depends on the picture
+  A chat message:             usually well under 1 cent, more for people whose
+                              mind you upgraded
+
+Nothing is spent until you press something: saying something, waking somebody
+and talking, or asking for a drawing.
+
+
+WHAT GOES WHERE
+
+- Your keys stay in keys.env. The program reads them and sends each one only to
+  the company it belongs to. The game page in your browser never gets them.
+- What you type, the character's memories and the state of the island go to the
+  company that answers. So do pictures you ask them to change. Don't tell the
+  characters anything private. Google says it may use what is sent on Gemini's
+  free tier to improve its products.
+- Only this computer can open the game. It is not on your network or the
+  internet, so friends need their own copy.
+- Your island is saved in your browser. Clearing browser data for 127.0.0.1
+  erases it, so save a copy now and then: Options, Your island, Save my island.
+- Drawings are also kept in the pictures folder, since you paid for them.
+- Programs on your computer that you don't trust could read keys.env, like any
+  other file. A low spending limit is what protects you there.
+
+
+IF SOMETHING GOES WRONG
+
+- The other window says in a few words what didn't work. It never shows a key.
+- "Something already uses 127.0.0.1:4747": the game is running in another
+  window. Close that one first.
+- A key isn't accepted: check that you copied all of it and that it is on the
+  right line, then start again.
+- "This model isn't offered any more": get a newer version of the game.
