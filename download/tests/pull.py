@@ -9,4 +9,4 @@ if sys.argv[1]=='img':
   for i,l in enumerate(m['layers']): print(i,l['size'],l['digest'],flush=True)
   if len(sys.argv)>2:
     for i in sys.argv[2:]: blob('ollama/ollama',m['layers'][int(i)]['digest'],f'layer{i}.tgz')
-else: blob('ai/gemma4','sha256:'+sys.argv[2],sys.argv[3])
+else: blob('ai/'+sys.argv[1],'sha256:'+sys.argv[2],sys.argv[3])

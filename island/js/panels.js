@@ -24,12 +24,17 @@ export function desk({$, el, phone, clamp, calm, pane, resize}) {
     const up = () => { if (off === null) return; off = null; grip.classList.remove('held'); keep(); }; grip.addEventListener('pointerup', up); grip.addEventListener('pointercancel', up);
     grip.addEventListener('keydown', e => { const d = {ArrowLeft: 20, ArrowRight: -20}[e.key]; if (!d) return; e.preventDefault(); e.stopPropagation(); set(chatWide() + d); keep(); }); }
   const put = (w, css) => { if (w.css !== css) w.root.style.cssText = w.css = css; };
-  function arrange({on, party, news}) { // every frame, but it only touches the page when something changed
+  function arrange({on, party, news, foe}) { // every frame, but it only touches the page when something changed
     const side = on && docks() ? (look.fold.chat ? SLIM : chatWide()) : 0; if (pane.side !== side) { pane.side = side; $('stage').style.right = side + 'px'; wins.chat.root.classList.toggle('docked', side > 0); resize(); if (!look.fold.chat) $('chatgrip').setAttribute('aria-valuenow', side); }
     const W = pane.w, tight = W <= 760, touch = tight || document.body.classList.contains('touch'), edge = tight ? 10 : 16, kira = $('kira').offsetHeight, low = $('dock').offsetHeight, p = wins.party, n = wins.news, c = wins.chat, show = (w, v) => { if (w.root.hidden === v) w.root.hidden = !v; };
     show(p, on && party); show(n, on && news); show(c, on); document.body.classList.toggle('partyopen', on && party && !look.fold.party); if (!on) return; let y = kira ? edge + kira + 8 : edge;
     if (look.at) put(p, `left:${Math.round(look.at[0] * (W - p.root.offsetWidth))}px;top:${Math.round(look.at[1] * (innerHeight - p.root.offsetHeight))}px`); else { put(p, `left:${edge}px;top:${y}px`); if (party) y += p.root.offsetHeight + 8; }
-    const beside = W >= 1290 || !low, foot = (beside ? 16 : low + 28 + ($('fight').hidden ? 0 : $('fight').offsetHeight + 8)) + 'px';
+    if (foe && !foe.hidden) { // what you're fighting: right of the party box, or left of it when it has been dragged over there, or under it where there's no room
+      const w = 300, r = p.root.hidden ? {left: edge, right: edge - 8, top: y, bottom: y - 8} : p.root.getBoundingClientRect(), s = $('side').getBoundingClientRect(), m = $('more').getBoundingClientRect(), end = r.top < Math.max(s.width ? s.bottom : 0, m.bottom) + 8 ? Math.min(s.width ? s.left : W, m.left) - 8 : W - edge, right = end - r.right - 8, left = r.left - 8 - edge; let x = r.right + 8, t = r.top, wide = Math.min(w, right);
+      if (right < 170) { if (left >= 170) { wide = Math.min(w, left); x = r.left - 8 - wide; } else { wide = Math.min(w, (touch ? Math.min(s.width ? s.left : W, m.left, W - 84) - 8 : W - edge) - edge); x = clamp(r.left, edge, W - edge - wide); t = r.bottom + 8; if (t + foe.offsetHeight > innerHeight - 200) t = Math.max(edge, r.top - 8 - foe.offsetHeight); else if (touch && !look.at) y = t + foe.offsetHeight + 8; } }
+      const css = `left:${Math.round(x)}px;top:${Math.round(t)}px;width:${Math.round(wide)}px`; if (foe.dataset.css !== css) foe.style.cssText = foe.dataset.css = css;
+    }
+    const beside = W >= 1290 || !low && $('fight').hidden, foot = (beside ? 16 : low + 28 + ($('fight').hidden ? 0 : $('fight').offsetHeight + 8)) + 'px';
     put(n, touch ? `left:${edge}px;top:${y}px` : `left:16px;bottom:${foot}`);
     put(c, side ? `right:${-side}px;width:${side}px` : !touch ? `right:16px;bottom:${foot}` : look.fold.chat ? `right:${edge}px;top:${$('side').offsetTop + $('side').offsetHeight + ($('side').offsetHeight ? 8 : 0)}px` : `right:${edge}px;bottom:${low + (low ? 24 : 10)}px;z-index:4;width:min(400px,calc(100% - ${edge * 2}px))`);
   }

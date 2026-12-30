@@ -5,7 +5,7 @@ import {plain} from './minds.js';
 import {okId, FW, FH, STEPS} from './walks.js';
 
 const FORMAT = 'bigbangbuilder-island', BIG = 9.5e7, KIND = ['cube', 'box', 'pyramid', 'sphere', 'ovoid', 'donut', 'tree'], NAME = /^[\p{L}\p{N}][\p{L}\p{N} '’-]{0,19}$/u;
-const FIELDS = ['town', 'minds', 'homes', 'vacant', 'cast', 'kin', 'looks', 'echo', 'story', 'chat', 'errand', 'mayor', 'finds', 'hero', 'quests', 'keys', 'ship', 'saga', 'bots', 'roles', 'romance'];
+const FIELDS = ['town', 'minds', 'homes', 'vacant', 'cast', 'kin', 'looks', 'echo', 'story', 'chat', 'errand', 'mayor', 'finds', 'hero', 'quests', 'keys', 'ship', 'saga', 'bots', 'roles', 'romance', 'works', 'peddler', 'balls', 'art', 'yours'];
 const bad = m => { throw Object.assign(new Error(m), {told: true}); }, own = (o, k) => o && typeof o === 'object' && Object.hasOwn(o, k) ? o[k] : undefined, whole = (v, a, b) => Number.isInteger(v) && v >= a && v <= b, count = v => { let c = 0; for (; v; v &= v - 1) c++; return c; };
 function scrub(v, left, deep = 0) { // plain data only: no odd keys, nothing endless
   if (--left.n < 0 || deep > 14) bad('That island file is too tangled to read.');
@@ -18,7 +18,7 @@ function shape(s) { // one Library shape, or null. Also says how many little cub
   if (dims !== undefined && !(Array.isArray(dims) && dims.length === 3 && dims.every(d => whole(d, 1, 40))) || kind !== 'cube' && !dims) return null;
   if (typeof bits !== 'string' || bits.length > 12000 || !/^[A-Za-z0-9+/]+={0,2}$/.test(bits)) return null; let b; try { b = atob(bits); } catch (e) { return null; } if (kind !== 'tree' && b.length !== Math.ceil(n ** 3 / 8)) return null;
   let cubes = 0; if (kind === 'tree') cubes = dims[1] * 9; else { for (let i = 0; i < b.length; i++) cubes += count(b.charCodeAt(i)); if (!cubes) return null; if (dims) cubes = Math.max(cubes, ['cube', 'box'].includes(kind) ? 0 : dims[0] * dims[1] * dims[2]); }
-  const o = {id, name: plain(own(s, 'name'), 40) || 'Shape', n, mat: s.mat, bits, cubes: whole(own(s, 'cubes'), 1, 64000) ? s.cubes : cubes}; if (own(s, 'kind')) o.kind = kind; if (dims) o.dims = [...dims]; for (const k of ['cut', 'part', 'gone']) if (own(s, k) === true) o[k] = true;
+  const o = {id, name: plain(own(s, 'name'), 40) || 'Shape', n, mat: s.mat, bits, cubes: whole(own(s, 'cubes'), 1, 64000) ? s.cubes : cubes}; if (own(s, 'kind')) o.kind = kind; if (dims) o.dims = [...dims]; for (const k of ['cut', 'part', 'gone', 'sign']) if (own(s, k) === true) o[k] = true; if (whole(own(s, 'bed'), 1, 2)) o.bed = s.bed; // beds stay beds in a loaded island
   if (kind === 'tree') { o.style = whole(own(s, 'style'), 0, 3) ? s.style : 0; o.seed = Number.isFinite(own(s, 'seed')) ? s.seed : 1; } return {o, cubes};
 }
 function size(src) { // how big a picture really is, read from its first bytes, so nobody hides a giant in a small file

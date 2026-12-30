@@ -13,6 +13,7 @@ export const roof = kind => kind === 'gable' ? cubes([24, 12, 24], (x, y) => Mat
 const bed = (w, l) => cubes([w, 1, l], () => true), board = w => cubes([w, 2, 1], (x, y) => !y || x > 0 && x < w - 1);
 const table = () => cubes([4, 2, 6], (x, y, z) => z < 2 ? !y && x > 0 && x < 3 : y || (x === 0 || x === 3) && (z === 2 || z === 5));
 const sofa = () => cubes([3, 3, 7], (x, y) => !y || x === 2), shelf = () => cubes([5, 6, 2], (x, y, z) => !z || x === 0 || x === 4 || y === 0 || y === 3 || y === 5);
+export const EXTRA = [['Home sign', 2, () => sign(), 0, 0, {sign: true}]]; // from the workshop, but not part of a ready-made home
 export const FURNITURE = [
   ['Double bed', 1, () => bed(6, 7), 3, 1, {bed: 2}], ['Single bed', 1, () => bed(4, 7), 11, 1, {bed: 1}], ['Single bed', 1, () => bed(4, 7), 17, 1, {bed: 1}],
   ['Wide headboard', 2, () => board(6), 3, 1, {on: 1}], ['Headboard', 2, () => board(4), 11, 1, {on: 1}], ['Headboard', 2, () => board(4), 17, 1, {on: 1}],
@@ -29,4 +30,5 @@ export const lamp = () => cubes([1, 4, 1], () => true);
 export const cellAt = (h, side, out) => [[h.x + side, h.z + h.half + out], [h.x + h.half + out, h.z - 1 - side], [h.x - 1 - side, h.z - 1 - h.half - out], [h.x - 1 - h.half - out, h.z + side]][h.r];
 export const point = (h, side, out) => { const a = h.r * Math.PI / 2, s = Math.round(Math.sin(a)), c = Math.round(Math.cos(a)); return [h.x + s * out + c * side, h.z + c * out - s * side]; }; // from the middle
 export const local = (h, x, z) => { const a = h.r * Math.PI / 2, s = Math.round(Math.sin(a)), c = Math.round(Math.cos(a)); return [(x - h.x) * c - (z - h.z) * s, (x - h.x) * s + (z - h.z) * c]; }; // [side, out]
-export const inside = (h, x, z, room = h.half) => Math.abs(x - h.x) < room && Math.abs(z - h.z) < room;
+export const inside = (h, x, z, room = h.half) => Math.abs(x - h.x) < Math.min(room, h.hw ?? room) && Math.abs(z - h.z) < Math.min(room, h.hd ?? room);
+export const sign = () => cubes([6, 6, 1], (x, y) => y > 1 && (y < 5 || x > 0 && x < 5) || x === 2 || x === 3); // the Home sign: it makes a home of a building somebody made themselves

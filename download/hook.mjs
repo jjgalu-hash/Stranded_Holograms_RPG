@@ -53,8 +53,14 @@ const LATER = [
 ['js/main.js', `better.hidden = l !== 1 ||`, `better.hidden = l !== 1 || !p.bot && !!voices?.local /* Ollama has one kind of mind */ ||`],
 ['js/main.js', `if (l.tier === 'complex' && r.modelTierApplied &&`, `if (l.tier === 'complex' && !(voices?.local && !p.bot) && r.modelTierApplied &&`],
 ];
-const text = {}; for (const [f] of [...E, ...LATER]) text[f] ??= readFileSync(join(dir, f), 'utf8');
-const main = text['js/main.js'], todo = [...(main.includes("use('voices')") ? [] : E), ...(main.includes('v.changed =') ? [] : LATER)]; if (!todo.length) { console.log('Already there, nothing to do.'); process.exit(0); }
+// Third set, 2026-12-30: Ollama has a second, bigger model for upgraded minds. single: there is no second one yet
+const TWO = [
+['js/main.js', `better.hidden = l !== 1 || !p.bot && !!voices?.local /* Ollama has one kind of mind */ ||`, `better.hidden = l !== 1 ||`],
+['js/main.js', `better.title = afford(2)`, `better.disabled ||= !!voices?.single; better.textContent = voices?.single ? 'Upgrade: choose a bigger model in Minds' : \`Upgrade mind (\${M.PRICE[2]} coins)\`; better.title = afford(2)`],
+['js/main.js', `!(voices?.local && !p.bot) && !held`, `!(voices?.single && !p.bot) && !held`],
+];
+const text = {}; for (const [f] of [...E, ...LATER, ...TWO]) text[f] ??= readFileSync(join(dir, f), 'utf8');
+const main = text['js/main.js'], todo = [...(main.includes("use('voices')") ? [] : E), ...(main.includes('v.changed =') ? [] : LATER), ...(main.includes('voices?.single') ? [] : TWO)]; if (!todo.length) { console.log('Already there, nothing to do.'); process.exit(0); }
 const bad = []; for (const [f, a, b] of todo) { if (text[f].split(a).length !== 2) { bad.push(f + ': ' + a.slice(0, 90)); continue; } text[f] = text[f].split(a).join(b); }
 if (bad.length) { console.error('These places changed, so nothing was written:\n' + bad.join('\n')); process.exit(1); }
 for (const f in text) writeFileSync(join(dir, f), text[f]); console.log('Hooks added.');

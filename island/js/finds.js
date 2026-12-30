@@ -46,11 +46,14 @@ export const DUDS = ['A bottle cap. Very shiny, no other qualities.', 'Just a we
 export const SPOTS = 9, SHOWN = 30, AGAIN = 50; // shiny spots at a time, things on show, seconds until a new spot appears
 export const NAMES = Object.keys(FINDS), info = id => { const [name, rare, worth, from, note, look] = FINDS[id]; return {id, name, rare, worth, from, note, look}; };
 const ODDS = {1: 62, 2: 25, 3: 10, 4: 3}, own = (o, k) => o && typeof o === 'object' && Object.hasOwn(o, k) ? o[k] : undefined, num = v => typeof v === 'number' && Number.isFinite(v);
-export const fresh = () => ({have: {}, seen: {}, spots: [], shown: [], dry: 0, looked: 0, next: 0});
+export const fresh = () => ({have: {}, seen: {}, spots: [], shown: [], dry: 0, looked: 0, next: 0, hull: {l: [], t: 0}});
 export function draw(from, rand = Math.random, best = false) { const l = NAMES.filter(n => FINDS[n][3] === from), all = best ? l.filter(n => FINDS[n][1] === 4) : l, sum = all.reduce((s, n) => s + ODDS[FINDS[n][1]], 0); let r = rand() * sum; for (const n of all) if ((r -= ODDS[FINDS[n][1]]) < 0) return n; return all.at(-1); }
 export function examine(f, rand = Math.random) { f.looked++; // a shiny thing, up close. Null when it was nothing. After 30 without a treasure the next one is
   if (f.dry < 30 && rand() < .2) { f.dry++; return null; } const id = draw('shine', rand, f.dry >= 30); f.dry = FINDS[id][1] === 4 ? 0 : f.dry + 1; return id;
 }
+export const ABOARD = {spots: 2, again: 240}; // on the player's ship: far fewer glints, never a dud, and four times the chance of something rare
+const AFT = {1: 28, 2: 42, 3: 25, 4: 5};
+export function aboard(rand = Math.random) { let r = rand() * 100, k = 1; for (const n in AFT) { k = +n; if ((r -= AFT[n]) < 0) break; } const l = NAMES.filter(n => FINDS[n][3] === 'shine' && FINDS[n][1] === k); return l[Math.min(l.length - 1, Math.floor(rand() * l.length))]; }
 export const luck = {tree: .08, crop: .08}; // how often a tree or a field has something extra, for the player
 export function take(f, id) { const first = !own(f.seen, id); f.have[id] = (own(f.have, id) || 0) + 1; f.seen[id] = true; return first; }
 export function lose(f, id) { if (!(own(f.have, id) > 0)) return false; if (!--f.have[id]) delete f.have[id]; return true; }
@@ -61,5 +64,6 @@ export const delight = (n, id) => ({1: 8, 2: 14, 3: 24, 4: 40})[FINDS[id][1]] * 
 export function clean(o) { // from the save, with nothing taken on trust
   const f = fresh(); if (!o || typeof o !== 'object') return f; for (const id of NAMES) { const n = own(own(o, 'have'), id); if (Number.isInteger(n) && n > 0) f.have[id] = Math.min(999, n); if (own(own(o, 'seen'), id) === true || f.have[id]) f.seen[id] = true; }
   const at = v => num(v) && Math.abs(v) < 200; for (const s of Array.isArray(o.spots) ? o.spots.slice(0, SPOTS) : []) if (Array.isArray(s) && at(s[0]) && at(s[1])) f.spots.push([s[0], s[1]]);
+  const u = own(o, 'hull'), far = v => num(v) && Math.abs(v) < 1e4; if (u && typeof u === 'object') { for (const s of Array.isArray(u.l) ? u.l.slice(0, ABOARD.spots) : []) if (Array.isArray(s) && far(s[0]) && far(s[1])) f.hull.l.push([s[0], s[1]]); if (num(u.t)) f.hull.t = Math.max(0, Math.min(ABOARD.again, u.t)); }
   for (const s of Array.isArray(o.shown) ? o.shown.slice(0, SHOWN) : []) if (s && typeof s.id === 'string' && Object.hasOwn(FINDS, s.id) && at(s.x) && at(s.y) && at(s.z)) { f.shown.push({id: s.id, x: s.x, y: s.y, z: s.z}); f.seen[s.id] = true; } f.looked = Number.isInteger(o.looked) && o.looked >= 0 ? Math.min(1e6, o.looked) : 0; f.dry = Number.isInteger(o.dry) && o.dry >= 0 ? Math.min(30, o.dry) : 0; return f;
 }

@@ -26,7 +26,8 @@ the Mac way instead.
 BRING YOUR ISLAND FROM THE WEB VERSION
 
 1. In the web version, open Options and choose Save my island under Your
-   island. You get a file called My_island.json.
+   island. You get a file named after the date and time, such as
+   My_island_2026-12-29_22-04-07.json.
 2. In this version, choose Load an island in the same place and pick that file.
    It replaces the island you have here, and asks you first.
 Only load island files from people you trust.
@@ -47,7 +48,8 @@ ChatGPT Plus or Claude Pro.
 2. Set a small spending limit on that company's site first (see below).
 3. Open keys.env with Notepad or TextEdit, paste the key after the = sign and
    save. If your computer asks what kind of file it is, keep the name keys.env.
-4. Start the game program again.
+4. In the game, open Options, Settings, Minds. The game reads your keys again
+   each time you open it, so you don't have to restart.
 
 Grokbot, Gemini and GPT are off at first. To see them on the island, check
 them in the game under Options, Extra robots. Having one draw a new character
@@ -79,16 +81,19 @@ stays here. How fast it answers depends on your graphics card.
 
 1. Install Ollama from https://ollama.com and start it.
 2. Open a terminal or Command Prompt and get a model:
-     ollama pull gemma4:12b    about 8 GB, best on a graphics card with
-                               10 GB of memory or more
-     ollama pull gemma4:e2b    the smallest, for weaker computers
-3. In the game, open Options, Settings, Minds, choose Ollama, and pick the
-   model below it.
+     ollama pull gemma4:e2b    small and quick, for people you wake up
+     ollama pull gemma4:12b    about 8 GB, for minds you upgrade
+     ollama pull qwen3:30b     about 19 GB, deeper answers for upgraded
+                               minds, on a strong graphics card
+3. In the game, open Options, Settings, Minds, choose Ollama, and pick
+   two models: a small one for people you wake up, and a bigger one for minds
+   you upgrade. With only one model, minds can't be upgraded.
 
 A small model is simpler company than Claude: shorter thoughts, and building
 jobs go wrong more often. The first answer takes longest, because the model has
-to load. There is no upgraded mind with Ollama. Models that run on Ollama's own
-servers (their names end in "cloud") are left out.
+to load, and again when the game switches between two models that don't fit on
+your graphics card together. Models of 1B only chat: building jobs need about 4B
+or more. Models that run on Ollama's own servers (their names end in "cloud") are left out.
 
 
 KEEP YOUR KEYS SAFE
@@ -150,5 +155,8 @@ IF SOMETHING GOES WRONG
 - "Something already uses 127.0.0.1:4747": the game is running in another
   window. Close that one first.
 - A key isn't accepted: check that you copied all of it and that it is on the
-  right line, then start again.
+  right line, then open Options, Settings, Minds again.
+- No key is found: the other window lists the key files it saw and the names in
+  them, never the keys. Windows can hide the end of a file name, so keys.env may
+  really be keys.env.txt. The game reads that one too.
 - "This model isn't offered any more": get a newer version of the game.

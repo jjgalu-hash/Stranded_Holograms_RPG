@@ -204,6 +204,8 @@ export class Person {
   simple(d) { // from far away the small parts can't be seen, so they aren't drawn. The gap between the two distances keeps it from flickering
     const on = d > (this.far ? 26 : 30); if (on === this.far) return; this.far = on; this.base.children.forEach((m, i) => { if (i > 1) m.visible = !on; }); const f = !!this.u.flesh.value; for (const i of [0, 1, 4]) this.layers[i].visible = !on && !f;
   }
+  zip = 1; // how much faster than usual their ball rolls
+  polish(color) { if (this.shine === color) return; this.shine = color; this.ball.material.emissive.copy(color ? new THREE.Color(color) : this.tint); this.ball.material.emissiveIntensity = color ? 3.2 : 2.2; } // an upgraded ball glows in a color of its own
   size(k) { this.tall = k; this.sprite.scale.set(k, k, 1); }
   warm(on) { // out of the glass: no ball, no capsule, no glow, and a shadow of their own
     if (!!on === !!this.u.flesh.value) return; this.u.flesh.value = on ? 1 : 0; this.ball.visible = this.base.visible = !on; this.layers.forEach((l, i) => { if (i !== 2) l.visible = !on; }); this.far = undefined; this.top.position.y = on ? .03 - BALL : DECK - BALL; this.growT = -.1;
@@ -231,9 +233,9 @@ export class Person {
   }
   jump() { if (this.asleep || this.fall || this.pos.y > walk.floor(this.pos.x, this.pos.y, this.pos.z) + .06) return false; this.fall = -5.3; this.from = this.pos.y; return true; } // about a metre up
   update(dt, steer) {
-    const want = new V3(), run = this.still && this.gait === 'run', creep = this.still && this.gait === 'sneak', top = (run ? 7 : creep ? 1.9 : this.still ? 4.2 : this.hurry ? 8.6 : this.keen ? 4.9 : this.sent || this.brisk ? 3.4 : 1.5) * (this.still || this.hurry ? 1 : this.pace || 1);
+    const want = new V3(), run = this.still && this.gait === 'run', creep = this.still && this.gait === 'sneak', top = (run ? 7 : creep ? 1.9 : this.still ? 4.2 : this.hurry ? 8.6 : this.keen ? 4.9 : this.sent || this.brisk ? 3.4 : 1.5) * (this.still || this.hurry ? 1 : this.pace || 1) * this.zip;
     if (steer) { want.copy(steer).multiplyScalar(top); this.goal = this.trip = null; this.sent = false; }
-    else if (!this.fainted) { this.think(dt); if (this.goal) { want.subVectors(this.goal, this.pos).setY(0); const d = want.length(); want.multiplyScalar(Math.min(run ? 7 : creep ? 1.9 : this.hurry ? 8.6 : this.keen ? 4.9 : this.sent || this.brisk ? 3.6 : 1.4, d * (this.hurry ? 9 : this.trip?.length ? 4 : 1.6)) / (d || 1)); } }
+    else if (!this.fainted) { this.think(dt); if (this.goal) { want.subVectors(this.goal, this.pos).setY(0); const d = want.length(); want.multiplyScalar(Math.min(run ? 7 : creep ? 1.9 : this.hurry ? 8.6 : this.keen ? 4.9 : this.sent || this.brisk ? 3.6 : 1.4, d * (this.hurry ? 9 : this.trip?.length ? 4 : 1.6)) * this.zip / (d || 1)); } }
     this.slip = Math.max(0, (this.slip || 0) - dt); if (this.goal && !steer) { // two people face to face in a doorway would push each other forever: after a while one slips past
       const d = Math.hypot(this.goal.x - this.pos.x, this.goal.z - this.pos.z); if (this.toward !== this.goal || d < this.least - .25) { this.toward = this.goal; this.least = d; this.jam = 0; } else if ((this.jam += dt) > 3) { this.jam = -3; this.least = d; this.slip = 2.5; } }
     if (this.keen && (this.since = (this.since || 0) + dt) > .9) { this.since = 0; const at = this.was ||= this.pos.clone(); if (this.goal && at.distanceTo(this.pos) < .6 && want.length() > 1.5) this.slip = 1.4; at.copy(this.pos); } // companions wedged in a narrow way: their goal keeps moving, so look at whether they do

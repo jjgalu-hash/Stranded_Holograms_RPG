@@ -34,9 +34,9 @@ export class Battle { // out: what happened since it was last read, for the pict
     if (f.hp <= 0) return; const crit = this.rand() < (by.cls === 'rogue' ? .2 : .08), d = Math.max(1, Math.round(amount * (crit ? 1.7 : 1) * (.9 + .2 * this.rand()))); by.dealt = (by.dealt || 0) + Math.min(d, f.hp); f.hp -= d; this.wake(f); this.say({what: 'hit', by, f, d, crit}); if (f.hp <= 0) { this.foes.splice(this.foes.indexOf(f), 1); this.say({what: 'kill', by, f}); }
   }
   wake(f) { for (const o of this.foes) if (!o.awake && (o === f || o.pack === f.pack && dist(o, f) < 14)) { o.awake = true; this.say({what: 'wake', f: o}); } }
-  wound(f, d, by) { if (f.down) return; f.hurtAt = this.time; d = Math.max(1, Math.round(d * (ARMOR[f.cls] || 1) * (.85 + .3 * this.rand()))); const s = Math.min(f.shield, d); f.shield -= s; d -= s; f.hp = Math.max(0, f.hp - d); this.say({what: 'wound', f, d, by, blocked: s}); if (!f.hp) { f.down = true; f.focus = null; this.say({what: 'down', f}); } }
+  wound(f, d, by) { if (f.down) return; f.hurtAt = this.time; d = Math.max(1, Math.round(d * (ARMOR[f.cls] || 1) * (f.mail || 1) * (.85 + .3 * this.rand()))); const s = Math.min(f.shield, d); f.shield -= s; d -= s; f.hp = Math.max(0, f.hp - d); this.say({what: 'wound', f, d, by, blocked: s}); if (!f.hp) { f.down = true; f.focus = null; this.say({what: 'down', f}); } }
   mend(by, f, amount) { const d = Math.min(f.max - f.hp, Math.round(amount)); f.hp += d; this.say({what: 'heal', by, f, d}); }
-  power(f) { return up(STATS[f.cls][1], f.lvl, .13) * (f.arm || 1); } // arm: a better weapon
+  power(f) { return up(STATS[f.cls][1], f.lvl, .13) * (f.arm || 1); } // arm: a better weapon. mail, in wound: better armor
   near(f, r) { return this.foes.filter(o => dist(o, f) <= r).sort((a, b) => (b === f.focus) - (a === f.focus) || b.awake - a.awake || dist(a, f) - dist(b, f)); }
   use(f, i) { // one of the three abilities. False when it isn't ready or has nobody to work on
     const s = SKILLS[f.cls][i]; if (f.down || !s || f.cd[i] > 0) return false; const reach = STATS[f.cls][3], p = this.power(f), done = () => { f.cd[i] = s.cd; this.say({what: 'skill', f, s}); return true; };

@@ -1,0 +1,41 @@
+// Village projects: what the player's coins build for everybody. The rules and the prices, what each one looks like, and where it stands.
+// The money goes into the town chest, which pays the villagers. Nothing from a save is taken on trust.
+import * as THREE from 'three';
+import {scene, time, calm, phone, U, TAU} from './core.js';
+import {ground, rocks} from './island.js';
+import {pave} from './town.js';
+export const WORKS = { // cost in coins, does: what it's good for, spots: where it may stand, best first, r: how much room it takes
+  fountain: {name: 'A fountain', cost: 200, does: 'Everybody gets along a little better every day', r: 1.4, spots: [[95, 5.4], [110, 5.4], [125, 7], [80, 3]]},
+  lamps: {name: 'Street lamps', cost: 350, does: 'People work longer, so there is more of everything', r: .22, all: true, spots: [[76, 14.6], [87, 14.6], [101, 14.6], [115, 14.6], [127.5, 14.6]]},
+  roads: {name: 'Paved roads', cost: 500, does: 'Every road gets brick or stone instead of dirt, and everybody rolls 10% faster on it', r: 0, spots: [[74, 12]], flat: true},
+  greenhouse: {name: 'A greenhouse', cost: 600, does: 'Fields and trees grow back a quarter faster', r: 2.7, spots: [[128, 32], [123, 32.5], [72, 47]]},
+  yard: {name: 'A training yard', cost: 900, does: 'Every glitch teaches you 15% more', r: 2.7, spots: [[128, 3.6], [98, -26], [138, 17]]},
+  lighthouse: {name: 'A lighthouse', cost: 1500, does: 'Shiny things wash up almost twice as often', r: 2.1, spots: [[156, 16], [148, 16], [72, 47], [76, -26]]},
+};
+export const LOOKS = {brick: 'Red brick', stone: 'Stone pavement'}; // what the roads can be paved with
+export const IDS = Object.keys(WORKS), fresh = () => ({paid: {}, at: {}, look: 'brick'}), left = (w, id) => WORKS[id].cost - (w.paid[id] || 0), stands = (w, id) => !!w.at[id];
+const own = (o, k) => o && typeof o === 'object' && Object.hasOwn(o, k) ? o[k] : undefined;
+export function clean(o) {
+  const w = fresh(), look = own(o, 'look'); if (typeof look === 'string' && Object.hasOwn(LOOKS, look)) w.look = look; for (const id of IDS) { const p = own(own(o, 'paid'), id); if (!Number.isInteger(p) || p <= 0) continue; w.paid[id] = Math.min(WORKS[id].cost, p); if (w.paid[id] < WORKS[id].cost) continue;
+    const at = own(own(o, 'at'), id); if (Array.isArray(at)) { const l = at.filter(i => Number.isInteger(i) && i >= 0 && i < WORKS[id].spots.length); if (l.length) w.at[id] = [...new Set(l)]; } } return w;
+}
+export function give(w, id, n) { const p = Math.max(0, Math.min(n, left(w, id))); if (p) w.paid[id] = (w.paid[id] || 0) + p; return p; } // how much of it was needed
+export function place(w, id, free) { if (left(w, id) > 0 || w.at[id]) return false; const o = WORKS[id], l = o.spots.map((s, i) => i).filter(i => o.flat || free(...o.spots[i], o.r)); if (!l.length) return false; w.at[id] = o.all ? l : [l[0]]; return true; } // somewhere the player hasn't built. False when there is no room yet
+
+/* ---------- how they look ---------- */
+const std = (color, o = {}) => new THREE.MeshStandardMaterial({color, roughness: .8, ...o}), glow = (color, i = 2.2) => std('#1a1410', {emissive: color, emissiveIntensity: i}), stone = std('#a7a297'), dark = std('#6f6a63'), wood = std('#7b5638'), iron = std('#39454a', {metalness: .6, roughness: .4}), water = std('#57b9d6', {roughness: .1, transparent: true, opacity: .85, emissive: '#1f6f8c', emissiveIntensity: .5});
+const put = (g, geo, mat, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = !phone && !mat.transparent; m.receiveShadow = true; g.add(m); return m; }, cyl = (a, b, h, n = 24) => new THREE.CylinderGeometry(a, b, h, n), box = (x, y, z) => new THREE.BoxGeometry(x, y, z), moving = [];
+const MAKE = {
+  fountain(g) { put(g, cyl(1.35, 1.45, .5, 32), stone, 0, .2); put(g, cyl(1.18, 1.18, .06, 32), water, 0, .45); put(g, cyl(.16, .24, 1.1), stone, 0, .9); put(g, cyl(.62, .3, .2), stone, 0, 1.45); put(g, cyl(.52, .52, .05), water, 0, 1.55); const drops = Array.from({length: 14}, (_, i) => put(g, new THREE.SphereGeometry(.05, 8, 6), water)); moving.push(t => drops.forEach((d, i) => { const k = (t * .7 + i / 14) % 1, a = i * 2.4, r = .1 + k * .95; d.position.set(Math.cos(a) * r, 1.6 + k * 1.1 - k * k * 2.2, Math.sin(a) * r); })); },
+  lamps(g) { put(g, cyl(.06, .1, 2.9, 10), iron, 0, 1.4); put(g, cyl(.17, .22, .14, 10), iron, 0, .07); put(g, box(.34, .06, .34), iron, 0, 3.24); put(g, box(.24, .34, .24), glow('#ffb45c', 2.4), 0, 3.03); },
+  greenhouse(g) { const glass = std('#bfe9e2', {transparent: true, opacity: .3, roughness: .08, side: THREE.DoubleSide, depthWrite: false}); put(g, box(4.2, .3, 3.2), stone, 0, .1); for (const x of [-2, 2]) for (const z of [-1.5, 1.5]) put(g, box(.1, 1.8, .1), iron, x, 1.1, z); for (const x of [-2, -.67, .67, 2]) for (const s of [-1, 1]) { const m = put(g, box(.07, 1.85, .07), iron, x, 2.45, s * .75); m.rotation.x = -s * .97; } put(g, box(4.1, .08, .08), iron, 0, 2.97); for (const s of [-1, 1]) { put(g, box(4, 1.7, .04), glass, 0, 1.1, s * 1.5); const m = put(g, box(4, 1.82, .04), glass, 0, 2.46, s * .75); m.rotation.x = -s * .97; put(g, box(.04, 1.7, 3), glass, s * 2, 1.1); }
+    const leaf = [std('#4f8f45'), std('#6fae4d'), std('#3c7a50')]; for (let i = 0; i < 12; i++) { const x = -1.6 + i % 6 * .64, z = i < 6 ? -.8 : .8, h = .5 + i * 7 % 5 * .13; put(g, new THREE.SphereGeometry(.28, 9, 7), leaf[i % 3], x, .3 + h * .7, z).scale.y = 1.5; if (i % 2) put(g, new THREE.SphereGeometry(.08, 8, 6), glow(i % 4 === 1 ? '#ff6a4a' : '#ffc24a', .7), x + .18, .5 + h * .7, z + .14 * (i < 6 ? 1 : -1)); } },
+  yard(g) { put(g, cyl(2.6, 2.7, .16, 40), std('#b79a72'), 0, .04); const ring = put(g, new THREE.TorusGeometry(2.6, .09, 8, 48), wood, 0, .14); ring.rotation.x = Math.PI / 2; const straw = std('#d9b25e'); for (const [x, z, a] of [[-1.2, -1, .5], [1.2, -1.1, -.4], [0, .1, 0]]) { const d = new THREE.Group(); put(d, cyl(.07, .09, 1.9, 10), wood, 0, .95); put(d, cyl(.3, .26, .8, 14), straw, 0, 1.15); put(d, new THREE.SphereGeometry(.21, 14, 10), straw, 0, 1.78); put(d, box(1.1, .1, .1), wood, 0, 1.4); put(d, new THREE.TorusGeometry(.17, .03, 6, 20), std('#c4422e'), 0, 1.18, .28); d.position.set(x, 0, z); d.rotation.y = a; g.add(d); } put(g, box(1.6, .1, .1), wood, 0, .95, 2); for (const x of [-.75, .75]) put(g, box(.1, 1, .1), wood, x, .5, 2); for (const x of [-.45, -.1, .3]) { const s = put(g, box(.07, 1.1, .03), iron, x, .75, 1.92); s.rotation.x = .15; } },
+  lighthouse(g) { put(g, cyl(1.9, 2.1, .6, 32), dark, 0, .2); for (let i = 0; i < 5; i++) put(g, cyl(1.22 - i * .11, 1.33 - i * .11, 1.6, 32), i & 1 ? std('#c9503c') : std('#efe6d6'), 0, 1.3 + i * 1.6); put(g, cyl(1.15, .95, .22, 32), iron, 0, 8.6); const lamp = put(g, cyl(.45, .45, .9, 20), glow('#ffd98a', 3), 0, 9.15); put(g, cyl(.7, .7, .95, 16), std('#cfeaf0', {transparent: true, opacity: .22, depthWrite: false}), 0, 9.15); put(g, new THREE.ConeGeometry(.95, .8, 24), std('#c9503c'), 0, 10); put(g, box(.75, 1.35, .1), wood, 0, 1.1, 1.28);
+    const ray = new THREE.MeshBasicMaterial({color: '#ffe2a0', transparent: true, opacity: .1, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false}), turn = new THREE.Group(); for (const s of [1, -1]) { const m = new THREE.Mesh(new THREE.ConeGeometry(1.5, 16, 24, 1, true).translate(0, -8, 0), ray); m.rotation.z = s * Math.PI / 2; turn.add(m); } turn.position.y = 9.15; g.add(turn); moving.push(t => { turn.rotation.y = t * .5; }); },
+};
+const up = new Map(); export function raise(w) { // whatever is paid for stands there, once
+  pave.value = w.at.roads ? Object.keys(LOOKS).indexOf(w.look) + 1 : 0; for (const id of IDS) for (const i of WORKS[id].flat ? [] : w.at[id] || []) { const k = id + i; if (up.has(k)) continue; const [x, z] = WORKS[id].spots[i], r = WORKS[id].r, g = new THREE.Group(), low = Math.min(...[0, 1, 2, 3, 4, 5].map(n => ground(x + Math.cos(n * TAU / 6) * r, z + Math.sin(n * TAU / 6) * r))); MAKE[id](g); g.position.set(x, low - .02, z); scene.add(g); rocks.push([x, z, r]); up.set(k, g); }
+}
+export function tick() { if (!calm) for (const f of moving) f(time.value); }
+export const tops = () => [...up].map(([k, g]) => [k.replace(/\d+$/, ''), g.position]);

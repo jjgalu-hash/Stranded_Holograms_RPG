@@ -20,7 +20,7 @@ export const MATS = [
   {name: 'Light', css: '#7fe6ff', color: 0x4a90a0, roughness: .4, emissive: 0x3fc4e8, emissiveIntensity: .8},
 ];
 // Every outer edge gets a rounded, light-catching bevel, and joins between cubes a fine groove. All of it is shading, not extra polygons.
-function dress(s) {
+export function dress(s) {
   s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
     attribute vec4 edge;attribute vec3 tan;attribute vec2 fuv;attribute vec2 ao;varying vec4 vEdge;varying vec3 vT,vB;varying vec2 vF,vAo;`)
     .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>

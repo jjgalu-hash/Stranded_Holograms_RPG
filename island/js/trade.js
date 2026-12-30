@@ -13,8 +13,9 @@ export const TREES = 22, FIELDS = 12, NESTS = 5;
 export const fresh = () => ({open: false, rule: null, t: 0, chest: 260, coins: {}, job: {}, kept: {}, hunger: {}, stock: {wood: 8, crops: 8, eggs: 2, meals: 8, tools: 1, furniture: 1}, bag: {coins: 10, wood: 0, crops: 0, eggs: 0, meals: 0, tools: 0, furniture: 0}, trees: Array(TREES).fill(-9999), fields: Array.from({length: FIELDS}, (_, i) => -i * 40), nests: Array.from({length: NESTS}, (_, i) => -i * 40), did: {}});
 
 // t.rule is the mayor's promise (see mayor.js): meals, pay, green, rest or party
-export const working = t => t.t % DAY < DAY * (t.rule === 'rest' ? .45 : SHIFT);
-const slow = r => r === 'green' ? .7 : 1;
+export const perks = {lamps: false, greenhouse: false}; // village projects that stand, see works.js
+export const working = t => t.t % DAY < DAY * ((t.rule === 'rest' ? .45 : SHIFT) + (perks.lamps ? .1 : 0));
+const slow = r => (r === 'green' ? .7 : 1) * (perks.greenhouse ? .75 : 1);
 export function govern(t, rule) { if ((t.rule || null) === (rule || null)) return; const k = slow(rule) / slow(t.rule), turn = (l, full) => l.map(v => t.t - Math.min(full * slow(t.rule), t.t - v) * k); t.trees = turn(t.trees, REGROW); t.fields = turn(t.fields, RIPEN); t.rule = rule || null; } // what is half grown stays half grown
 export const treeAt = (t, i) => Math.min(1, (t.t - t.trees[i]) / (REGROW * slow(t.rule))), fieldAt = (t, i) => Math.min(1, (t.t - t.fields[i]) / (RIPEN * slow(t.rule))), laid = (t, i) => t.t - t.nests[i] >= LAY;
 export const price = (t, g) => Math.max(1, Math.round(GOODS[g][1] * Math.min(2, Math.max(.6, 1.6 - .6 * t.stock[g] / GOODS[g][2])))); // scarce things cost more
@@ -59,7 +60,12 @@ export function eat(t, n) { // a meal if there is one, raw vegetables if not. Re
   for (const [g, fills] of [['meals', 9], ['eggs', .5], ['crops', .5]]) if (t.stock[g] >= 1) { for (let i = 0; i < (g === 'meals' ? 1 : 4) && t.stock[g] >= 1 && (!i || t.hunger[n] > .3); i++) { const p = Math.min(t.coins[n] || 0, price(t, g)); t.stock[g]--; t.coins[n] = (t.coins[n] || 0) - p; t.chest += p; t.hunger[n] = Math.max(0, (t.hunger[n] || 0) - fills); } return g; } return null; // whoever is broke still gets fed
 }
 export function shop(t, n) { const p = price(t, 'furniture'); if ((t.coins[n] || 0) < p + 12 || t.stock.furniture < 1) return false; t.stock.furniture--; t.coins[n] -= p; t.chest += p; return true; }
-export function tick(t, dt, adults) { t.t += dt; for (const n of adults) t.hunger[n] = Math.min(2.5, (t.hunger[n] || 0) + dt / DAY); }
+const FULL = 1.5, WAGES = 60, RICH = 400; // from how many times the usual stock on the boat takes some, what the player can never take out of the chest, and when the town stops selling
+function boat(t) { // once a day the evening boat buys what nobody here needs. That's where new coins come from
+  let sum = 0; for (const g in t.stock) { const n = Math.min(14, Math.floor(t.stock[g] - GOODS[g][2] * FULL)); if (n > 0 && t.chest + sum < RICH) { t.stock[g] -= n; sum += Math.ceil(n * GOODS[g][1] * .6); } } t.chest += sum; return sum;
+}
+export const buys = (t, g) => t.chest - offer(t, g) >= WAGES; // the store only spends what the villagers' pay can spare
+export function tick(t, dt, adults) { const day = Math.floor(t.t / DAY); t.t += dt; if (Math.floor(t.t / DAY) > day) boat(t); for (const n of adults) t.hunger[n] = Math.min(2.5, (t.hunger[n] || 0) + dt / DAY); }
 export function leave(t, n) { t.chest += t.coins[n] || 0; for (const k of ['coins', 'job', 'kept', 'hunger']) delete t[k][n]; }
 
 /* ---------- what the player does ---------- */
@@ -69,10 +75,10 @@ export function gather(t, k, i) { // chop, pick or egg, into the player's own ba
   if (!laid(t, i)) return null; t.nests[i] = t.t; t.bag.eggs++; return ['eggs', 1];
 }
 export const RECIPES = [{id: 'tools', name: 'Tools', at: 'workshop', needs: {wood: 2}, about: 'One in your bag means more from every tree and field'}, {id: 'meals', name: 'A meal', at: 'kitchen', needs: {crops: 2}, about: 'Sell it, or give it to somebody'}, {id: 'omelet', name: 'An omelet', at: 'kitchen', needs: {eggs: 2}, about: 'Also counts as a meal'},
-  ...[['bed', 'Single bed', 5], ['table', 'Table and stools', 6], ['sofa', 'Sofa', 6], ['shelf', 'Shelf', 7]].map(([id, name, wood]) => ({id, name, at: 'workshop', needs: {wood}, piece: name, about: 'Goes in your 3D Library, to place as often as you like'}))];
+  ...[['sign', 'Home sign', 3, 'Put it next to the door of a building you made, and people can live there'], ['bed', 'Single bed', 5], ['double', 'Double bed', 8], ['table', 'Table and stools', 6], ['sofa', 'Sofa', 6], ['shelf', 'Shelf', 7]].map(([id, name, wood, about]) => ({id, name, at: 'workshop', needs: {wood}, piece: name, about: about || 'Goes in your 3D Library, to place as often as you like'}))];
 export const can = (t, r) => Object.entries(r.needs).every(([g, n]) => t.bag[g] >= n);
 export function craft(t, r) { if (!can(t, r)) return false; for (const g in r.needs) t.bag[g] -= r.needs[g]; if (!r.piece) t.bag[r.id === 'omelet' ? 'meals' : r.id]++; return true; }
-export function sell(t, g) { const p = offer(t, g); if (t.bag[g] < 1 || t.chest < p) return 0; t.bag[g]--; t.stock[g]++; t.chest -= p; t.bag.coins += p; return p; }
+export function sell(t, g) { const p = offer(t, g); if (t.bag[g] < 1 || !buys(t, g)) return 0; t.bag[g]--; t.stock[g]++; t.chest -= p; t.bag.coins += p; return p; }
 export function buy(t, g) { const p = price(t, g); if (t.stock[g] < 1 || t.bag.coins < p) return 0; t.stock[g]--; t.bag[g]++; t.chest += p; t.bag.coins -= p; return p; }
 
 /* ---------- from the save, with nothing taken on trust ---------- */
