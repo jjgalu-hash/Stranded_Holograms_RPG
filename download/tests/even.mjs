@@ -1,0 +1,9 @@
+import * as C from '/mnt/project-files/island/js/cafe.js';
+import {readFileSync} from 'node:fs';
+const src=readFileSync('/root/w/dl/start.mjs','utf8'),a=src.indexOf('// The game expects spoken words'),z=src.indexOf('function formFor');
+const [shapeIn,QUIZ]=new Function(src.slice(a,z)+';return [shapeIn,QUIZ]')();
+const kira={name:'Kira',who_they_are:'A pilot who lost her way home and hides it behind jokes',traits:['Curious','Stubborn'],mood:'restless',wants:'To fix the ship',remembers:['Jimbo helped me carry the engine'],feels:{Jimbo:'trusts him'},class:'Ranger'},shi={...kira,name:'Shizuka',who_they_are:'A proud shipbuilder in exile',traits:['Cold','Exact']},mike={...kira,name:'Mike',who_they_are:'A guard captain, loud and loyal',traits:['Loud','Loyal']};
+const P={know:C.askKnow('Kira','Jimbo',kira,false),veil:C.askVeil('What scares you?',[kira,shi,mike],false,[],false),song:C.askSong('Kira','Jimbo',kira,C.ABOUT[0],false),go:C.askGo('Kira','Jimbo',kira,{moves_so_far:12,you_are:'white',you_took:1,they_took:0,standing:'close'},'You are losing!',false)};
+const R={know:C.readKnow,veil:o=>C.readVeil(o,['Kira']),song:C.lyrics,go:o=>o?.say};
+for(const m of process.argv.slice(2))for(const k in P){if(process.env.ONLY&&process.env.ONLY!==k)continue;const t=Date.now(),b={model:m,stream:false,format:shapeIn([{content:P[k]}]),messages:[{role:'user',content:P[k]+(k==='know'?'\n\n'+QUIZ:'')}],options:{num_ctx:8192,num_predict:1000,temperature:.6},...(m.includes('gemma4')?{think:false}:{})};if(!b.format)console.log('NO SHAPE');
+const r=await(await fetch('http://127.0.0.1:11434/api/chat',{method:'POST',body:JSON.stringify(b)})).json();if(process.env.RAW)console.log(r.message?.content.slice(0,2500),r.eval_count);console.log(m,k,Math.round((Date.now()-t)/1000)+'s',JSON.stringify(R[k](C.json(r.message?.content||'')))?.slice(0,900),r.error||'');}

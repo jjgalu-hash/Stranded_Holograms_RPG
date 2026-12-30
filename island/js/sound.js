@@ -30,6 +30,9 @@ export function tick(dt, where, outside) { // where: village, forest, dungeon or
   if (!on && level.music > 0 && (rest -= dt) <= 0) next();
   if (outside && (bird -= dt) < 0) { bird = (where === 'forest' ? 4 : 9) + Math.random() * 14; play('birdCall', .15 + Math.random() * .3); }
 }
+export function note(freq, secs, vol = .5) { // one sung note, for the karaoke
+  if (!ctx || ctx.state !== 'running' || !level.effects) return; const t = ctx.currentTime, g = ctx.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol * .5, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + secs + .12); g.connect(bus.effects); for (const [k, type, v] of [[1, 'triangle', 1], [2, 'sine', .35]]) { const o = ctx.createOscillator(), q = ctx.createGain(); o.type = type; o.frequency.value = freq * k; q.gain.value = v; o.connect(q).connect(g); o.start(t); o.stop(t + secs + .15); } setTimeout(() => g.disconnect(), (secs + 1) * 1000);
+}
 const last = {};
 export function play(name, vol = 1, ...args) { // one of Gemini's effects, near (1) or far away (0)
   if (!ctx || ctx.state !== 'running' || !level.effects || vol < .02) return; const t = ctx.currentTime; if (t - (last[name] ?? -9) < .05) return; last[name] = t;

@@ -54,6 +54,7 @@ const metal = new THREE.MeshStandardMaterial({color: 0x2f474b, metalness: .85, r
 const pale = new THREE.MeshStandardMaterial({color: 0xd5ddd6, metalness: .25, roughness: .38});
 const rubber = new THREE.MeshStandardMaterial({color: 0x15191a, roughness: .8});
 
+export const glassy = {value: .1}; // how much color the capsules have: 1 the full tint, 0 almost clear. One setting for everybody (panels.js)
 const NOISE = `float hash(float n){return fract(sin(n*127.1)*43758.5453);}float hash2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}`;
 const premult = {transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor};
 const add = {transparent: true, depthWrite: false, blending: THREE.AdditiveBlending};
@@ -63,7 +64,7 @@ const add = {transparent: true, depthWrite: false, blending: THREE.AdditiveBlend
 const STEP = `uniform sampler2D wT,wR,wL;uniform float walks,right;
 vec2 stepAt(vec2 u,float v,float f){u=clamp(u,vec2(.012,.006),vec2(.988,.994));float r=v<1.5||v>6.5?0.:v<2.5||v>5.5?1.:2.;if(r==1.&&abs(step(4.,v)-right)>.5){u.x=1.-u.x;f=mod(f+6.,12.);}return vec2((f+u.x)/12.,1.-(r+1.-u.y)/3.);}`;
 const SPRITE_FS = `
-uniform sampler2D cT,rT;uniform float flesh,cols,frame,view,prev,mixv,mind,time,seed,grow,calm,hue,dim;uniform vec3 tint;uniform vec4 dye;varying vec2 vUv;uniform sampler2D lT;uniform float coated;uniform vec3 cf[6];uniform vec4 ct[6];
+uniform sampler2D cT,rT;uniform float glassy,flesh,cols,frame,view,prev,mixv,mind,time,seed,grow,calm,hue,dim;uniform vec3 tint;uniform vec4 dye;varying vec2 vUv;uniform sampler2D lT;uniform float coated;uniform vec3 cf[6];uniform vec4 ct[6];
 ${STEP}
 ${NOISE}
 // a variation on somebody: other colors for clothes and lights, while skin and brown hair keep theirs
@@ -99,13 +100,13 @@ void main(){
   float a=c.a, l=dot(c.rgb,vec3(.3,.59,.11));
   vec3 mono=tint*(.1+1.5*sqrt(max(l,0.)))*a, full=c.rgb*1.5+tint*a*.03;
   vec3 col=mix(mono,full,smoothstep(.25,.85,mind));
-  col+=tint*r*a*mix(1.1,.75,mind);
+  float own=mix(1.,mix(.3,1.,glassy),mind); col+=tint*r*a*mix(1.1,.75,mind)*own; // awake people keep more of their own colors when the glass is clear
   // scan lines: few and heavy when basic, fine when upgraded
   float n=mix(46.,150.,mind), s=.5+.5*sin((y*n-time*1.5)*6.2832);
   s=mix(s,.5,clamp(fwidth(y*n)*1.6-.25,0.,1.));
   col*=1.-mix(.62,.2,mind)*s;
   // a bright band keeps climbing from the platform to the top
-  float w=fract(time*.28+seed)*1.5-.2; col+=tint*a*mix(.9,.4,mind)*smoothstep(.07,0.,abs(y-w));
+  float w=fract(time*.28+seed)*1.5-.2; col+=tint*a*mix(.9,.4,mind)*own*smoothstep(.07,0.,abs(y-w));
   // feet dissolve into the light of the platform
   col+=tint*a*.9*exp(-max(y-.035,0.)*15.);
   float f=1.-(1.-calm)*low*(.16*hash(beat+seed)+.45*step(.94,hash(beat*1.7+seed)));
@@ -120,7 +121,7 @@ uniform sampler2D cT;uniform float cols,frame,view;varying vec2 vUv;${STEP}
 void main(){if(walks>.5&&frame<11.5){if(texture2D(wT,stepAt(vUv,view,frame)).a<.5)discard;gl_FragColor=packDepthToRGBA(gl_FragCoord.z);return;}vec2 u=clamp(vUv,vec2(.006,.004),vec2(.994,.996));if(texture2D(cT,vec2((mod(frame,cols)+u.x)/cols,1.-(view+1.-u.y)/${ROWS}.)).a<.5)discard;gl_FragColor=packDepthToRGBA(gl_FragCoord.z);}`;
 const UV = `varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
 const SURF = `varying vec3 p,n,e;void main(){p=position;vec4 w=modelMatrix*vec4(position,1.);n=normalize(mat3(modelMatrix)*normal);e=w.xyz-cameraPosition;gl_Position=projectionMatrix*viewMatrix*w;}`;
-const BEAM_FS = `uniform float time,seed,grow,mind,calm;uniform vec3 tint;varying vec3 p,n,e;${NOISE}
+const BEAM_FS = `uniform float glassy,time,seed,grow,mind,calm;uniform vec3 tint;varying vec3 p,n,e;${NOISE}
 void main(){
   float y=p.y/${TALL.toFixed(2)}, a=atan(p.x,p.z)/6.2832+.5, top=grow*1.05;
   float ray=0.;for(float k=0.;k<2.;k++){float c=mix(36.,84.,k),i=floor(a*c),h=hash(i+seed*9.+k*50.);ray+=pow(h,4.)*smoothstep(.5,.1,abs(fract(a*c)-.5))*(.6+.4*sin(time*(1.+h*3.)+h*40.));}
@@ -128,19 +129,19 @@ void main(){
   float fade=exp(-y*3.2)*1.5+.1+.16*smoothstep(.8,1.,y);
   float graze=pow(max(1.-abs(dot(normalize(e),normalize(n))),0.),1.5);
   float on=smoothstep(top+.002,top-.02,y);
-  float v=(ray*.5+rise*.4+.05+graze*.35)*fade*on+step(grow,.999)*1.6*smoothstep(.014,0.,abs(y-top));
+  float v=(ray*.5+rise*.4+.05+graze*.35)*fade*on*glassy+step(grow,.999)*1.6*smoothstep(.014,0.,abs(y-top));
   gl_FragColor=vec4(tint*v*mix(.9,.5,mind),1.);
 }`;
-const GLASS_FS = `uniform float back;uniform vec3 tint;varying vec3 p,n,e;${SKY}
+const GLASS_FS = `uniform float back,glassy;uniform vec3 tint;varying vec3 p,n,e;${SKY}
 void main(){
   vec3 v=normalize(e),m=normalize(n);float f=max(1.-abs(dot(v,m)),0.), rim=pow(f,3.);
-  vec3 r=reflect(v,back>.5?-m:m); vec3 c=sky(vec3(r.x,abs(r.y),r.z))*(.1+.9*rim);
+  vec3 r=reflect(v,back>.5?-m:m); vec3 c=sky(vec3(r.x,abs(r.y),r.z))*(.1+.9*rim)*mix(.4,1.,glassy);
   float a=atan(m.x,m.z); // two long studio highlights fixed to the capsule's sides
   float va=atan(-v.x,-v.z), d=mod(a-va+3.14159,6.28318)-3.14159;
   float body=smoothstep(.12,.3,p.y)*smoothstep(1.85,1.55,p.y);
-  c+=vec3(.75,.95,.95)*(.3*smoothstep(.07,.03,abs(d+.88))+.12*smoothstep(.03,.0,abs(d+.68)))*body*(1.-back);
-  c+=tint*(pow(f,4.)*.75+.012); c+=vec3(.9,1.,1.)*smoothstep(.93,.985,dot(m,normalize(vec3(-v.x,1.15,-v.z)+vec3(-v.z,0.,v.x)*-.6)))*.5*(1.-back);
-  gl_FragColor=vec4(c*mix(1.,.45,back),mix(mix(.05,.32,rim),.42,back));
+  c+=vec3(.75,.95,.95)*(.3*smoothstep(.07,.03,abs(d+.88))+.12*smoothstep(.03,.0,abs(d+.68)))*body*(1.-back)*mix(.45,1.,glassy);
+  c+=tint*(pow(f,4.)*.75+.012)*mix(.12,1.,glassy); c+=vec3(.9,1.,1.)*smoothstep(.93,.985,dot(m,normalize(vec3(-v.x,1.15,-v.z)+vec3(-v.z,0.,v.x)*-.6)))*.5*(1.-back)*mix(.5,1.,glassy);
+  gl_FragColor=vec4(c*mix(1.,.45,back),mix(mix(.05,.32,rim),.42,back)*mix(.2,1.,glassy));
 }`;
 const MOTE_VS = `attribute vec4 s;uniform float time,grow,ratio;varying float a;void main(){float k=fract(s.w+time*(.08+s.z*.14));float r=sqrt(s.y)*mix(.16,.55,smoothstep(0.,.2,k)),t=s.x*6.2832+time*(s.z-.5);
   vec3 q=vec3(cos(t)*r,k*2.05,sin(t)*r);a=smoothstep(0.,.08,k)*smoothstep(1.,.6,k)*step(k,grow+.02);vec4 m=modelViewMatrix*vec4(q,1.);gl_Position=projectionMatrix*m;gl_PointSize=(1.4+s.z*2.2)*ratio*6./-m.z;}`;
@@ -187,13 +188,13 @@ export class Person {
       const w = mesh(GEO.wheel, rubber, g, -.44); w.position.z = .53;
     }
     const U = this.u = {cT: {value: art.c}, rT: {value: art.r}, cols: {value: art.cols}, frame: {value: 0}, dim: {value: 1}, flesh: {value: 0}, hue: {value: look.hue || 0}, dye: {value: new THREE.Vector4(1, 1, 1, 0)}, lT: {value: blank}, wT: {value: art.walk?.c || blank}, wR: {value: art.walk?.r || blank}, wL: {value: blank}, walks: {value: art.walk ? 1 : 0}, right: {value: art.walk?.right ? 1 : 0}, coated: {value: 0}, cf: {value: Array.from({length: 6}, () => new V3())}, ct: {value: Array.from({length: 6}, () => new THREE.Vector4())}, view: {value: 0}, prev: {value: 0}, mixv: {value: 1}, mind: {value: mind}, time, seed: {value: i * .37 + .1}, grow: {value: 0}, calm: {value: +calm}, tint: {value: this.tint}, ratio};
-    const sm = (vs, fs, o, extra = {}) => new THREE.ShaderMaterial({uniforms: {...U, ...extra}, vertexShader: vs, fragmentShader: fs, ...o});
+    const sm = (vs, fs, o, extra = {}) => new THREE.ShaderMaterial({uniforms: {...U, glassy, ...extra}, vertexShader: vs, fragmentShader: fs, ...o});
     this.layers = [
       mesh(GEO.glass, sm(SURF, GLASS_FS, {...premult, side: THREE.BackSide}, {back: {value: 1}}), top, .05),
       mesh(GEO.beam, sm(SURF, BEAM_FS, {...add, side: THREE.BackSide}), top),
       this.sprite = mesh(GEO.sprite, sm(UV, SPRITE_FS, premult), top, .045),
       mesh(GEO.beam, sm(SURF, BEAM_FS, {...add, side: THREE.FrontSide}), top),
-      new THREE.Points(motes, sm(MOTE_VS, `uniform vec3 tint;varying float a;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(tint*a*1.6*smoothstep(.5,.1,d),1.);}`, add)),
+      new THREE.Points(motes, sm(MOTE_VS, `uniform vec3 tint;uniform float glassy;varying float a;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(tint*a*mix(.35,1.6,glassy)*smoothstep(.5,.1,d),1.);}`, add)),
       mesh(GEO.glass, sm(SURF, GLASS_FS, premult, {back: {value: 0}}), top, .05)];
     if (look.dye) { const c = new THREE.Color(look.dye); U.dye.value.set(c.r, c.g, c.b, 1); } this.art = art; art.uses = (art.uses || 0) + 1; this.size(look.tall || 1);
     top.add(this.layers[4]); this.layers[4].frustumCulled = false;

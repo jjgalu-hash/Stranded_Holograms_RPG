@@ -13,14 +13,14 @@ export const cost = w => w.kind === 'good' ? Math.ceil(GOODS[w.id][1] * BUNDLE[w
 export const amount = w => w.kind === 'good' ? BUNDLE[w.id] : 1;
 export const fresh = () => ({wait: FIRST, stay: 0, spot: -1, wares: [], came: 0});
 export function stock(party = [], R = Math.random) { // two bundles, two or three finds and one piece of gear, never the same twice
-  const l = [], goods = Object.keys(GOODS), finds = r => Object.keys(FINDS).filter(id => r.includes(FINDS[id][1]) && sold(id) && !l.some(w => w.id === id)); for (let i = 0; i < 2; i++) l.push({kind: 'good', id: goods.splice(Math.floor(R() * goods.length), 1)[0]});
+  const l = [], goods = Object.keys(BUNDLE), finds = r => Object.keys(FINDS).filter(id => r.includes(FINDS[id][1]) && sold(id) && !l.some(w => w.id === id)); for (let i = 0; i < 2; i++) l.push({kind: 'good', id: goods.splice(Math.floor(R() * goods.length), 1)[0]});
   l.push({kind: 'find', id: pick(finds([1, 2]), R)}); l.push({kind: 'find', id: pick(finds([3]), R)}); if (R() < .4) l.push({kind: 'find', id: pick(finds([2, 3]), R)});
   const tier = R() < .3 ? 1 : 0, mail = R() < .5, cls = pick(tier && party.length ? party : Object.keys(ARMS), R); l.push({kind: 'gear', cls, tier, mail, n: Math.floor(R() * (mail ? MAIL : ARMS)[cls][tier].length)}); return l;
 }
 export function clean(o) {
   const s = fresh(), num = (k, hi) => { const v = own(o, k); return typeof v === 'number' && Number.isFinite(v) ? Math.min(hi, Math.max(0, v)) : null; }; s.wait = num('wait', EVERY[1]) ?? FIRST; s.came = Math.floor(num('came', 1e6) || 0); const at = own(o, 'spot'), stay = num('stay', STAY); if (!stay || !Number.isInteger(at) || !SPOTS[at]) return s;
   for (const w of Array.isArray(own(o, 'wares')) ? o.wares.slice(0, 8) : []) { const kind = own(w, 'kind'), id = own(w, 'id'), gone = own(w, 'gone') === true ? {gone: true} : {};
-    if (kind === 'good' && typeof id === 'string' && Object.hasOwn(GOODS, id) || kind === 'find' && typeof id === 'string' && Object.hasOwn(FINDS, id) && sold(id)) s.wares.push({kind, id, ...gone});
+    if (kind === 'good' && typeof id === 'string' && Object.hasOwn(BUNDLE, id) || kind === 'find' && typeof id === 'string' && Object.hasOwn(FINDS, id) && sold(id)) s.wares.push({kind, id, ...gone});
     else if (kind === 'gear') { const cls = own(w, 'cls'), tier = own(w, 'tier'), mail = own(w, 'mail') === true, n = own(w, 'n'); if (typeof cls === 'string' && Object.hasOwn(ARMS, cls) && (tier === 0 || tier === 1) && Number.isInteger(n) && n >= 0 && n < (mail ? MAIL : ARMS)[cls][tier].length) s.wares.push({kind, cls, tier, mail, n, ...gone}); } }
   if (s.wares.length) { s.stay = stay; s.spot = at; } return s;
 }

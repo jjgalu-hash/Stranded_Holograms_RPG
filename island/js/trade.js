@@ -3,14 +3,14 @@
 // tools and furniture. One town chest pays for work and takes in what people spend, so coins go round and round.
 import {eggOf} from './finds.js';
 export const DAY = 240, SHIFT = .6, REGROW = 260, RIPEN = 190, LAY = 150; // seconds: a day, the part of it people work, a tree, a crop, an egg
-export const GOODS = {wood: ['Wood', 2, 14], crops: ['Vegetables', 2, 14], eggs: ['Eggs', 2, 6], meals: ['Meals', 4, 12], tools: ['Tools', 8, 4], furniture: ['Furniture', 14, 4]}; // name, usual price, how many the town likes to have
+export const GOODS = {wood: ['Wood', 2, 14], crops: ['Vegetables', 2, 14], eggs: ['Eggs', 2, 6], meals: ['Meals', 4, 12], tools: ['Tools', 8, 4], furniture: ['Furniture', 14, 4], beer: ['Beer', 3, 4]}; // name, usual price, how many the town likes to have
 export const many = (g, n) => n + ' ' + (n === 1 && {crops: 'vegetable', eggs: 'egg', meals: 'meal', tools: 'tool'}[g] || GOODS[g][0].toLowerCase());
 export const JOBS = {farmer: 'Farmer', cook: 'Cook', forester: 'Forester', shopkeeper: 'Shopkeeper', carpenter: 'Carpenter', builder: 'Builder'};
 const ORDER = ['farmer', 'cook', 'forester', 'shopkeeper', 'carpenter', 'builder', 'farmer', 'forester', 'farmer', 'cook', 'carpenter', 'farmer', 'forester', 'builder', 'farmer', 'forester', 'shopkeeper', 'farmer', 'cook', 'forester', 'builder', 'cook', 'farmer', 'carpenter', 'farmer', 'cook', 'forester', 'builder', 'farmer', 'shopkeeper', 'cook', 'forester', 'farmer', 'carpenter', 'farmer', 'cook'];
 const LIKES = {farmer: /pebble|crop|garden|bread|patient|early|animal|chicken|earth/i, cook: /bak|cook|food|bread|hungry|toast|soup/i, forester: /tree|pine|wood|quiet|strong|map/i, shopkeeper: /talk|stor|count|list|joke|pun|chat|coin/i, carpenter: /careful|precise|build|corner|craft|tidy/i, builder: /tower|build|cube|corner|home|strong/i};
 const own = (o, k) => o && typeof o === 'object' && Object.hasOwn(o, k) ? o[k] : undefined, num = (v, lo, hi, or) => typeof v === 'number' && Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : or, whole = (v, hi, or = 0) => Math.floor(num(v, 0, hi, or));
 export const TREES = 22, FIELDS = 12, NESTS = 5;
-export const fresh = () => ({open: false, rule: null, t: 0, chest: 260, coins: {}, job: {}, kept: {}, hunger: {}, stock: {wood: 8, crops: 8, eggs: 2, meals: 8, tools: 1, furniture: 1}, bag: {coins: 10, wood: 0, crops: 0, eggs: 0, meals: 0, tools: 0, furniture: 0}, trees: Array(TREES).fill(-9999), fields: Array.from({length: FIELDS}, (_, i) => -i * 40), nests: Array.from({length: NESTS}, (_, i) => -i * 40), did: {}});
+export const fresh = () => ({open: false, rule: null, t: 0, chest: 260, coins: {}, job: {}, kept: {}, hunger: {}, stock: {wood: 8, crops: 8, eggs: 2, meals: 8, tools: 1, furniture: 1, beer: 0}, bag: {coins: 10, wood: 0, crops: 0, eggs: 0, meals: 0, tools: 0, furniture: 0, beer: 0}, trees: Array(TREES).fill(-9999), fields: Array.from({length: FIELDS}, (_, i) => -i * 40), nests: Array.from({length: NESTS}, (_, i) => -i * 40), did: {}});
 
 // t.rule is the mayor's promise (see mayor.js): meals, pay, green, rest or party
 export const perks = {lamps: false, greenhouse: false}; // village projects that stand, see works.js
@@ -74,10 +74,10 @@ export function gather(t, k, i) { // chop, pick or egg, into the player's own ba
   if (k === 'pick') { if (fieldAt(t, i) < 1) return null; t.fields[i] = t.t; const n = t.bag.tools ? 4 : 3; t.bag.crops += n; return ['crops', n]; }
   if (!laid(t, i)) return null; t.nests[i] = t.t; t.bag.eggs++; return ['eggs', 1];
 }
-export const RECIPES = [{id: 'tools', name: 'Tools', at: 'workshop', needs: {wood: 2}, about: 'One in your bag means more from every tree and field'}, {id: 'meals', name: 'A meal', at: 'kitchen', needs: {crops: 2}, about: 'Sell it, or give it to somebody'}, {id: 'omelet', name: 'An omelet', at: 'kitchen', needs: {eggs: 2}, about: 'Also counts as a meal'},
+export const RECIPES = [{id: 'tools', name: 'Tools', at: 'workshop', needs: {wood: 2}, about: 'One in your bag means more from every tree and field'}, {id: 'meals', name: 'A meal', at: 'kitchen', needs: {crops: 2}, about: 'Sell it, or give it to somebody'}, {id: 'omelet', name: 'An omelet', at: 'kitchen', needs: {eggs: 2}, about: 'Also counts as a meal'}, {id: 'beer', name: 'Three beers', at: 'kitchen', needs: {crops: 3, wood: 1}, gives: 3, about: 'For a round in the ship’s Cafeteria. Grown-ups only', secret: true},
   ...[['sign', 'Home sign', 3, 'Put it next to the door of a building you made, and people can live there'], ['bed', 'Single bed', 5], ['double', 'Double bed', 8], ['table', 'Table and stools', 6], ['sofa', 'Sofa', 6], ['shelf', 'Shelf', 7]].map(([id, name, wood, about]) => ({id, name, at: 'workshop', needs: {wood}, piece: name, about: about || 'Goes in your 3D Library, to place as often as you like'}))];
 export const can = (t, r) => Object.entries(r.needs).every(([g, n]) => t.bag[g] >= n);
-export function craft(t, r) { if (!can(t, r)) return false; for (const g in r.needs) t.bag[g] -= r.needs[g]; if (!r.piece) t.bag[r.id === 'omelet' ? 'meals' : r.id]++; return true; }
+export function craft(t, r) { if (!can(t, r)) return false; for (const g in r.needs) t.bag[g] -= r.needs[g]; if (!r.piece) t.bag[r.id === 'omelet' ? 'meals' : r.id] += r.gives || 1; return true; }
 export function sell(t, g) { const p = offer(t, g); if (t.bag[g] < 1 || !buys(t, g)) return 0; t.bag[g]--; t.stock[g]++; t.chest -= p; t.bag.coins += p; return p; }
 export function buy(t, g) { const p = price(t, g); if (t.stock[g] < 1 || t.bag.coins < p) return 0; t.stock[g]--; t.bag[g]++; t.chest += p; t.bag.coins -= p; return p; }
 

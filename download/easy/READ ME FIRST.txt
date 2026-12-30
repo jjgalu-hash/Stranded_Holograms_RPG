@@ -1,0 +1,44 @@
+BIGBANGBUILDER, EASY START WITH OLLAMA (Windows)
+
+1. Right-click the zip, choose Properties, check Unblock if you see it, and
+   press OK. Then right-click it again and choose Extract All.
+   A folder on your Desktop or in Documents is best, not one in OneDrive.
+2. Open the new folder and double-click start-here.bat.
+3. The black window does the rest, and the game opens in your browser.
+   Keep the black window open while you play. Close it to stop.
+
+If Windows says "Windows protected your PC", choose More info, Run anyway.
+
+
+WHAT IT DOES
+
+- Node.js: uses yours. If you have none, or an old one, it downloads the
+  official node.exe from nodejs.org into this folder, checks that it is the
+  real one, and leaves the rest of your computer alone.
+- Ollama: starts it if it isn't running. If you don't have it, the official
+  download page opens. Install it, and the black window goes on by itself.
+- Models: shows the ones you have. If you have none, it offers a small one.
+  In the game you can switch models any time: Options, Settings, Minds. Pick a
+  small one for people you wake up and a bigger one for minds you upgrade.
+- You start with 100 coins and without the tutorial. Waking somebody up costs
+  10 coins, upgrading their mind 50. The tutorial is in Options if you want it.
+
+You need no key and no account. Everything runs on your own computer.
+
+
+IF SOMETHING GOES WRONG
+
+Send the file run-log.txt from this folder to the friend who gave you the
+game. It says what was found on your computer (Windows, graphics card, Node.js,
+Ollama and its models), what the game did, and what went wrong. It leaves out
+your Windows name, keys and what you say in the game. You can open it in
+Notepad and read it first.
+
+The first answer from a model can take a minute. The next ones are faster.
+
+Want more models? Open Command Prompt and type one of these:
+  ollama pull gemma4:e2b    small and quick
+  ollama pull gemma4:12b    about 8 GB, for upgraded minds
+
+About keys for Claude, Gemini, Grok or GPT, which you don't need: see
+ABOUT KEYS.txt.

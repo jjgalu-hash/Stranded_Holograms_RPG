@@ -22,6 +22,7 @@ export const FINDS = {
   clover: ['Four-leaf clover', 2, 8, 'crop', 'Lucky. You found it, didn’t you?', ['clover', '#58b05a', 0]],
   coin: ['Ancient coin', 3, 30, 'crop', 'The face on it looks a lot like a chicken.', ['coin', '#d8a93a', 1]],
   pumpkin: ['Tiny golden pumpkin', 4, 110, 'crop', 'Too small for soup. Too good for soup.', ['pumpkin', '#ffc13a', 1]],
+  hops: ['Wild hops', 3, 30, 'crop', 'It smells like a good evening that hasn’t happened yet.', ['drop', '#a8d65a', 0]],
   lamp: ['Miner’s lamp', 2, 16, 'cave', 'Still lit. Nobody remembers lighting it.', ['lamp', '#e8b04a', .7]],
   geode: ['Humming geode', 3, 38, 'cave', 'It knows one song, and it is all bass.', ['gem', '#8f7bff', .3]],
   tooth: ['Stone tooth', 3, 34, 'cave', 'From something large. Hopefully a statue.', ['drop', '#d9d2c0', .1]],
