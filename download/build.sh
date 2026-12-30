@@ -17,6 +17,7 @@ swap('https://fonts.googleapis.com/css2?family=Saira:wght@400;500;600&display=sw
 swap('https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js', './lib/three/three.module.js'); swap('https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/', './lib/three/addons/');
 swap('<script type="importmap">', '<script src="bridge.js"></script>\n<script type="importmap">');
 if (!s.includes('#cdraws:not')) swap('</head>', '<style>#cdraws:not([hidden]){display:grid;gap:8px}</style>\n</head>');
+swap('</head>', '<style>#thinkers{display:grid;gap:8px;margin-bottom:14px}#thinkers h3{margin:6px 0 0;font-size:16px;font-weight:600}#thinkers label{display:grid;grid-template-columns:24px 1fr;gap:12px;align-items:center;min-height:48px;padding:8px 12px;border:1px solid #45636a;border-radius:9px;cursor:pointer}#thinkers input{width:22px;height:22px;margin:0;accent-color:#ff8a5c}#thinkers b{display:block;font-weight:600}#thinkers small{display:block;font-size:14px;color:var(--soft);line-height:1.3}#thinkers label:has(:disabled){cursor:default;border-style:dashed}#thinkers label:has(:disabled) b{color:var(--soft)}#thinkers select{width:100%;min-height:44px;margin-top:8px;font:inherit;color:var(--ink);background:var(--well);border:1px solid #45636a;border-radius:9px;padding:0 10px}</style>\n</head>');
 if (/(?:src|href)="https?:|url\(["']?https?:/.test(s)) throw new Error('index.html still loads something from outside'); fs.writeFileSync(p, s);
 JS
 grep -qE '^[A-Z_]+_(KEY|MODEL)=.+' "$d/keys.env" && { echo "keys.env is not blank"; exit 1; }

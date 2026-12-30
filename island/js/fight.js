@@ -3,7 +3,7 @@ export const STATS = { // hp, damage, seconds between hits, how far they reach
   ranger: [90, 10, .9, 10], cleric: [100, 8, 1.1, 7], warrior: [140, 14, 1, 2.9], wizard: [75, 13, 1.3, 9], paladin: [125, 11, 1, 2.9], rogue: [85, 9, .6, 2.8],
 };
 const hit = (name, cd, does, o) => ({name, cd, does, kind: 'hit', mult: 1, n: 1, times: 1, stun: 0, dash: false, ...o}), blast = (name, cd, does, o) => ({name, cd, does, kind: 'blast', mult: 1, r: 3.2, stun: 0, self: false, ...o}), heal = (name, cd, does, o) => ({name, cd, does, kind: 'heal', all: false, amount: 40, ...o}), guard = (name, cd, does, o) => ({name, cd, does, kind: 'guard', all: false, amount: 25, secs: 6, taunt: false, hide: false, ...o});
-const ARMOR = {warrior: .7, paladin: .7, rogue: .72}; // whoever fights up close can take more
+export const ARMOR = {warrior: .7, paladin: .7, rogue: .72}; // whoever fights up close can take more
 export const SKILLS = {
   ranger: [hit('Volley', 7, 'Hits three at once', {n: 3, mult: 1.3}), hit('Snare', 10, 'Holds one still', {mult: .5, stun: 4}), hit('Eagle shot', 11, 'One very big hit', {mult: 3.2})],
   cleric: [heal('Mend', 6, 'Heals whoever needs it most', {amount: 45}), heal('Blessing', 14, 'Heals everybody', {all: true, amount: 28}), blast('Bright light', 10, 'Stuns all around you', {self: true, r: 5, mult: 1.4, stun: 1.6})],
@@ -17,23 +17,26 @@ export const FOES = { // hp, damage, seconds between hits, reach, speed, experie
   stalker: ['Stalker', 118, 14, 1.05, 2.1, 4.3, 9, 3], thorn: ['Thorn', 104, 13, 1.9, 8.5, 2.3, 9, 3], antler: ['Great Antler', 390, 34, 2.2, 2.7, 2.7, 22, 7], // these live on the forest island
   tangle: ['The Tangle', 1554, 29, 1.9, 3.2, 2, 90, 30], echo: ['The Echo', 1406, 20.3, 1.6, 9, 2.4, 90, 30], freeze: ['The Big Freeze', 1739, 34.8, 2.6, 3.4, 1.5, 110, 40],
   warden: ['The Root Warden', 2350, 33, 2.2, 3.4, 1.5, 150, 60], choir: ['The Choir', 2050, 19, 1.6, 9, 2.1, 150, 60], horned: ['The Horned King', 2200, 34, 2.3, 3.4, 2.6, 160, 60], // under the ruin
+  reactor: ['The Runaway Core', 2050, 33, 2.1, 3.4, 1.7, 150, 60], // under the ship's engine room
+  mother: ['The Mother of all Glitches', 2700, 32, 2.2, 3.8, 1.9, 320, 150], // in the server room of the Storage Ship: the last one
+  keeper: ['The Gatekeeper', 2300, 34, 2.2, 3.6, 2.2, 170, 60], // comes out of the old ring
 };
-export const BOSSES = ['tangle', 'echo', 'freeze'], LORDS = ['warden', 'choir', 'horned'], up = (v, lvl, k) => v * (1 + k * (lvl - 1));
+export const BOSSES = ['tangle', 'echo', 'freeze'], LORDS = ['warden', 'choir', 'horned'], GREAT = [...LORDS, 'keeper', 'reactor', 'mother'], up = (v, lvl, k) => v * (1 + k * (lvl - 1));
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 export function fighter(name, cls, lvl, me = false) { const [hp] = STATS[cls], max = Math.round(up(hp, lvl, .1)); return {name, cls, lvl, me, x: 0, z: 0, max, hp: max, shield: 0, shieldT: 0, hidden: 0, taunt: 0, t: .3, cd: [0, 0, 0], down: false, hurtAt: -99, focus: null}; }
-let ids = 1; export function foe(kind, lvl, x, z, pack = 0) { const [name, hp, dmg, , , speed] = FOES[kind], max = Math.round(up(hp, lvl, .16)); return {id: ids++, kind, name, lvl, pack, boss: BOSSES.includes(kind) || LORDS.includes(kind), x, z, home: [x, z], max, hp: max, dmg: up(dmg, lvl, .12), speed, t: .6 + Math.random(), stun: 0, awake: false, a: Math.random() * 6.28, wander: Math.random() * 4, special: 6}; }
+let ids = 1; export function foe(kind, lvl, x, z, pack = 0) { const [name, hp, dmg, , , speed] = FOES[kind], max = Math.round(up(hp, lvl, .16)); return {id: ids++, kind, name, lvl, pack, boss: BOSSES.includes(kind) || GREAT.includes(kind), x, z, home: [x, z], max, hp: max, dmg: up(dmg, lvl, .12), speed, t: .6 + Math.random(), stun: 0, awake: false, a: Math.random() * 6.28, wander: Math.random() * 4, special: 6}; }
 export class Battle { // out: what happened since it was last read, for the pictures and the sounds
   constructor({free = () => true, rand = Math.random, leash = 24, sight = 8.5, rest = .07} = {}) { Object.assign(this, {free, rand, leash, sight, rest, fighters: [], foes: [], shots: [], marks: [], out: [], time: 0, quiet: 99}); }
   get on() { return this.foes.some(f => f.awake); }
   say(e) { this.out.push(e); }
   up() { return this.fighters.filter(f => !f.down); }
   strike(by, f, amount) { // somebody hits a foe
-    if (f.hp <= 0) return; const crit = this.rand() < (by.cls === 'rogue' ? .2 : .08), d = Math.max(1, Math.round(amount * (crit ? 1.7 : 1) * (.9 + .2 * this.rand()))); f.hp -= d; this.wake(f); this.say({what: 'hit', by, f, d, crit}); if (f.hp <= 0) { this.foes.splice(this.foes.indexOf(f), 1); this.say({what: 'kill', by, f}); }
+    if (f.hp <= 0) return; const crit = this.rand() < (by.cls === 'rogue' ? .2 : .08), d = Math.max(1, Math.round(amount * (crit ? 1.7 : 1) * (.9 + .2 * this.rand()))); by.dealt = (by.dealt || 0) + Math.min(d, f.hp); f.hp -= d; this.wake(f); this.say({what: 'hit', by, f, d, crit}); if (f.hp <= 0) { this.foes.splice(this.foes.indexOf(f), 1); this.say({what: 'kill', by, f}); }
   }
   wake(f) { for (const o of this.foes) if (!o.awake && (o === f || o.pack === f.pack && dist(o, f) < 14)) { o.awake = true; this.say({what: 'wake', f: o}); } }
   wound(f, d, by) { if (f.down) return; f.hurtAt = this.time; d = Math.max(1, Math.round(d * (ARMOR[f.cls] || 1) * (.85 + .3 * this.rand()))); const s = Math.min(f.shield, d); f.shield -= s; d -= s; f.hp = Math.max(0, f.hp - d); this.say({what: 'wound', f, d, by, blocked: s}); if (!f.hp) { f.down = true; f.focus = null; this.say({what: 'down', f}); } }
   mend(by, f, amount) { const d = Math.min(f.max - f.hp, Math.round(amount)); f.hp += d; this.say({what: 'heal', by, f, d}); }
-  power(f) { return up(STATS[f.cls][1], f.lvl, .13); }
+  power(f) { return up(STATS[f.cls][1], f.lvl, .13) * (f.arm || 1); } // arm: a better weapon
   near(f, r) { return this.foes.filter(o => dist(o, f) <= r).sort((a, b) => (b === f.focus) - (a === f.focus) || b.awake - a.awake || dist(a, f) - dist(b, f)); }
   use(f, i) { // one of the three abilities. False when it isn't ready or has nobody to work on
     const s = SKILLS[f.cls][i]; if (f.down || !s || f.cd[i] > 0) return false; const reach = STATS[f.cls][3], p = this.power(f), done = () => { f.cd[i] = s.cd; this.say({what: 'skill', f, s}); return true; };
@@ -44,8 +47,12 @@ export class Battle { // out: what happened since it was last read, for the pict
     for (const o of l) { this.say({what: 'shot', f, o, big: true}); for (let k = 0; k < s.times; k++) this.strike(f, o, p * s.mult); this.stun(o, s.stun); } return true;
   }
   stun(o, secs) { if (secs && o.hp > 0) o.stun = Math.max(o.stun, o.boss ? secs * .4 : secs); }
+  hang(f, foes, low) { // somebody far below the rest stays out of reach, behind the others, and helps only from there
+    const o = foes.sort((a, b) => dist(a, f) - dist(b, f))[0], d = dist(o, f) || 1, lead = this.up().filter(q => !q.green).sort((a, b) => dist(a, f) - dist(b, f))[0], i = SKILLS[f.cls].findIndex(s => s.kind === 'heal'); if (i >= 0 && low < .65 && !(f.cd[i] > 0)) this.use(f, i);
+    if (d > 9.5 && !(lead && dist(lead, f) > 14)) return; const k = lead ? dist(lead, o) || 1 : 1, spots = [...(lead ? [7, 4.5].map(q => [lead.x + (lead.x - o.x) / k * q, lead.z + (lead.z - o.z) / k * q]) : []), [f.x + (f.x - o.x) / d * 4, f.z + (f.z - o.z) / d * 4]]; f.go = spots.find(s => this.free(...s)) || null;
+  }
   mindOf(f) { // what a companion does on their own: heal, protect, then hit. Sets f.go, where they want to be
-    if (f.down) return; const m = this.marks.find(m => dist(m, f) < m.r + .5); if (m) { const d = dist(m, f) || 1; f.go = [m.x + (f.x - m.x) / d * (m.r + 1.6), m.z + (f.z - m.z) / d * (m.r + 1.6)]; return; } const S = SKILLS[f.cls], low = Math.min(...this.up().map(o => o.hp / o.max)), foes = this.foes.filter(o => o.awake), reach = STATS[f.cls][3]; f.go = null; if (!foes.length) return; const o = foes.sort((a, b) => dist(a, f) - dist(b, f))[0], d = dist(o, f);
+    if (f.down) return; const m = this.marks.find(m => dist(m, f) < m.r + .5); if (m) { const d = dist(m, f) || 1; f.go = [m.x + (f.x - m.x) / d * (m.r + 1.6), m.z + (f.z - m.z) / d * (m.r + 1.6)]; return; } const S = SKILLS[f.cls], low = Math.min(...this.up().map(o => o.hp / o.max)), foes = this.foes.filter(o => o.awake), reach = STATS[f.cls][3]; f.go = null; if (!foes.length) return; if (f.green) return this.hang(f, foes, low); const o = foes.sort((a, b) => dist(a, f) - dist(b, f))[0], d = dist(o, f);
     if ((f.think = (f.think || 0) - this.dt) < 0) { f.think = .7 + this.rand() * .5; for (let i = 0; i < 3; i++) { const s = S[i]; if (s.kind === 'heal' ? low < (s.all ? .55 : .65) : s.kind === 'guard' ? (s.hide ? f.hp < f.max * .4 : low < .75) : s.kind === 'blast' && s.self ? d < s.r - .3 : s.dash ? d > 3 && d < 9 : d < reach) if (this.use(f, i)) break; } }
     if (d > reach - .4) { const k = (d - reach + .8) / d; f.go = [f.x + (o.x - f.x) * k, f.z + (o.z - f.z) * k]; } else if (reach > 5 && d < 3.5) f.go = [f.x - (o.x - f.x) / d * 3, f.z - (o.z - f.z) / d * 3]; // archers and wizards keep their distance
   }
@@ -57,10 +64,10 @@ export class Battle { // out: what happened since it was last read, for the pict
     for (const m of [...this.marks]) if ((m.t -= dt) <= 0) { this.marks.splice(this.marks.indexOf(m), 1); this.say({what: 'burst', x: m.x, z: m.z, r: m.r}); for (const f of this.up()) if (dist(f, m) < m.r) this.wound(f, m.d, m.by); if (m.to && m.by.hp > 0 && this.free(m.x, m.z)) { m.by.x = m.x; m.by.z = m.z; } } // the red circles
     const seen = this.up().filter(f => f.hidden <= 0 && !f.young);
     for (const o of [...this.foes]) { const [, , , every, reach] = FOES[o.kind]; o.t -= dt; if (o.stun > 0) { o.stun -= dt; continue; }
-      if (!o.awake && o.lurk) continue; if (!o.awake) { if (seen.some(f => dist(f, o) < this.sight * (o.deep ? .95 : 1) * (!f.sneak ? 1 : f.cls === 'rogue' ? .3 : .55))) { this.wake(o); continue; } if (o.hp < o.max) o.hp = Math.min(o.max, o.hp + o.max * .2 * dt); if ((o.wander -= dt) < 0) { o.wander = 2 + this.rand() * 4; const a = this.rand() * 6.28, r = this.rand() * 3; o.to = [o.home[0] + Math.cos(a) * r, o.home[1] + Math.sin(a) * r]; } if (o.to) this.step(o, o.to[0], o.to[1], o.speed * .35, dt, .2); continue; }
-      const loud = seen.filter(f => f.taunt > 0), to = (loud.length ? loud : seen).sort((a, b) => dist(a, o) - dist(b, o))[0]; if (!to || Math.hypot(o.x - o.home[0], o.z - o.home[1]) > this.leash || dist(to, o) > 20) { o.lost = (o.lost || 0) + dt; if (o.lost > 1.5) { o.awake = false; o.lost = 0; o.to = o.home; } continue; } o.lost = 0;
+      if (!o.awake && o.lurk) continue; if (!o.awake && o.still) { if (o.hp < o.max) o.hp = Math.min(o.max, o.hp + o.max * .2 * dt); continue; } /* still: waits until somebody starts it */ if (!o.awake) { if (seen.some(f => dist(f, o) < this.sight * (o.deep ? .95 : 1) * (!f.sneak ? 1 : f.cls === 'rogue' ? .3 : .55))) { this.wake(o); continue; } if (o.hp < o.max) o.hp = Math.min(o.max, o.hp + o.max * .2 * dt); if ((o.wander -= dt) < 0) { o.wander = 2 + this.rand() * 4; const a = this.rand() * 6.28, r = this.rand() * 3; o.to = [o.home[0] + Math.cos(a) * r, o.home[1] + Math.sin(a) * r]; } if (o.to) this.step(o, o.to[0], o.to[1], o.speed * .35, dt, .2); continue; }
+      const loud = seen.filter(f => f.taunt > 0), to = (loud.length ? loud : seen).sort((a, b) => dist(a, o) + (a.green ? 5 : 0) - dist(b, o) - (b.green ? 5 : 0))[0]; if (!to || Math.hypot(o.x - o.home[0], o.z - o.home[1]) > this.leash || dist(to, o) > 20) { o.lost = (o.lost || 0) + dt; if (o.lost > 1.5) { o.awake = false; o.lost = 0; o.to = o.home; } continue; } o.lost = 0;
       const d = dist(to, o); if (o.rush > 0) o.rush -= dt; if (d > reach * .85) this.step(o, to.x, to.z, o.speed * (o.rush > 0 ? 2.3 : 1), dt, reach * .8); else o.a = Math.atan2(to.x - o.x, to.z - o.z);
-      if (LORDS.includes(o.kind)) { if ((o.special -= dt) < 0 && d < 16) this.lordly(o, to, seen); } else if (o.boss && (o.special -= dt) < 0 && d < 14) { o.special = o.kind === 'freeze' ? 8 : 12; if (o.kind === 'freeze') { this.say({what: 'ring', o, r: 6}); for (const f of seen) if (dist(f, o) < 6) this.wound(f, o.dmg * .8, o); } else { this.say({what: 'call', o}); for (let k = 0; k < 2; k++) { const a = this.rand() * 6.28, m = foe('flicker', o.lvl, o.x + Math.cos(a) * 2, o.z + Math.sin(a) * 2, o.pack); m.awake = true; m.max = m.hp = Math.round(m.max * .3); if (this.foes.length < 5) this.foes.push(m); } } }
+      if (GREAT.includes(o.kind)) { if ((o.special -= dt) < 0 && d < 16) this.lordly(o, to, seen); } else if (o.boss && (o.special -= dt) < 0 && d < 14) { o.special = o.kind === 'freeze' ? 8 : 12; if (o.kind === 'freeze') { this.say({what: 'ring', o, r: 6}); for (const f of seen) if (dist(f, o) < 6) this.wound(f, o.dmg * .8, o); } else { this.say({what: 'call', o}); for (let k = 0; k < 2; k++) { const a = this.rand() * 6.28, m = foe('flicker', o.lvl, o.x + Math.cos(a) * 2, o.z + Math.sin(a) * 2, o.pack); m.awake = true; m.max = m.hp = Math.round(m.max * .3); if (this.foes.length < 5) this.foes.push(m); } } }
       if (o.t <= 0 && d <= reach) { o.t = every * (.85 + this.rand() * .3); if (reach > 5) { this.say({what: 'bolt', o, f: to, secs: d / 11}); this.shots.push({to, d: o.dmg, by: o, t: d / 11}); } else { this.say({what: 'bite', o, f: to}); this.wound(to, o.dmg, o); } } }
     if (!this.on) this.marks.length = 0; if (on && !this.on) this.say({what: 'over', won: !this.foes.some(f => f.hp < f.max)});
   }
@@ -69,11 +76,31 @@ export class Battle { // out: what happened since it was last read, for the pict
     const hard = o.hp < o.max * .5 ? .8 : 1; o.turn = (o.turn || 0) + 1;
     if (o.kind === 'warden') { o.special = 6.5 * hard; for (const f of seen) this.mark(o, f.x, f.z, 2.3, 1.5, o.dmg * .95); }
     else if (o.kind === 'horned') { o.special = 7 * hard; const d = dist(to, o) || 1, l = Math.min(13, d + 4); for (let q = 1.5; q <= l; q += 2.2) this.mark(o, o.x + (to.x - o.x) / d * q, o.z + (to.z - o.z) / d * q, 1.8, 1.15 + q * .03, o.dmg * 1.2, true); }
+    else if (o.kind === 'mother') { // she calls her children, tears the floor, and gets angrier every time a third of her is gone
+      const mad = o.hp > o.max * .66 ? 0 : o.hp > o.max * .33 ? 1 : 2, what = o.turn % 4; o.special = [6.2, 5.6, 5][mad]; const under = () => { for (const f of seen) this.mark(o, f.x, f.z, 2.2, 1.5, o.dmg * .9); };
+      if (what === 1) under(); else if (what === 2) { const n = 6 + mad; for (let k = 0; k < n; k++) { const a = k / n * 6.283; this.mark(o, o.x + Math.sin(a) * 3.6, o.z + Math.cos(a) * 3.6, 1.7, 1.6, o.dmg); } }
+      else if (what === 3 && this.foes.length < 4) { this.say({what: 'call', o}); for (const s of mad ? [1, -1, 0] : [1, -1]) { const m = foe(s ? 'flicker' : 'shard', o.lvl, o.x + s * 2.6, o.z + 1.4, o.pack); m.awake = true; m.max = m.hp = Math.round(m.max * .35); m.called = true; this.foes.push(m); } }
+      else for (const t of [...seen].sort((a, b) => dist(b, o) - dist(a, o)).slice(0, 1 + (mad > 0))) { const d = dist(t, o) || 1, l = Math.min(13, d + 3); for (let q = 1.8; q <= l; q += 2.4) this.mark(o, o.x + (t.x - o.x) / d * q, o.z + (t.z - o.z) / d * q, 1.6, 1.25 + q * .04, o.dmg * 1.05); } }
+    else if (o.kind === 'reactor') { // vents all around, then jets that turn, then a pulse under everybody
+      const what = o.turn % 3; o.special = 4.8 * hard; if (what === 1) { this.mark(o, o.x, o.z, 2.6, 1.5, o.dmg * 1.1); for (let k = 0; k < 7; k++) { const a = k * .898; this.mark(o, o.x + Math.sin(a) * 4, o.z + Math.cos(a) * 4, 1.5, 1.7, o.dmg); } }
+      else if (what === 2) { const a = Math.atan2(to.x - o.x, to.z - o.z); for (let j = 0; j < 4; j++) for (let q = 2; q < 11; q += 2.6) this.mark(o, o.x + Math.sin(a + j * 1.571) * q, o.z + Math.cos(a + j * 1.571) * q, 1.35, 1.2 + q * .07, o.dmg); }
+      else for (const f of seen) this.mark(o, f.x, f.z, 2.2, 1.5, o.dmg * .95); }
+    else if (o.kind === 'keeper') { // blows from above, then a run through the middle, then help from the other side of the ring
+      const what = o.turn % 3; o.special = [6, 5.5, 5.5][what] * hard; if (what === 1) for (const f of seen) this.mark(o, f.x, f.z, 2.2, 1.5, o.dmg * .9);
+      else if (what === 2) { const d = dist(to, o) || 1, l = Math.min(12, d + 3.5); for (let q = 1.5; q <= l; q += 2.2) this.mark(o, o.x + (to.x - o.x) / d * q, o.z + (to.z - o.z) / d * q, 1.8, 1.2 + q * .03, o.dmg * 1.1, true); }
+      else if (this.foes.length < 4) { this.say({what: 'call', o}); for (const s of [1, -1]) { const m = foe(s > 0 ? 'flicker' : 'shard', o.lvl, o.x + s * 2.4, o.z + 1, o.pack); m.awake = true; m.max = m.hp = Math.round(m.max * .35); m.called = true; this.foes.push(m); } } else for (const f of seen) this.mark(o, f.x, f.z, 2.2, 1.5, o.dmg * .9); }
     else if (o.turn % 3 === 0 && this.foes.length < 5) { o.special = 6 * hard; this.say({what: 'call', o}); for (const s of [1, -1]) { const m = foe('shard', o.lvl, o.x + s * 2.4, o.z + 1, o.pack); m.awake = true; m.max = m.hp = Math.round(m.max * .4); m.veil = 0; this.foes.push(m); } }
     else { o.special = 5 * hard; for (const f of seen) for (let k = 0; k < 2; k++) { const a = this.rand() * 6.28, q = k * 3; this.mark(o, f.x + Math.cos(a) * q, f.z + Math.sin(a) * q, 1.9, 1.3 + k * .5, o.dmg * 1.25); } }
   }
   step(o, x, z, v, dt, stop) { let dx = x - o.x, dz = z - o.z, d = Math.hypot(dx, dz); if (d < stop) return; if (this.route) { const [a, b] = this.route(o, x, z, dt); dx = a - o.x; dz = b - o.z; d = Math.hypot(dx, dz) || 1; } dx /= d; dz /= d; for (const q of this.foes) if (q !== o) { const w = dist(q, o), r = o.boss || q.boss ? 2.4 : 1.3; if (w < r && w > .01) { dx += (o.x - q.x) / w * (r - w); dz += (o.z - q.z) / w * (r - w); } } const nx = o.x + dx * v * dt, nz = o.z + dz * v * dt; if (this.free(nx, o.z)) o.x = nx; else if (this.free(o.x, o.z + Math.sign(dz || 1) * v * dt)) o.z += Math.sign(dz || 1) * v * dt; if (this.free(o.x, nz)) o.z = nz; o.a = Math.atan2(dx, dz); }
 }
+export function keeper(lvl, x, z) { // two levels above the strongest who came. Foes grow faster than people do, so it's evened out here: a good group of four wins about three times in four at any level
+  const f = foe('keeper', lvl, x, z, 99), k = EVEN(lvl); f.max = f.hp = Math.round(f.max * k[0]); f.dmg *= k[1]; f.still = true; f.a = 0; return f;
+}
+export function mother(lvl, x, z, pack = 0) { const f = foe('mother', lvl, x, z, pack), k = EVEN(lvl); f.max = f.hp = Math.round(f.max * k[0] * 1.08); f.dmg *= k[1] * 1.04; return f; } // the hardest of all: the same group wins a little more than every second time
+const STIFF = {1: [1.1, .8], 2: [1.6, .85], 3: [1.7, .85], 4: [1.8, .8]} /* more to beat, not harder blows: whoever stands in a doorway takes them all alone */;
+export function stiffen(f, size) { const [h, d] = STIFF[Math.max(1, Math.min(4, size))]; f.max = f.hp = Math.round(f.max * h); f.dmg *= d; return f; } // the ship's glitches are tougher than the island's, and more so for a bigger group: whoever comes alone has it hard enough
+const EVEN = l => [1, .93 + .0065 * l];
 export function pack(size, lvl, rand = Math.random) { // who turns up, for so many adventurers
   const l = [], room = {1: 2, 2: 3.2, 3: 4.6, 4: 6.1}[size]; let left = room; while (left > .5 && l.length < 7) { const k = left >= 2.2 && rand() < .35 ? 'lump' : left >= 1.2 && rand() < .4 && l.filter(k => k === 'shard').length < 2 ? 'shard' : 'flicker'; l.push(k); left -= {flicker: 1, shard: 1.2, lump: 2.2}[k]; } return l;
 }

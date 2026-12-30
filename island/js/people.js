@@ -59,8 +59,12 @@ const premult = {transparent: true, depthWrite: false, blending: THREE.CustomBle
 const add = {transparent: true, depthWrite: false, blending: THREE.AdditiveBlending};
 
 /* ---------- the hologram itself ---------- */
+// somebody with walk videos has two sheets: the standing views, and twelve steps from the front, the side and the back
+const STEP = `uniform sampler2D wT,wR,wL;uniform float walks,right;
+vec2 stepAt(vec2 u,float v,float f){u=clamp(u,vec2(.012,.006),vec2(.988,.994));float r=v<1.5||v>6.5?0.:v<2.5||v>5.5?1.:2.;if(r==1.&&abs(step(4.,v)-right)>.5){u.x=1.-u.x;f=mod(f+6.,12.);}return vec2((f+u.x)/12.,1.-(r+1.-u.y)/3.);}`;
 const SPRITE_FS = `
 uniform sampler2D cT,rT;uniform float flesh,cols,frame,view,prev,mixv,mind,time,seed,grow,calm,hue,dim;uniform vec3 tint;uniform vec4 dye;varying vec2 vUv;uniform sampler2D lT;uniform float coated;uniform vec3 cf[6];uniform vec4 ct[6];
+${STEP}
 ${NOISE}
 // a variation on somebody: other colors for clothes and lights, while skin and brown hair keep theirs
 vec3 other(vec3 c,float y,float al){float hi=max(c.r,max(c.g,c.b)),lo=min(c.r,min(c.g,c.b)),sat=(hi-lo)/max(hi,.0001);float warm=step(c.b,c.g)*step(c.g,c.r)*smoothstep(.12,.3,sat);
@@ -72,11 +76,13 @@ vec3 paint(vec3 c,int k){vec3 f=cf[k],to=ct[k].rgb;if(ct[k].a<.5)return c;
   if(k==2){vec3 g=min(vec3(3.),(to+.004)/(f+.004));return min(vec3(1.),min(c,f)*g+max(vec3(0.),c-f)*min(g,vec3(.8)));}
   float L0=max(.006,lum(f)),L=lum(c),t=L/L0,e=.5+.5*min(1.,L0/.15),s=t<1.?pow(max(t,.00001),e):1.+.22*log(t);vec3 o=min(vec3(1.),(to+.003)*s+max(0.,L-L0*3.-.02)*.7);if(k==1)return o;
   vec3 q=sqrt(max(c,0.)),p=sqrt(max(f*t,0.));return mix(o,c,clamp((length(vec2(q.r-q.g-p.r+p.g,q.b-q.g-p.b+p.g))-.12-length(vec2(p.r-p.g,p.b-p.g))*.55)/.1,0.,1.));}
-vec3 coat(vec3 c,vec2 uv,vec2 dx,vec2 dy){ // four looks at the part map, for soft edges
-  vec3 sum=vec3(0.);vec2 z=vec2(textureSize(lT,0));for(int i=0;i<4;i++){vec2 o=(i==0?dx+dy:i==1?dx-dy:i==2?dy-dx:-dx-dy)*.25,w=vec2(uv.x,1.-uv.y)+vec2(o.x,-o.y);int k=int(texelFetch(lT,ivec2(clamp(w*z,vec2(0.),z-1.)),0).r*255.+.5);sum+=k>0&&k<6?paint(c,k):c;}sum*=.25;return sum*mix(1.,.62,smoothstep(.3,.85,lum(sum))*step(.001,length(sum-c)));}
+vec3 coat(vec3 c,vec2 uv,vec2 dx,vec2 dy,bool go){ // four looks at the part map, for soft edges
+  vec3 sum=vec3(0.);vec2 z=go?vec2(textureSize(wL,0)):vec2(textureSize(lT,0));for(int i=0;i<4;i++){vec2 o=(i==0?dx+dy:i==1?dx-dy:i==2?dy-dx:-dx-dy)*.25,w=vec2(uv.x,1.-uv.y)+vec2(o.x,-o.y);ivec2 e=ivec2(clamp(w*z,vec2(0.),z-1.));int k=int((go?texelFetch(wL,e,0).r:texelFetch(lT,e,0).r)*255.+.5);sum+=k>0&&k<6?paint(c,k):c;}sum*=.25;return sum*mix(1.,.62,smoothstep(.3,.85,lum(sum))*step(.001,length(sum-c)));}
 vec2 at(vec2 u,float v){u=clamp(u,vec2(.006,.004),vec2(.994,.996));return vec2((mod(frame,cols)+u.x)/cols,1.-(v+1.-u.y)/${ROWS}.);}
+vec4 col4(vec2 u,float v,vec2 dx,vec2 dy,bool go){return go?textureGrad(wT,stepAt(u,v,frame),dx,dy):textureGrad(cT,at(u,v),dx,dy);}
+float glow4(vec2 u,float v,vec2 dx,vec2 dy,bool go){return go?textureGrad(wR,stepAt(u,v,frame),dx,dy).r:textureGrad(rT,at(u,v),dx,dy).r;}
 void main(){
-  vec2 gx=dFdx(vUv)/vec2(cols,${ROWS}.),gy=dFdy(vUv)/vec2(cols,${ROWS}.);
+  bool go=walks>.5&&frame<11.5;vec2 tiles=go?vec2(12.,3.):vec2(cols,${ROWS}.),gx=dFdx(vUv)/tiles,gy=dFdy(vUv)/tiles;
   float low=1.-mind, y=vUv.y, edge=grow*1.12;
   // tearing: a basic mind can't hold its picture still, and every view change glitches for a moment
   float beat=floor(time*mix(9.,14.,mind)), band=floor(y*22.), g=step(1.-(.09*low*low)*(1.-calm),hash2(vec2(band,beat+seed)));
@@ -86,9 +92,9 @@ void main(){
   // coarse pixels when basic
   vec2 px=mix(vec2(46.,80.),vec2(240.,416.),mind*mind);
   vec2 q=mix((floor(u*px)+.5)/px,u,smoothstep(.75,.95,mind)); gx*=mix(2.,1.,mind);gy*=mix(2.,1.,mind);
-  vec4 c=textureGrad(cT,at(q,view),gx,gy);float r=textureGrad(rT,at(q,view),gx,gy).r;
-  float seen=view;if(mixv<1.){float k=step(hash2(vec2(floor(y*60.),seed)),mixv);seen=mix(prev,view,k);c=mix(textureGrad(cT,at(q,prev),gx,gy),c,k);r=mix(textureGrad(rT,at(q,prev),gx,gy).r,r,k);}
-  if(coated>.5){if(c.a>.01)c.rgb=coat(c.rgb/c.a,at(q,seen),gx,gy)*c.a;}else c.rgb=other(c.rgb,vUv.y,c.a);
+  vec4 c=col4(q,view,gx,gy,go);float r=glow4(q,view,gx,gy,go);
+  float seen=view;if(mixv<1.){float k=step(hash2(vec2(floor(y*60.),seed)),mixv);seen=mix(prev,view,k);c=mix(col4(q,prev,gx,gy,go),c,k);r=mix(glow4(q,prev,gx,gy,go),r,k);}
+  if(coated>.5){if(c.a>.01)c.rgb=coat(c.rgb/c.a,go?stepAt(q,seen,frame):at(q,seen),gx,gy,go)*c.a;}else c.rgb=other(c.rgb,vUv.y,c.a);
   if(flesh>.5){float k=smoothstep(edge+.002,edge-.03,y);gl_FragColor=vec4(c.rgb*1.2*dim*k,c.a*k);return;} // no light needed: somebody who is really there
   float a=c.a, l=dot(c.rgb,vec3(.3,.59,.11));
   vec3 mono=tint*(.1+1.5*sqrt(max(l,0.)))*a, full=c.rgb*1.5+tint*a*.03;
@@ -110,7 +116,8 @@ void main(){
   f*=dim; gl_FragColor=vec4(col*f,a*solid*mix(.4,.93,mind)*f);
 }`;
 const SHADE_FS = `#include <packing>
-uniform sampler2D cT;uniform float cols,frame,view;varying vec2 vUv;void main(){vec2 u=clamp(vUv,vec2(.006,.004),vec2(.994,.996));if(texture2D(cT,vec2((mod(frame,cols)+u.x)/cols,1.-(view+1.-u.y)/${ROWS}.)).a<.5)discard;gl_FragColor=packDepthToRGBA(gl_FragCoord.z);}`;
+uniform sampler2D cT;uniform float cols,frame,view;varying vec2 vUv;${STEP}
+void main(){if(walks>.5&&frame<11.5){if(texture2D(wT,stepAt(vUv,view,frame)).a<.5)discard;gl_FragColor=packDepthToRGBA(gl_FragCoord.z);return;}vec2 u=clamp(vUv,vec2(.006,.004),vec2(.994,.996));if(texture2D(cT,vec2((mod(frame,cols)+u.x)/cols,1.-(view+1.-u.y)/${ROWS}.)).a<.5)discard;gl_FragColor=packDepthToRGBA(gl_FragCoord.z);}`;
 const UV = `varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
 const SURF = `varying vec3 p,n,e;void main(){p=position;vec4 w=modelMatrix*vec4(position,1.);n=normalize(mat3(modelMatrix)*normal);e=w.xyz-cameraPosition;gl_Position=projectionMatrix*viewMatrix*w;}`;
 const BEAM_FS = `uniform float time,seed,grow,mind,calm;uniform vec3 tint;varying vec3 p,n,e;${NOISE}
@@ -159,6 +166,7 @@ export async function sheet(name, made) { // made: pictures drawn in this browse
 const map = ({m, w, h}) => { const t = new THREE.DataTexture(m, w, h, THREE.RedFormat); t.unpackAlignment = 1; t.needsUpdate = true; return t; }, blank = map({m: new Uint8Array(1), w: 1, h: 1});
 
 /* ---------- a person on a ball ---------- */
+const drop = a => { if (--a.uses) return; a.c.dispose(); a.r.dispose(); a.parts?.map?.dispose(); a.walk?.c.dispose(); a.walk?.r.dispose(); a.walk?.parts?.map?.dispose(); a.lost?.(); }; // pictures nobody wears any more leave the graphics card
 export class Person {
   constructor(i, name, art, tint, mind, x, z, heading, look = {}) { // look: {hue, dye, tall}
     Object.assign(this, {i, name, mind, heading, phase: Math.random() * 12, idle: 0, view: 0, wait: 0, goal: null, growT: -.4 - i * .35});
@@ -178,7 +186,7 @@ export class Person {
       const a = mesh(GEO.arm, pale, g, -.27); a.position.z = .55; a.rotation.x = .1;
       const w = mesh(GEO.wheel, rubber, g, -.44); w.position.z = .53;
     }
-    const U = this.u = {cT: {value: art.c}, rT: {value: art.r}, cols: {value: art.cols}, frame: {value: 0}, dim: {value: 1}, flesh: {value: 0}, hue: {value: look.hue || 0}, dye: {value: new THREE.Vector4(1, 1, 1, 0)}, lT: {value: blank}, coated: {value: 0}, cf: {value: Array.from({length: 6}, () => new V3())}, ct: {value: Array.from({length: 6}, () => new THREE.Vector4())}, view: {value: 0}, prev: {value: 0}, mixv: {value: 1}, mind: {value: mind}, time, seed: {value: i * .37 + .1}, grow: {value: 0}, calm: {value: +calm}, tint: {value: this.tint}, ratio};
+    const U = this.u = {cT: {value: art.c}, rT: {value: art.r}, cols: {value: art.cols}, frame: {value: 0}, dim: {value: 1}, flesh: {value: 0}, hue: {value: look.hue || 0}, dye: {value: new THREE.Vector4(1, 1, 1, 0)}, lT: {value: blank}, wT: {value: art.walk?.c || blank}, wR: {value: art.walk?.r || blank}, wL: {value: blank}, walks: {value: art.walk ? 1 : 0}, right: {value: art.walk?.right ? 1 : 0}, coated: {value: 0}, cf: {value: Array.from({length: 6}, () => new V3())}, ct: {value: Array.from({length: 6}, () => new THREE.Vector4())}, view: {value: 0}, prev: {value: 0}, mixv: {value: 1}, mind: {value: mind}, time, seed: {value: i * .37 + .1}, grow: {value: 0}, calm: {value: +calm}, tint: {value: this.tint}, ratio};
     const sm = (vs, fs, o, extra = {}) => new THREE.ShaderMaterial({uniforms: {...U, ...extra}, vertexShader: vs, fragmentShader: fs, ...o});
     this.layers = [
       mesh(GEO.glass, sm(SURF, GLASS_FS, {...premult, side: THREE.BackSide}, {back: {value: 1}}), top, .05),
@@ -191,11 +199,14 @@ export class Person {
     top.add(this.layers[4]); this.layers[4].frustumCulled = false;
   }
   wear(coat, parts, drawn) { // new colors. parts: where everything is in the sheet, drawn: the colors it was drawn with
-    const u = this.u; u.coated.value = coat && parts ? 1 : 0; if (!u.coated.value) return; u.lT.value = parts.map ||= map(parts); for (const k in PART) { const on = !!(coat[k] && drawn[k]); if (on) { u.cf.value[PART[k]].fromArray(hex(drawn[k])); u.ct.value[PART[k]].fromArray([...hex(coat[k]), 1]); } else u.ct.value[PART[k]].w = 0; }
+    const u = this.u; u.coated.value = coat && parts ? 1 : 0; if (!u.coated.value) return; u.lT.value = parts.map ||= map(parts); const q = this.art.walk?.parts; if (q) u.wL.value = q.map ||= map(q); for (const k in PART) { const on = !!(coat[k] && drawn[k]); if (on) { u.cf.value[PART[k]].fromArray(hex(drawn[k])); u.ct.value[PART[k]].fromArray([...hex(coat[k]), 1]); } else u.ct.value[PART[k]].w = 0; }
+  }
+  simple(d) { // from far away the small parts can't be seen, so they aren't drawn. The gap between the two distances keeps it from flickering
+    const on = d > (this.far ? 26 : 30); if (on === this.far) return; this.far = on; this.base.children.forEach((m, i) => { if (i > 1) m.visible = !on; }); const f = !!this.u.flesh.value; for (const i of [0, 1, 4]) this.layers[i].visible = !on && !f;
   }
   size(k) { this.tall = k; this.sprite.scale.set(k, k, 1); }
   warm(on) { // out of the glass: no ball, no capsule, no glow, and a shadow of their own
-    if (!!on === !!this.u.flesh.value) return; this.u.flesh.value = on ? 1 : 0; this.ball.visible = this.base.visible = !on; this.layers.forEach((l, i) => { if (i !== 2) l.visible = !on; }); this.top.position.y = on ? .03 - BALL : DECK - BALL; this.growT = -.1;
+    if (!!on === !!this.u.flesh.value) return; this.u.flesh.value = on ? 1 : 0; this.ball.visible = this.base.visible = !on; this.layers.forEach((l, i) => { if (i !== 2) l.visible = !on; }); this.far = undefined; this.top.position.y = on ? .03 - BALL : DECK - BALL; this.growT = -.1;
     if (on) { const m = this.cast = new THREE.Mesh(GEO.sprite, new THREE.MeshBasicMaterial({colorWrite: false, depthWrite: false})); m.customDepthMaterial = new THREE.ShaderMaterial({uniforms: this.u, vertexShader: UV, fragmentShader: SHADE_FS, side: THREE.DoubleSide}); m.castShadow = true; m.scale.copy(this.sprite.scale); m.rotation.y = Math.atan2(SUN.x, SUN.z); this.top.add(m); } else if (this.cast) { this.top.remove(this.cast); this.cast.material.dispose(); this.cast.customDepthMaterial.dispose(); this.cast = null; }
   }
   young(k, bright) { // k: how grown up, 0 to 1. The youngest are only a spark of light
@@ -214,17 +225,19 @@ export class Person {
     if (this.still || (this.wait -= dt) > 0) return;
     this.again = false; this.trip = this.plan?.(); if (this.trip?.length) { this.goal = this.trip.shift(); return; } // in or out of a home
     if (this.wait > 0) return;
-    const a = Math.random() * TAU, r = 2 + Math.random() * 17; const [x, z] = this.pos.x > 48 ? [clamp(this.pos.x, 70, 135), clamp(this.pos.z, -15, 40)] : [0, 0]; this.goal = new V3(x + Math.cos(a) * r, 0, z + Math.sin(a) * r);
+    const [mx, mz, lo, hi] = this.roost?.() || [...(this.pos.x > 48 ? [clamp(this.pos.x, 70, 135), clamp(this.pos.z, -15, 40)] : [0, 0]), 2, 19]; let least = Infinity; for (let i = 0; i < 5; i++) { // the quietest of a few places
+      const a = Math.random() * TAU, r = lo + Math.random() * (hi - lo), gx = mx + Math.cos(a) * r, gz = mz + Math.sin(a) * r; let n = walk.blocked(gx, walk.floor(gx, 6, gz), gz) ? 9 : 0; for (const o of people) if (o !== this) { const q = o.goal || o.pos, d = Math.hypot(q.x - gx, q.z - gz); if (d < 9) n += 1 - d / 9; }
+      if (n < least) { least = n; this.goal = new V3(gx, 0, gz); } }
   }
   jump() { if (this.asleep || this.fall || this.pos.y > walk.floor(this.pos.x, this.pos.y, this.pos.z) + .06) return false; this.fall = -5.3; this.from = this.pos.y; return true; } // about a metre up
   update(dt, steer) {
     const want = new V3(), run = this.still && this.gait === 'run', creep = this.still && this.gait === 'sneak', top = (run ? 7 : creep ? 1.9 : this.still ? 4.2 : this.hurry ? 8.6 : this.keen ? 4.9 : this.sent || this.brisk ? 3.4 : 1.5) * (this.still || this.hurry ? 1 : this.pace || 1);
-    if (steer) { want.copy(steer).multiplyScalar(top); this.goal = null; this.sent = false; }
-    else { this.think(dt); if (this.goal) { want.subVectors(this.goal, this.pos).setY(0); const d = want.length(); want.multiplyScalar(Math.min(run ? 7 : creep ? 1.9 : this.hurry ? 8.6 : this.keen ? 4.9 : this.sent || this.brisk ? 3.6 : 1.4, d * (this.hurry ? 9 : this.trip?.length ? 4 : 1.6)) / (d || 1)); } }
+    if (steer) { want.copy(steer).multiplyScalar(top); this.goal = this.trip = null; this.sent = false; }
+    else if (!this.fainted) { this.think(dt); if (this.goal) { want.subVectors(this.goal, this.pos).setY(0); const d = want.length(); want.multiplyScalar(Math.min(run ? 7 : creep ? 1.9 : this.hurry ? 8.6 : this.keen ? 4.9 : this.sent || this.brisk ? 3.6 : 1.4, d * (this.hurry ? 9 : this.trip?.length ? 4 : 1.6)) / (d || 1)); } }
     this.slip = Math.max(0, (this.slip || 0) - dt); if (this.goal && !steer) { // two people face to face in a doorway would push each other forever: after a while one slips past
       const d = Math.hypot(this.goal.x - this.pos.x, this.goal.z - this.pos.z); if (this.toward !== this.goal || d < this.least - .25) { this.toward = this.goal; this.least = d; this.jam = 0; } else if ((this.jam += dt) > 3) { this.jam = -3; this.least = d; this.slip = 2.5; } }
     if (this.keen && (this.since = (this.since || 0) + dt) > .9) { this.since = 0; const at = this.was ||= this.pos.clone(); if (this.goal && at.distanceTo(this.pos) < .6 && want.length() > 1.5) this.slip = 1.4; at.copy(this.pos); } // companions wedged in a narrow way: their goal keeps moving, so look at whether they do
-    for (const o of people) if (o !== this && !this.busy && !o.busy && !this.asleep && !o.asleep && !(this.slip > 0) && !(o.slip > 0)) { // keep the capsules from bumping. busy: placing something, so others pass by
+    for (const o of people) if (o !== this && !this.busy && !o.busy && !this.asleep && !o.asleep && !this.fainted && !o.fainted && !(this.slip > 0) && !(o.slip > 0)) { // keep the capsules from bumping. busy: placing something, so others pass by
       const dx = this.pos.x - o.pos.x, dz = this.pos.z - o.pos.z, d = Math.hypot(dx, dz) || 1;
       if (d < 2.3) { const k = (2.3 - d) * 2.2 / d; want.x += dx * k - dz * k * .5; want.z += dz * k + dx * k * .5; }
     }
@@ -240,6 +253,9 @@ export class Person {
       if (!no(x + this.vel.x * dt, y, z)) this.pos.x += this.vel.x * dt; else this.vel.x = 0;
       if (!no(this.pos.x, y, z + this.vel.z * dt)) this.pos.z += this.vel.z * dt; else this.vel.z = 0;
     }
+    const push = want.length(); if (push > .3 && !air && Math.hypot(this.pos.x - x, this.pos.z - z) < push * dt * .35 && !walk.blocked(x, y, z)) for (const a of this.side < 0 ? [-.4, .4, -.8, .8, -1.1, 1.1] : [.4, -.4, .8, -.8, 1.1, -1.1]) { // caught on something slanted, like a shoreline: turn just enough to glide along it
+      const c = Math.cos(a), s = Math.sin(a), dx = (want.x * c - want.z * s) / push, dz = (want.x * s + want.z * c) / push, go = push * c * dt, far = Math.max(go, .15); if (no(x + dx * far, y, z + dz * far) || no(x + dx * go, y, z + dz * go)) continue;
+      this.side = a; this.pos.x = x + dx * go; this.pos.z = z + dz * go; this.vel.set(dx, 0, dz).multiplyScalar(push * c); break; }
     this.stuck = want.length() > .3 && Math.hypot(this.pos.x - x, this.pos.z - z) < want.length() * dt * .15 ? (this.stuck || 0) + dt : 0;
     const floor = walk.floor(this.pos.x, this.pos.y, this.pos.z);
     if (this.fall < 0) { const up = this.pos.y - this.fall * dt; if (walk.blocked(this.pos.x, up, this.pos.z)) this.fall = .01; /* a roof */ else { this.pos.y = Math.max(floor, up); this.fall += 14 * dt; } }
@@ -252,14 +268,18 @@ export class Person {
     // lean into every push, with a small wobble while balancing
     const sway = calm ? 0 : .012; const bow = creep && speed > .2 ? .15 / speed : run && speed > 4.5 ? .07 / speed : 0; this.lean.lerp(new V3(this.vel.x * bow + acc.x * .055 + Math.sin(time.value * 1.7 + this.i) * sway, 0, this.vel.z * bow + acc.z * .055 + Math.cos(time.value * 1.3 + this.i * 2) * sway), 1 - Math.exp(-dt * 6));
     this.root.position.copy(this.pos); this.body.rotation.set(clamp(this.lean.z, -.2, .2), 0, clamp(-this.lean.x, -.2, .2)); this.base.rotation.y = this.heading;
+    if (this.fainted || this.flop) { this.flop = clamp((this.flop || 0) + dt * (this.fainted ? 3 : -3), 0, 1); const e = this.flop * this.flop * (3 - 2 * this.flop), f = this.u.flesh.value; this.body.quaternion.setFromAxisAngle(new V3(camera.position.x - this.pos.x, 0, camera.position.z - this.pos.z).normalize(), e * 1.45); this.body.position.y = BALL + e * (f ? .22 - BALL : .25); } // unconscious: lying down, whichever way the camera looks
     // legs keep pace with the ball; a basic mind drops animation frames
     this.mind += (this.want - this.mind) * (1 - Math.exp(-dt * 6)); const U = this.u, step = this.mind < .35 ? 3 : this.mind < .65 ? 2 : 1;
     if (speed > .15) { this.phase = (this.phase + Math.min(speed, run || this.hurry ? 4 : 2.4) * dt / 1.5 * WALK) % WALK; U.frame.value = Math.floor(this.phase / step) * step; }
     else { this.idle += dt * 1.6; const k = Math.floor(this.idle) % 6; U.frame.value = WALK + (k < 4 ? k : 6 - k); }
-    if (U.cols.value === 1) this.sprite.position.y = .045 + (calm ? 0 : Math.abs(Math.sin(this.phase / WALK * TAU)) * .035 * Math.min(1, speed)); // no walk pictures: bob along instead
+    if (U.cols.value === 1 && !this.art.walk) this.sprite.position.y = .045 + (calm ? 0 : Math.abs(Math.sin(this.phase / WALK * TAU)) * .035 * Math.min(1, speed)); // no walk pictures: bob along instead
     U.mind.value = this.mind; this.growT += dt; const g = clamp(this.growT / 2.2, 0, 1); U.grow.value = g >= 1 ? 1 : g * g * (3 - 2 * g) * .999;
   }
-  gone() { scene.remove(this.root); this.cast?.customDepthMaterial.dispose(); if (!--this.art.uses) { this.art.c.dispose(); this.art.r.dispose(); this.art.parts?.map?.dispose(); this.art.lost?.(); } this.root.traverse(o => { if (o.isMesh || o.isPoints) { if (o.material.uniforms || o.material.type === 'MeshBasicMaterial') o.material.dispose(); } }); this.ball.material.dispose(); people.splice(people.indexOf(this), 1); for (const l of [this.box, this.label]) l?.remove(); }
+  change(art, coat) { // another figure for the same person, right where they are
+    const u = this.u, w = art.walk, was = this.art; art.uses = (art.uses || 0) + 1; this.art = art; u.cT.value = art.c; u.rT.value = art.r; u.cols.value = art.cols; u.frame.value = 0; u.wT.value = w?.c || blank; u.wR.value = w?.r || blank; u.lT.value = u.wL.value = blank; u.walks.value = w ? 1 : 0; u.right.value = w?.right ? 1 : 0; this.wear(coat, art.parts, art.drawn); drop(was);
+  }
+  gone() { scene.remove(this.root); this.cast?.customDepthMaterial.dispose(); drop(this.art); this.root.traverse(o => { if (o.isMesh || o.isPoints) { if (o.material.uniforms || o.material.type === 'MeshBasicMaterial') o.material.dispose(); } }); this.ball.material.dispose(); people.splice(people.indexOf(this), 1); for (const l of [this.box, this.label]) l?.remove(); }
   face() { // choose which drawing to show from where the camera stands
     const yaw = Math.atan2(camera.position.x - this.pos.x, camera.position.z - this.pos.z); this.sprite.rotation.y = yaw;
     const size = TAU / ROWS, rel = wrap(yaw - this.heading) / size, now = this.view;

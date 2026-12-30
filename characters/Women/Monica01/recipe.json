@@ -1,0 +1,34 @@
+{
+ "name": "Monica01",
+ "description": "Give her a nice shirt and blue jeans",
+ "reference": true,
+ "pictures": "Qwen Image 2.1 Turbo",
+ "walking": "Wan Animate 2 Distilled",
+ "walk": "MaryAnn",
+ "flow": "",
+ "loose": false,
+ "seeds": {
+  "front": 927697740202,
+  "side": 518186965756,
+  "back": 854352658826,
+  "front34": 1011098028196,
+  "back34": 2558009489,
+  "walk-front": 988744809855,
+  "walk-back": 386322000759,
+  "walk-side": 124372785822
+ },
+ "loops": {
+  "front": {
+   "from": 19,
+   "frames": 24
+  },
+  "back": {
+   "from": 7,
+   "frames": 21
+  },
+  "side": {
+   "from": 26,
+   "frames": 23
+  }
+ }
+}

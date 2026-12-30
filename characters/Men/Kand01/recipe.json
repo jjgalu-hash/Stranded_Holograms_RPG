@@ -1,0 +1,32 @@
+{
+ "name": "Kand01",
+ "description": "Make this man with blonde hair",
+ "reference": true,
+ "pictures": "Qwen Image 2.1 Turbo",
+ "walking": "Wan Animate 2 Distilled",
+ "walk": "Steven",
+ "seeds": {
+  "front": 552986667473,
+  "side": 931729274077,
+  "back": 825164414053,
+  "front34": 204883499890,
+  "back34": 446476220982,
+  "walk-front": 1079743182902,
+  "walk-back": 959419451467,
+  "walk-side": 497224435581
+ },
+ "loops": {
+  "front": {
+   "from": 10,
+   "frames": 27
+  },
+  "back": {
+   "from": 16,
+   "frames": 27
+  },
+  "side": {
+   "from": 7,
+   "frames": 35
+  }
+ }
+}

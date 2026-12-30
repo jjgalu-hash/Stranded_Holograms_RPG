@@ -1,0 +1,32 @@
+{
+ "name": "Chad01",
+ "description": "Make this man wearing a polo shirt and jeans",
+ "reference": true,
+ "pictures": "Qwen Image 2.1 Turbo",
+ "walking": "Wan Animate 2 Distilled",
+ "walk": "Steven",
+ "seeds": {
+  "front": 70508605360,
+  "side": 448550507042,
+  "back": 894836741438,
+  "front34": 371873393444,
+  "back34": 664723310549,
+  "walk-front": 689033620774,
+  "walk-back": 598895114668,
+  "walk-side": 165464449466
+ },
+ "loops": {
+  "front": {
+   "from": 5,
+   "frames": 26
+  },
+  "back": {
+   "from": 13,
+   "frames": 26
+  },
+  "side": {
+   "from": 15,
+   "frames": 34
+  }
+ }
+}

@@ -1,0 +1,34 @@
+{
+ "name": "Beth01",
+ "description": "Make a photo of a honey blond girl with shoulder length hair and a top knot",
+ "reference": false,
+ "pictures": "Qwen Image 2.1 Turbo",
+ "walking": "Wan Animate 2 Distilled",
+ "walk": "MaryAnn",
+ "flow": "",
+ "loose": false,
+ "seeds": {
+  "front": 615060168007,
+  "side": 513300058665,
+  "back": 389199604103,
+  "front34": 692074424533,
+  "back34": 561711073233,
+  "walk-side": 1046678853849,
+  "walk-front": 1069401821713,
+  "walk-back": 536806446035
+ },
+ "loops": {
+  "side": {
+   "from": 15,
+   "frames": 23
+  },
+  "front": {
+   "from": 23,
+   "frames": 24
+  },
+  "back": {
+   "from": 20,
+   "frames": 21
+  }
+ }
+}

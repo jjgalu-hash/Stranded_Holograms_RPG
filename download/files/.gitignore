@@ -1,5 +1,7 @@
 # So that nobody publishes their keys by accident
 keys.env
+.env
+.env.*
 keys.env.*
 spent-today.json*
 pictures/

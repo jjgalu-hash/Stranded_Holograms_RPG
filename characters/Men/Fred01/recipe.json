@@ -1,0 +1,32 @@
+{
+ "name": "Fred01",
+ "description": "Make this man wearing a T shirt Vest and Khaki shorts.",
+ "reference": true,
+ "pictures": "Qwen Image 2.1 Turbo",
+ "walking": "Wan Animate 2 Distilled",
+ "walk": "Steven",
+ "seeds": {
+  "front": 1014851764018,
+  "side": 783063700328,
+  "back": 424272989295,
+  "front34": 1092758070256,
+  "back34": 184934604315,
+  "walk-front": 302675272048,
+  "walk-back": 559613697708,
+  "walk-side": 258542490314
+ },
+ "loops": {
+  "back": {
+   "from": 11,
+   "frames": 27
+  },
+  "side": {
+   "from": 14,
+   "frames": 33
+  },
+  "front": {
+   "from": 7,
+   "frames": 27
+  }
+ }
+}

@@ -1,12 +1,13 @@
 // Looks: whole drawings with new colors for hair, skin and clothes. Figures are never cut up and joined, so nothing can mismatch.
+import {FOLK} from './folk.js';
 import {PART, find, paint, hex, lab, fromLab} from './parts.js';
 // the colors each figure was drawn with (measured by parts.js)
-export const DRAWN = {
+export const DRAWN = {...Object.fromEntries(Object.entries(FOLK).map(([k, f]) => [k, f.drawn])),
   Kira: {hair: '#130f10',skin: '#b57a57',top: '#161317',shoes: '#16191c'},
   Lysandra: {hair: '#928d8c',skin: '#b17a56',top: '#1e3c47',bottom: '#0d1920',shoes: '#263335'},
   Julius: {hair: '#603e2c',skin: '#b16f4c',top: '#0044af',bottom: '#334761',shoes: '#775f45'},
   Shizuka: {hair: '#131416',skin: '#bd805d',top: '#1b1c1d',shoes: '#25221e'},
-  Jimbo: {hair: '#554231',skin: '#a77c67',top: '#40434e',bottom: '#232f35',shoes: '#5b5341'},
+  Jimbo: {hair: '#2a1806',skin: '#b97e5a',top: '#8b2904',bottom: '#3d3014',shoes: '#302110'},
   MaryAnn: {hair: '#3b2d24',skin: '#be8261',top: '#87a7c9',bottom: '#272928'},
   Mike: {hair: '#402718',skin: '#c98658',top: '#e5dcd8',bottom: '#172633',shoes: '#d5ccbf'},
   Steven: {hair: '#382821',skin: '#be7951',top: '#e8ddd6',bottom: '#2b3a4f',shoes: '#6d5439'}};
@@ -15,6 +16,7 @@ export const HAIR = ['#1c1613', '#3b2417', '#6b3f22', '#a5602f', '#d0a058', '#e6
 const HEX = /^#[0-9a-f]{6}$/;
 export function coat(v) { const o = {}; if (v && typeof v === 'object') for (const k of KEYS) if (Object.hasOwn(v, k) && typeof v[k] === 'string' && HEX.test(v[k])) o[k] = v[k]; return Object.keys(o).length ? o : null; } // from a save: only plain colors come through
 const any = l => l[Math.floor(Math.random() * l.length)], enc = v => Math.round(255 * (v <= .0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - .055)), dec = v => { v /= 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; };
+export const light = h => lab(...[1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)))[0]; // how light a color is, 0 to 100
 export const toHex = c => '#' + c.map(v => enc(v).toString(16).padStart(2, '0')).join('');
 export const blend = (a, b, t) => { const q = h => lab(...[1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16))), A = q(a), B = q(b); return toHex(fromLab(A.map((v, i) => v + (B[i] - v) * t))); };
 const shade = (h, by) => { const [L, a, b] = lab(...[1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16))); return toHex(fromLab([Math.max(12, Math.min(92, L + by)), a, b])); };

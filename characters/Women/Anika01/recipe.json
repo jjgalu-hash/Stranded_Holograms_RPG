@@ -1,0 +1,34 @@
+{
+ "name": "Anika01",
+ "description": "Give her a silky dress shirt and business slacks.",
+ "reference": true,
+ "pictures": "Qwen Image 2.1 Turbo",
+ "walking": "Wan Animate 2 Distilled",
+ "walk": "Shizuka",
+ "flow": "",
+ "loose": false,
+ "seeds": {
+  "front": 502637391338,
+  "side": 942899605896,
+  "back": 104679910125,
+  "front34": 830058026144,
+  "back34": 526872827590,
+  "walk-front": 195091883439,
+  "walk-back": 268124880896,
+  "walk-side": 256895155998
+ },
+ "loops": {
+  "front": {
+   "from": 8,
+   "frames": 25
+  },
+  "back": {
+   "from": 21,
+   "frames": 24
+  },
+  "side": {
+   "from": 4,
+   "frames": 25
+  }
+ }
+}

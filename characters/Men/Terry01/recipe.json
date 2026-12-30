@@ -1,0 +1,34 @@
+{
+ "name": "Terry01",
+ "description": "Give this man a dark tan complexion and tight curly hair.",
+ "reference": true,
+ "pictures": "Qwen Image 2.1 Turbo",
+ "walking": "Wan Animate 2 Distilled",
+ "walk": "Steven",
+ "flow": "",
+ "loose": false,
+ "seeds": {
+  "front": 1062139299892,
+  "side": 633884197391,
+  "back": 265818382141,
+  "front34": 909817476227,
+  "back34": 354587321401,
+  "walk-front": 874170191786,
+  "walk-back": 47564743648,
+  "walk-side": 540086990399
+ },
+ "loops": {
+  "front": {
+   "from": 10,
+   "frames": 27
+  },
+  "back": {
+   "from": 13,
+   "frames": 26
+  },
+  "side": {
+   "from": 14,
+   "frames": 33
+  }
+ }
+}

@@ -1,0 +1,34 @@
+{
+ "name": "Rin01",
+ "description": "Give her a V neck T Shirt and Black skinny jeans",
+ "reference": true,
+ "pictures": "Qwen Image 2.1 Turbo",
+ "walking": "Wan Animate 2 Distilled",
+ "walk": "Shizuka",
+ "flow": "",
+ "loose": false,
+ "seeds": {
+  "front": 219713705847,
+  "side": 692443485097,
+  "back": 546326243698,
+  "front34": 1002628444179,
+  "back34": 731334762076,
+  "walk-front": 446958448379,
+  "walk-back": 102873269525,
+  "walk-side": 1031776137372
+ },
+ "loops": {
+  "front": {
+   "from": 8,
+   "frames": 25
+  },
+  "back": {
+   "from": 20,
+   "frames": 25
+  },
+  "side": {
+   "from": 24,
+   "frames": 25
+  }
+ }
+}

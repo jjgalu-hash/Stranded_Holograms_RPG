@@ -1,0 +1,32 @@
+{
+ "name": "The Mother of All Glitches",
+ "description": "",
+ "reference": true,
+ "pictures": "Qwen Image 2.1 Turbo",
+ "walking": "Wan Animate 2 Distilled",
+ "walk": "MaryAnn",
+ "seeds": {
+  "front": 960972335336,
+  "side": 1050762453882,
+  "back": 1044032602742,
+  "front34": 263336294039,
+  "back34": 305243403132,
+  "walk-front": 292736155455,
+  "walk-back": 825784994870,
+  "walk-side": 674567761350
+ },
+ "loops": {
+  "front": {
+   "from": 20,
+   "frames": 24
+  },
+  "back": {
+   "from": 7,
+   "frames": 22
+  },
+  "side": {
+   "from": 15,
+   "frames": 23
+  }
+ }
+}

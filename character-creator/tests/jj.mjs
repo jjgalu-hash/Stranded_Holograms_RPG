@@ -1,0 +1,12 @@
+// JJ's two Qwen exports, untouched: worked out right, accepted by a real ComfyUI, and run to the end with a stand-in for the model
+import {readFileSync, writeFileSync} from 'node:fs'; const {readOwn, fill} = await import('/root/cc/creator/start.mjs'); const D = '/root/cc/test/jj/', B = 'http://127.0.0.1:8188/api', ok = (n, v) => console.log(v ? 'ok  ' : 'FAIL', n), load = f => JSON.parse(readFileSync(D + f)), nap = ms => new Promise(r => setTimeout(r, ms));
+const post = async g => { const r = await fetch(B + '/prompt', {method: 'POST', body: JSON.stringify({prompt: g})}); return [r.status, await r.json()]; };
+const t = load('qwen t2i.json'), e = load('qwen edit.json'), o = {prompt: 'NEW WORDS', seed: 5, picture: 'one.png'};
+const T = fill(readOwn('t', t), 'draw', o), E = fill(readOwn('e', e), 'edit', o), text = JSON.stringify([T, E]);
+ok('old test words are gone everywhere', !/Underground techno|yoga pants|SceneDirector/.test(text)); ok('system prompts untouched', E['459:479'].inputs.value === e['459:479'].inputs.value);
+ok('tall pictures', [T, E].every(g => g['459:456'].inputs.width === 768 && g['459:456'].inputs.height === 1344) && E['459:468'].inputs.switch === true); ok('seed', T['459:488'].inputs.noise_seed === 5 && E['459:504'].inputs.noise_seed === 5);
+const b = JSON.parse(readFileSync('/root/cc/creator/workflows/qwen.json')), pick = g => Object.values(g).filter(n => /UNETLoader|ManualSigmas|KSamplerSelect|QwenImage21Cache|VAELoader/.test(n.class_type)).map(n => n.class_type + (n.inputs.unet_name || n.inputs.vae_name || n.inputs.sigmas || n.inputs.sampler_name || n.inputs.device)).sort().join();
+ok('built-in has the same models and settings', pick(b.draw) === pick(t) && pick(b.edit) === pick(e));
+for (const [n, g] of [['t2i', T], ['edit', E]]) { const [s, d] = await post(g); ok(`ComfyUI accepts ${n}`, s === 200 && !Object.keys(d.node_errors || {}).length); if (s !== 200) console.log(JSON.stringify(d).slice(0, 600)); }
+const stand = (g, pic) => { const c = structuredClone(g), p = pic ? '459:484' : '459:474'; c['459:457'] = {class_type: 'FakeDraw', inputs: {prompt: c[p].inputs.on_false, seed: 0, ...(pic ? {picture: ['470', 0]} : {})}, _meta: {title: 'VAE Decode'}}; const q = {class_type: 'CFGGuider', inputs: {}}; return [c, p]; };
+for (const [n, g, pic] of [['stand t2i', t, 0], ['stand edit', e, 1]]) { const [c, p] = stand(g, pic); c['459:457'].inputs.prompt = ['459:' + (pic ? '480' : '472'), 0]; writeFileSync(`/root/cc/test/${n}.json`, JSON.stringify(c)); }

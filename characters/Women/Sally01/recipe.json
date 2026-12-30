@@ -1,0 +1,34 @@
+{
+ "name": "Sally01",
+ "description": "Make a photo of an pretty woman who is racially ambiguous",
+ "reference": false,
+ "pictures": "Qwen Image 2.1 Turbo",
+ "walking": "Wan Animate 2 Distilled",
+ "walk": "MaryAnn",
+ "flow": "",
+ "loose": false,
+ "seeds": {
+  "front": 490246739172,
+  "side": 1078463815346,
+  "back": 104174433587,
+  "front34": 179314965951,
+  "back34": 774926945808,
+  "walk-front": 522261377366,
+  "walk-back": 393603098087,
+  "walk-side": 227737924399
+ },
+ "loops": {
+  "front": {
+   "from": 15,
+   "frames": 24
+  },
+  "back": {
+   "from": 7,
+   "frames": 22
+  },
+  "side": {
+   "from": 15,
+   "frames": 23
+  }
+ }
+}

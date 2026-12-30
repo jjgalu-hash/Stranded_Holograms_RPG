@@ -1,0 +1,34 @@
+{
+ "name": "Pamela01",
+ "description": "Make a photo of a pretty but slightly chubby blond woman",
+ "reference": false,
+ "pictures": "Qwen Image 2.1 Turbo",
+ "walking": "Wan Animate 2 Distilled",
+ "walk": "MaryAnn",
+ "flow": "",
+ "loose": false,
+ "seeds": {
+  "front": 512221923970,
+  "side": 208585994852,
+  "back": 281110235919,
+  "front34": 485550374021,
+  "back34": 280103649640,
+  "walk-front": 550206832252,
+  "walk-back": 622207733238,
+  "walk-side": 749896743918
+ },
+ "loops": {
+  "front": {
+   "from": 19,
+   "frames": 24
+  },
+  "back": {
+   "from": 7,
+   "frames": 21
+  },
+  "side": {
+   "from": 15,
+   "frames": 23
+  }
+ }
+}

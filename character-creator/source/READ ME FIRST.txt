@@ -1,0 +1,50 @@
+CHARACTER CREATOR FOR BIGBANGBUILDER
+
+It makes a person who walks toward you, away from you and to the side, using ComfyUI.
+
+
+START
+1. Update ComfyUI and start it.
+2. This needs Node.js 22 or newer (the LTS version from https://nodejs.org).
+3. Windows: double-click start-windows.bat. Mac or Linux: open a terminal in this folder and type: node start.mjs
+4. The page opens by itself, at http://127.0.0.1:4848
+5. The first time, press "ComfyUI is connected" at the top right. It shows which models are missing, with download links
+   and the folder for each. Press "Check again" when they are in place.
+
+
+THE WORKFLOWS (sizes are the downloads)
+Pictures:  Qwen Image 2.1 Turbo (16 GB), or FLUX.2 Klein 4B (12 GB), which is lighter.
+Walking:   Wan Animate 2 Distilled (23 GB) copies the walk of MaryAnn, Steven, Shizuka or Jimbo onto your character.
+           Wan 2.2 5B (17 GB, 6 GB of it shared with the one above) is lighter and makes up its own walk.
+
+
+MAKE A CHARACTER
+1. Describe the person, add a reference picture, or both. Avoid green clothes, because green is cut out.
+2. Press "Create character". It makes five pictures first, then the three walks.
+   Tick "Stop after the pictures" to check them before the slower part.
+3. "Redo" makes one picture or walk again.
+4. For flowing hair, flames or a cape, say so under "What should flow?", and pick Shizuka's walk, because her own long
+   hair blows in it. For a long braid or ponytail, pick the walk with the swinging braid. Still too stiff? Tick "Follow the walk more loosely".
+5. "Open a saved character" at the top brings one back, so you can redo only the walks. Saving makes a new folder.
+6. Give a name and save. Everything goes into the folder "characters":
+     Rosa.png           five views, ready for the island: Create a character, or "Add many at once"
+     walk-*.mp4         the three walks on green
+     views              the five pictures one by one
+     recipe.json        what was asked, so you can look it up later
+   For a child on the island, put the parents in the name: Rosa (Kira + Steven)
+
+
+YOUR OWN WORKFLOWS
+In ComfyUI, use File > Export (API) and add the file on the "ComfyUI is connected" page. The creator finds the right
+boxes by itself. If it picks a wrong one, rename the right box by double-clicking its title, and export again:
+     PROMPT    the text box
+     PICTURE   the Load Image box (a workflow without one can only draw from words)
+     MOTION    the box that loads a walk video
+     SEED      the box with the seed
+     RESULT    the box that saves the picture or video
+Use a portrait picture size, about 768 x 1344, and 24 frames per second for walks.
+
+
+GOOD TO KNOW
+- It listens only on this computer and talks only to your ComfyUI. There are no keys and no accounts.
+- If ComfyUI isn't found, put its address in settings.txt.

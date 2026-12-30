@@ -2,9 +2,10 @@
 // Whatever comes back in is treated as written by a stranger: only known fields get through, each checked, and the size of everything is capped.
 // What is finer than that (families, jobs, quests, minds …) is cleaned again when the island starts, like every save.
 import {plain} from './minds.js';
+import {okId, FW, FH, STEPS} from './walks.js';
 
-const FORMAT = 'bigbangbuilder-island', BIG = 40e6, KIND = ['cube', 'box', 'pyramid', 'sphere', 'ovoid', 'donut', 'tree'], NAME = /^[\p{L}\p{N}][\p{L}\p{N} '’-]{0,19}$/u;
-const FIELDS = ['town', 'minds', 'homes', 'vacant', 'cast', 'kin', 'looks', 'echo', 'story', 'chat', 'errand', 'mayor', 'finds', 'hero', 'quests', 'keys', 'ship', 'saga', 'bots', 'romance'];
+const FORMAT = 'bigbangbuilder-island', BIG = 9.5e7, KIND = ['cube', 'box', 'pyramid', 'sphere', 'ovoid', 'donut', 'tree'], NAME = /^[\p{L}\p{N}][\p{L}\p{N} '’-]{0,19}$/u;
+const FIELDS = ['town', 'minds', 'homes', 'vacant', 'cast', 'kin', 'looks', 'echo', 'story', 'chat', 'errand', 'mayor', 'finds', 'hero', 'quests', 'keys', 'ship', 'saga', 'bots', 'roles', 'romance'];
 const bad = m => { throw Object.assign(new Error(m), {told: true}); }, own = (o, k) => o && typeof o === 'object' && Object.hasOwn(o, k) ? o[k] : undefined, whole = (v, a, b) => Number.isInteger(v) && v >= a && v <= b, count = v => { let c = 0; for (; v; v &= v - 1) c++; return c; };
 function scrub(v, left, deep = 0) { // plain data only: no odd keys, nothing endless
   if (--left.n < 0 || deep > 14) bad('That island file is too tangled to read.');
@@ -26,10 +27,13 @@ function size(src) { // how big a picture really is, read from its first bytes, 
   if (k === 'VP8X') return [1 + at(24) + at(25) * 256 + at(26) * 65536, 1 + at(27) + at(28) * 256 + at(29) * 65536]; if (k === 'VP8 ') return [(at(26) + at(27) * 256) & 16383, (at(28) + at(29) * 256) & 16383];
   if (k === 'VP8L') return [1 + (at(21) + (at(22) & 63) * 256), 1 + ((at(22) >> 6) + at(23) * 4 + (at(24) & 15) * 1024)]; return null;
 }
-function picture(a) { // the five views of one person
+function walk(w) { // three rows of twelve steps
+  const s = own(w, 's'); if (!Array.isArray(s) || s.length !== 3) return null; for (const p of s) { if (typeof p !== 'string' || p.length > 5e6 || !/^data:image\/(webp|png);base64,[A-Za-z0-9+/]{64,}={0,2}$/.test(p)) return null; let z; try { z = size(p); } catch (e) { return null; } if (!z || z[0] !== FW * STEPS || z[1] !== FH) return null; } return {same: own(w, 'same') === true, s: [...s]};
+}
+function picture(a, mine) { // the five views of one person
   const s = own(a, 's'); if (own(a, 'v') !== 1 || !Array.isArray(s) || s.length !== 5) return null;
   for (const p of s) { if (typeof p !== 'string' || p.length > 6e5 || !/^data:image\/(webp|png);base64,[A-Za-z0-9+/]{64,}={0,2}$/.test(p)) return null; let z; try { z = size(p); } catch (e) { return null; } if (!z || z[0] !== 240 || z[1] !== 416) return null; }
-  return {v: 1, left: own(a, 'left') === true, s: [...s]};
+  const w = walk(own(a, 'walk')); return {v: 1, left: own(a, 'left') === true, s: [...s], ...(w ? {walk: w} : mine && okId(own(a, 'w')) ? {w: a.w} : {})}; // the name of a walk only means something in the browser that keeps it
 }
 export const toFile = (game, art, waiting) => JSON.stringify({format: FORMAT, version: 1, saved: new Date().toISOString(), game, art, ...(waiting?.length ? {waiting} : {})}); // waiting: the people who aren't on the island yet
 export function fromFile(text, mine = false) { // {game, art, made, things}, or an error with words for the player
@@ -41,7 +45,7 @@ export function fromFile(text, mine = false) { // {game, art, made, things}, or 
   let sum = 0; game.items = []; for (const i of g.items.slice(0, 8000)) { const id = own(i, 'id'), sh = own(i, 'shape'); if (!whole(id, 1, 1e9) || ids.has(id) || !cubes.has(sh) || !whole(own(i, 'x'), -500, 500) || !whole(own(i, 'z'), -500, 500) || !whole(own(i, 'y'), -14, 200) || !whole(own(i, 'r'), 0, 3)) continue; if ((sum += cubes.get(sh)) > 3e6) bad('There is too much on that island for this game to hold.'); ids.add(id); game.items.push({id, shape: sh, x: i.x, y: i.y, z: i.z, r: i.r}); }
   let next = 1; for (const id of ids) next = Math.max(next, id + 1); game.next = Math.max(next, whole(own(g, 'next'), 1, 1e9) ? g.next : 1);
   if (!mine && game.minds) for (const n of Object.keys(game.minds)) { const m = game.minds[n]; if (m && typeof m === 'object' && m.level === 2) { m.level = 1; delete m.owe; } } // a file can't put anyone on the strongest model
-  const art = {}, a = own(f, 'art'); if (a && typeof a === 'object') for (const n of Object.keys(a).slice(0, 80)) { if (!NAME.test(n) || n in {}) continue; const p = picture(a[n]); if (p) art[n] = p; }
+  const art = {}, a = own(f, 'art'); if (a && typeof a === 'object') for (const n of Object.keys(a).slice(0, 80)) { if (!NAME.test(n) || n in {}) continue; const p = picture(a[n], mine); if (p) art[n] = p; }
   const waiting = [], w = own(f, 'waiting'); if (Array.isArray(w)) for (const o of w.slice(0, 80)) { const name = own(o, 'name'), p = typeof name === 'string' && NAME.test(name) && !(name in {}) ? picture(own(o, 'art')) : null; if (p) waiting.push({name, sex: ['w', 'm'].includes(own(o, 'sex')) ? o.sex : null, of: Array.isArray(own(o, 'of')) ? o.of.slice(0, 2).map(n => plain(n, 20)) : [], about: plain(own(o, 'about'), 400), art: p}); }
   return {game, art, waiting, made: Array.isArray(game.cast) ? game.cast.length : 0, things: game.items.length};
 }

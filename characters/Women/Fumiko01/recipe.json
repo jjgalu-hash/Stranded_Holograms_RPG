@@ -1,0 +1,34 @@
+{
+ "name": "Fumiko01",
+ "description": "Give her a blue ribbon in her ponytail and have it swing.",
+ "reference": true,
+ "pictures": "Qwen Image 2.1 Turbo",
+ "walking": "Wan Animate 2 Distilled",
+ "walk": "Shizuka",
+ "flow": "",
+ "loose": false,
+ "seeds": {
+  "front": 715797275239,
+  "side": 247446379472,
+  "back": 63735508870,
+  "front34": 548226231078,
+  "back34": 875300573600,
+  "walk-front": 122413399815,
+  "walk-side": 1092911645004,
+  "walk-back": 531058137324
+ },
+ "loops": {
+  "front": {
+   "from": 9,
+   "frames": 24
+  },
+  "side": {
+   "from": 24,
+   "frames": 25
+  },
+  "back": {
+   "from": 20,
+   "frames": 25
+  }
+ }
+}

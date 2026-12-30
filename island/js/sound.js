@@ -2,11 +2,11 @@
 import {RPGAudioFX} from './effects.js';
 const TRACKS = {village: ['village-1', 'village-2', 'village-3'], forest: ['forest-1'], dungeon: ['dungeon-1'], ship: ['ship-1', 'ship-2']};
 const KEY = 'bigbangbuilder-sound', FADE = 2.5, GAP = 4; // seconds: one track into another, and the quiet between two
-export const level = {music: 35, effects: 50}; // what the sliders say, 0 to 100. It belongs to this browser, not to the island
-try { const o = JSON.parse(localStorage.getItem(KEY)); for (const k in level) if (Number.isFinite(o?.[k])) level[k] = Math.min(100, Math.max(0, o[k])); } catch (e) { }
+export const level = {music: 20, effects: 50}; // what the sliders say, 0 to 100. It belongs to this browser, not to the island
+try { const o = JSON.parse(localStorage.getItem(KEY)); for (const k in level) if (Number.isFinite(o?.[k])) level[k] = Math.min(100, Math.max(0, o[k])); if (o && !o.v && o.music === 35) level.music = 20; /* 35 was the default before: whoever never moved it gets the new one */ } catch (e) { }
 const loud = v => (v / 100) ** 2; // ears hear steps, not amounts, so the quiet half of the slider really is quiet
 let ctx = null, fx = null, bus = {}, decks = [], on = null, place = 'village', rest = 0, turn = {}, files = new Map(), wish = 0;
-export function set(kind, v) { const was = level[kind]; level[kind] = Math.min(100, Math.max(0, Math.round(v))); if (ctx) bus[kind].gain.setTargetAtTime(loud(level[kind]), ctx.currentTime, .05); if (kind === 'music' && !was && level.music) rest = 0; try { localStorage.setItem(KEY, JSON.stringify(level)); } catch (e) { } }
+export function set(kind, v) { const was = level[kind]; level[kind] = Math.min(100, Math.max(0, Math.round(v))); if (ctx) bus[kind].gain.setTargetAtTime(loud(level[kind]), ctx.currentTime, .05); if (kind === 'music' && !was && level.music) rest = 0; try { localStorage.setItem(KEY, JSON.stringify({...level, v: 2})); } catch (e) { } }
 
 const HUSH = () => { const b = new Uint8Array(44 + 800).fill(128), d = new DataView(b.buffer), w = (at, s) => { for (let i = 0; i < s.length; i++) b[at + i] = s.charCodeAt(i); }; w(0, 'RIFF'); d.setUint32(4, 836, true); w(8, 'WAVEfmt '); d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true); d.setUint32(24, 8000, true); d.setUint32(28, 8000, true); d.setUint16(32, 1, true); d.setUint16(34, 8, true); w(36, 'data'); d.setUint32(40, 800, true); return URL.createObjectURL(new Blob([b], {type: 'audio/wav'})); }; // a tenth of a second of nothing
 function wake() { // the first touch. Both players start inside it, because phones only let those play later

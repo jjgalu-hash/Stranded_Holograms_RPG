@@ -43,8 +43,18 @@ const level = name => talker(name) ? mind(name).level : 0, payer = () => voices 
 ['index.html', `  <h3>Copy this prompt into Grok</h3>`, `  <div id="cdraws" hidden></div>
   <h3>Copy this prompt into Grok</h3>`],
 ];
-const text = {}; for (const [f] of E) text[f] ??= readFileSync(join(dir, f), 'utf8');
-if (text['js/main.js'].includes("use('voices')")) { console.log('Already there, nothing to do.'); process.exit(0); }
-const bad = []; for (const [f, a, b] of E) { if (text[f].split(a).length !== 2) { bad.push(f + ': ' + a.slice(0, 90)); continue; } text[f] = text[f].split(a).join(b); }
+// Second set, 2026-12-29: the player chooses who the villagers think with. bridge.js draws the choice under Options, Settings, Minds
+const LATER = [
+['js/main.js', `if (v) { voices = v; show(); }`, `if (v) { voices = v; v.changed = f => { claude = f; known(); }; /* the player chose somebody else for the villagers to think with */ show(); }`],
+['js/main.js', `payer = () => voices ? 'your own key' :`, `payer = name => voices ? NAMES.includes(name) && voices.local ? 'Ollama on this computer, for free' : 'your own key' :`],
+['js/main.js', `Talking uses \${payer()}.`, `Talking uses \${payer(p.name)}.`],
+['js/main.js', `'Uses ' + payer() + '. Ask how`, `'Uses ' + payer(p.name) + '. Ask how`],
+['js/main.js', `needs \${voices ? 'a key in keys.env' :`, `needs \${voices ? 'somebody to think with: see Options, Settings, Minds' :`],
+['js/main.js', `better.hidden = l !== 1 ||`, `better.hidden = l !== 1 || !p.bot && !!voices?.local /* Ollama has one kind of mind */ ||`],
+['js/main.js', `if (l.tier === 'complex' && r.modelTierApplied &&`, `if (l.tier === 'complex' && !(voices?.local && !p.bot) && r.modelTierApplied &&`],
+];
+const text = {}; for (const [f] of [...E, ...LATER]) text[f] ??= readFileSync(join(dir, f), 'utf8');
+const main = text['js/main.js'], todo = [...(main.includes("use('voices')") ? [] : E), ...(main.includes('v.changed =') ? [] : LATER)]; if (!todo.length) { console.log('Already there, nothing to do.'); process.exit(0); }
+const bad = []; for (const [f, a, b] of todo) { if (text[f].split(a).length !== 2) { bad.push(f + ': ' + a.slice(0, 90)); continue; } text[f] = text[f].split(a).join(b); }
 if (bad.length) { console.error('These places changed, so nothing was written:\n' + bad.join('\n')); process.exit(1); }
 for (const f in text) writeFileSync(join(dir, f), text[f]); console.log('Hooks added.');

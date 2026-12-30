@@ -36,10 +36,12 @@ export const FINDS = {
   bloom: ['Heart of the Warden', 4, 210, 'ruin', 'A seed the size of a fist. It has been waiting for you to stop shouting.', ['gem', '#6fe08a', .4]],
   bell: ['The Choir’s bell', 4, 210, 'ruin', 'It rings in three voices, and one of them is yours.', ['bell', '#ffd98a', .9]],
   horn: ['Crown of the Horned King', 4, 210, 'ruin', 'Too heavy to wear. He managed, but look where that got him.', ['crown', '#a8f0c8', .8]],
+  ember: ['Heart of the Runaway Core', 4, 210, 'deck', 'Still warm. It would like to be plugged in again. Don’t.', ['gem', '#ff9a4f', .5]],
+  lullaby: ['Lullaby chip', 4, 320, 'hall', 'It plays one song, very quietly. She only wanted somebody to stay.', ['gem', '#ff8fd0', .4]],
   silver: ['Silver egg', 3, 40, 'nest', 'The hen is acting as if nothing happened.', ['egg', '#dfe8ee', 1]],
   golden: ['Golden egg', 4, 200, 'nest', 'The hen would like to talk about her contract.', ['egg', '#ffc628', 1]],
 };
-export const RARE = {1: 'Common', 2: 'Nice', 3: 'Rare', 4: 'Treasure'}, WHERE = {shine: 'Something shiny on the ground', tree: 'Hidden in a tree', crop: 'Dug up in a field', nest: 'Laid by a chicken', cave: 'Deep in the cave', wood: 'On the forest island', ruin: 'Under the ruin in the forest'};
+export const RARE = {1: 'Common', 2: 'Nice', 3: 'Rare', 4: 'Treasure'}, WHERE = {shine: 'Something shiny on the ground', tree: 'Hidden in a tree', crop: 'Dug up in a field', nest: 'Laid by a chicken', cave: 'Deep in the cave', wood: 'On the forest island', ruin: 'Under the ruin in the forest', deck: 'Under the floor of the ship', hall: 'In the server room of the Storage Ship'};
 export const DUDS = ['A bottle cap. Very shiny, no other qualities.', 'Just a wet leaf in good light.', 'Your own reflection. Looking good, though.', 'A sunbeam. It left when you got there.', 'A tiny sign that says “Nothing here”.', 'A pixel somebody dropped.'];
 export const SPOTS = 9, SHOWN = 30, AGAIN = 50; // shiny spots at a time, things on show, seconds until a new spot appears
 export const NAMES = Object.keys(FINDS), info = id => { const [name, rare, worth, from, note, look] = FINDS[id]; return {id, name, rare, worth, from, note, look}; };

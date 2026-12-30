@@ -53,7 +53,42 @@ Grokbot, Gemini and GPT are off at first. To see them on the island, check
 them in the game under Options, Extra robots. Having one draw a new character
 in the creator only needs the key.
 
+Already have a .env file from another program? Copy it into this folder, next
+to keys.env. The game takes only these keys from it, under these or similar
+names: XAI_API_KEY or GROK_API_KEY, GOOGLE_API_KEY or GEMINI_API_KEY,
+OPENAI_API_KEY, and ANTHROPIC_API_KEY. It leaves everything else alone. A key
+in keys.env counts first. A separate key for this game is still safer, because
+you can limit or delete it without touching the other program.
+
 One key is enough. Start with Grok if you want new characters drawn.
+
+
+CHOOSE WHO THE VILLAGERS THINK WITH
+
+The villagers you wake up think with Claude, if Claude has a key. In the game,
+open Options, Settings, Minds to choose Gemini, Grok, GPT, Ollama or nobody
+instead. You can switch at any time, and people keep their memories. What they
+remember then goes to the one you chose. The robots Claude, Grokbot, Gemini and
+GPT always speak only through their own company.
+
+
+USE OLLAMA, WITHOUT A KEY (optional)
+
+Ollama runs an AI model on your own computer. It is free, and what people say
+stays here. How fast it answers depends on your graphics card.
+
+1. Install Ollama from https://ollama.com and start it.
+2. Open a terminal or Command Prompt and get a model:
+     ollama pull gemma4:12b    about 8 GB, best on a graphics card with
+                               10 GB of memory or more
+     ollama pull gemma4:e2b    the smallest, for weaker computers
+3. In the game, open Options, Settings, Minds, choose Ollama, and pick the
+   model below it.
+
+A small model is simpler company than Claude: shorter thoughts, and building
+jobs go wrong more often. The first answer takes longest, because the model has
+to load. There is no upgraded mind with Ollama. Models that run on Ollama's own
+servers (their names end in "cloud") are left out.
 
 
 KEEP YOUR KEYS SAFE

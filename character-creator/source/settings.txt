@@ -1,0 +1,2 @@
+# Only needed when ComfyUI is not found by itself. Take the # away and put in the address ComfyUI shows.
+# COMFY_ADDRESS=http://127.0.0.1:8188

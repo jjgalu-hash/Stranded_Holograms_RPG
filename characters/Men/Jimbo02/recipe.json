@@ -1,0 +1,32 @@
+{
+ "name": "Jimbo02",
+ "description": "",
+ "reference": true,
+ "pictures": "Qwen Image 2.1 Turbo",
+ "walking": "Wan Animate 2 Distilled",
+ "walk": "Jimbo",
+ "seeds": {
+  "front": 989604095588,
+  "side": 22024532919,
+  "back": 376584334263,
+  "front34": 362866222651,
+  "back34": 322674520525,
+  "walk-side": 1025130248126,
+  "walk-back": 861676184836,
+  "walk-front": 170178150698
+ },
+ "loops": {
+  "side": {
+   "from": 27,
+   "frames": 22
+  },
+  "back": {
+   "from": 7,
+   "frames": 24
+  },
+  "front": {
+   "from": 8,
+   "frames": 26
+  }
+ }
+}

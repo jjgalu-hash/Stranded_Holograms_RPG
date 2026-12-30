@@ -1,0 +1,460 @@
+{
+ "id": "klein",
+ "name": "FLUX.2 Klein 4B",
+ "note": "Lighter",
+ "kind": "pictures",
+ "draw": {
+  "1": {
+   "class_type": "UNETLoader",
+   "inputs": {
+    "unet_name": "flux-2-klein-4b-fp8.safetensors",
+    "weight_dtype": "default"
+   },
+   "_meta": {
+    "title": "UNETLoader"
+   }
+  },
+  "2": {
+   "class_type": "CLIPLoader",
+   "inputs": {
+    "clip_name": "qwen_3_4b.safetensors",
+    "type": "flux2",
+    "device": "default"
+   },
+   "_meta": {
+    "title": "CLIPLoader"
+   }
+  },
+  "3": {
+   "class_type": "VAELoader",
+   "inputs": {
+    "vae_name": "flux2-vae.safetensors"
+   },
+   "_meta": {
+    "title": "VAELoader"
+   }
+  },
+  "4": {
+   "class_type": "CLIPTextEncode",
+   "inputs": {
+    "clip": [
+     "2",
+     0
+    ],
+    "text": ""
+   },
+   "_meta": {
+    "title": "PROMPT"
+   }
+  },
+  "5": {
+   "class_type": "ConditioningZeroOut",
+   "inputs": {
+    "conditioning": [
+     "4",
+     0
+    ]
+   },
+   "_meta": {
+    "title": "ConditioningZeroOut"
+   }
+  },
+  "6": {
+   "class_type": "EmptyFlux2LatentImage",
+   "inputs": {
+    "width": 768,
+    "height": 1344,
+    "batch_size": 1
+   },
+   "_meta": {
+    "title": "EmptyFlux2LatentImage"
+   }
+  },
+  "7": {
+   "class_type": "Flux2Scheduler",
+   "inputs": {
+    "steps": 4,
+    "width": 768,
+    "height": 1344
+   },
+   "_meta": {
+    "title": "Flux2Scheduler"
+   }
+  },
+  "8": {
+   "class_type": "KSamplerSelect",
+   "inputs": {
+    "sampler_name": "euler"
+   },
+   "_meta": {
+    "title": "KSamplerSelect"
+   }
+  },
+  "9": {
+   "class_type": "RandomNoise",
+   "inputs": {
+    "noise_seed": 0
+   },
+   "_meta": {
+    "title": "SEED"
+   }
+  },
+  "10": {
+   "class_type": "CFGGuider",
+   "inputs": {
+    "model": [
+     "1",
+     0
+    ],
+    "positive": [
+     "4",
+     0
+    ],
+    "negative": [
+     "5",
+     0
+    ],
+    "cfg": 1
+   },
+   "_meta": {
+    "title": "CFGGuider"
+   }
+  },
+  "11": {
+   "class_type": "SamplerCustomAdvanced",
+   "inputs": {
+    "noise": [
+     "9",
+     0
+    ],
+    "guider": [
+     "10",
+     0
+    ],
+    "sampler": [
+     "8",
+     0
+    ],
+    "sigmas": [
+     "7",
+     0
+    ],
+    "latent_image": [
+     "6",
+     0
+    ]
+   },
+   "_meta": {
+    "title": "SamplerCustomAdvanced"
+   }
+  },
+  "12": {
+   "class_type": "VAEDecode",
+   "inputs": {
+    "samples": [
+     "11",
+     0
+    ],
+    "vae": [
+     "3",
+     0
+    ]
+   },
+   "_meta": {
+    "title": "VAEDecode"
+   }
+  },
+  "13": {
+   "class_type": "SaveImage",
+   "inputs": {
+    "images": [
+     "12",
+     0
+    ],
+    "filename_prefix": "creator/picture"
+   },
+   "_meta": {
+    "title": "RESULT"
+   }
+  }
+ },
+ "edit": {
+  "1": {
+   "class_type": "UNETLoader",
+   "inputs": {
+    "unet_name": "flux-2-klein-4b-fp8.safetensors",
+    "weight_dtype": "default"
+   },
+   "_meta": {
+    "title": "UNETLoader"
+   }
+  },
+  "2": {
+   "class_type": "CLIPLoader",
+   "inputs": {
+    "clip_name": "qwen_3_4b.safetensors",
+    "type": "flux2",
+    "device": "default"
+   },
+   "_meta": {
+    "title": "CLIPLoader"
+   }
+  },
+  "3": {
+   "class_type": "VAELoader",
+   "inputs": {
+    "vae_name": "flux2-vae.safetensors"
+   },
+   "_meta": {
+    "title": "VAELoader"
+   }
+  },
+  "4": {
+   "class_type": "CLIPTextEncode",
+   "inputs": {
+    "clip": [
+     "2",
+     0
+    ],
+    "text": ""
+   },
+   "_meta": {
+    "title": "PROMPT"
+   }
+  },
+  "5": {
+   "class_type": "ConditioningZeroOut",
+   "inputs": {
+    "conditioning": [
+     "4",
+     0
+    ]
+   },
+   "_meta": {
+    "title": "ConditioningZeroOut"
+   }
+  },
+  "6": {
+   "class_type": "EmptyFlux2LatentImage",
+   "inputs": {
+    "width": 768,
+    "height": 1344,
+    "batch_size": 1
+   },
+   "_meta": {
+    "title": "EmptyFlux2LatentImage"
+   }
+  },
+  "7": {
+   "class_type": "Flux2Scheduler",
+   "inputs": {
+    "steps": 4,
+    "width": 768,
+    "height": 1344
+   },
+   "_meta": {
+    "title": "Flux2Scheduler"
+   }
+  },
+  "8": {
+   "class_type": "KSamplerSelect",
+   "inputs": {
+    "sampler_name": "euler"
+   },
+   "_meta": {
+    "title": "KSamplerSelect"
+   }
+  },
+  "9": {
+   "class_type": "RandomNoise",
+   "inputs": {
+    "noise_seed": 0
+   },
+   "_meta": {
+    "title": "SEED"
+   }
+  },
+  "10": {
+   "class_type": "CFGGuider",
+   "inputs": {
+    "model": [
+     "1",
+     0
+    ],
+    "positive": [
+     "17",
+     0
+    ],
+    "negative": [
+     "18",
+     0
+    ],
+    "cfg": 1
+   },
+   "_meta": {
+    "title": "CFGGuider"
+   }
+  },
+  "11": {
+   "class_type": "SamplerCustomAdvanced",
+   "inputs": {
+    "noise": [
+     "9",
+     0
+    ],
+    "guider": [
+     "10",
+     0
+    ],
+    "sampler": [
+     "8",
+     0
+    ],
+    "sigmas": [
+     "7",
+     0
+    ],
+    "latent_image": [
+     "6",
+     0
+    ]
+   },
+   "_meta": {
+    "title": "SamplerCustomAdvanced"
+   }
+  },
+  "12": {
+   "class_type": "VAEDecode",
+   "inputs": {
+    "samples": [
+     "11",
+     0
+    ],
+    "vae": [
+     "3",
+     0
+    ]
+   },
+   "_meta": {
+    "title": "VAEDecode"
+   }
+  },
+  "13": {
+   "class_type": "SaveImage",
+   "inputs": {
+    "images": [
+     "12",
+     0
+    ],
+    "filename_prefix": "creator/picture"
+   },
+   "_meta": {
+    "title": "RESULT"
+   }
+  },
+  "14": {
+   "class_type": "LoadImage",
+   "inputs": {
+    "image": ""
+   },
+   "_meta": {
+    "title": "PICTURE"
+   }
+  },
+  "15": {
+   "class_type": "ImageScaleToTotalPixels",
+   "inputs": {
+    "image": [
+     "14",
+     0
+    ],
+    "upscale_method": "area",
+    "megapixels": 1,
+    "resolution_steps": 16
+   },
+   "_meta": {
+    "title": "ImageScaleToTotalPixels"
+   }
+  },
+  "16": {
+   "class_type": "VAEEncode",
+   "inputs": {
+    "pixels": [
+     "15",
+     0
+    ],
+    "vae": [
+     "3",
+     0
+    ]
+   },
+   "_meta": {
+    "title": "VAEEncode"
+   }
+  },
+  "17": {
+   "class_type": "ReferenceLatent",
+   "inputs": {
+    "conditioning": [
+     "4",
+     0
+    ],
+    "latent": [
+     "16",
+     0
+    ]
+   },
+   "_meta": {
+    "title": "ReferenceLatent"
+   }
+  },
+  "18": {
+   "class_type": "ReferenceLatent",
+   "inputs": {
+    "conditioning": [
+     "5",
+     0
+    ],
+    "latent": [
+     "16",
+     0
+    ]
+   },
+   "_meta": {
+    "title": "ReferenceLatent"
+   }
+  }
+ },
+ "models": [
+  {
+   "folder": "diffusion_models",
+   "file": "flux-2-klein-4b-fp8.safetensors",
+   "url": "https://huggingface.co/black-forest-labs/FLUX.2-klein-4b-fp8/resolve/main/flux-2-klein-4b-fp8.safetensors",
+   "size": 3.79,
+   "at": [
+    "1",
+    "unet_name"
+   ]
+  },
+  {
+   "folder": "text_encoders",
+   "file": "qwen_3_4b.safetensors",
+   "url": "https://huggingface.co/Comfy-Org/z_image_turbo/resolve/main/split_files/text_encoders/qwen_3_4b.safetensors",
+   "size": 7.49,
+   "at": [
+    "2",
+    "clip_name"
+   ]
+  },
+  {
+   "folder": "vae",
+   "file": "flux2-vae.safetensors",
+   "url": "https://huggingface.co/Comfy-Org/flux2-dev/resolve/main/split_files/vae/flux2-vae.safetensors",
+   "size": 0.32,
+   "at": [
+    "3",
+    "vae_name"
+   ]
+  }
+ ]
+}

@@ -6,7 +6,7 @@ export function desk({$, el, phone, clamp, calm, pane, resize}) {
   try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && typeof o === 'object') { for (const k in look.fold) if (typeof o.fold?.[k] === 'boolean') look.fold[k] = o.fold[k]; if (Array.isArray(o.at) && o.at.length === 2 && o.at.every(v => Number.isFinite(v))) look.at = o.at.map(v => clamp(v, 0, 1)); if (Number.isFinite(o.see)) look.see = clamp(o.see, 0, 70); if (o.bubbles === false) look.bubbles = false; if (Number.isFinite(o.wide)) look.wide = clamp(o.wide, 0, 4000); } } catch (e) { }
   const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(look)); } catch (e) { } }, wins = {}, fresh = {news: 0, chat: 0}, TITLE = {party: 'Party', news: 'News', chat: 'Chat'};
   const head = k => { const w = wins[k], shut = look.fold[k], n = fresh[k]; w.root.classList.toggle('shut', shut); w.title.textContent = TITLE[k] + (k === 'party' && w.count > 1 ? ` (${w.count})` : '') + (shut && n ? `, ${n} new` : ''); w.fold.textContent = shut ? '+' : '–'; w.fold.setAttribute('aria-expanded', !shut); w.fold.setAttribute('aria-label', (shut ? 'Open ' : 'Fold ') + TITLE[k].toLowerCase()); };
-  function fold(k, shut) { look.fold[k] = shut; if (!shut && k !== 'dock' && innerWidth <= 760) for (const o in TITLE) if (o !== k && !look.fold[o]) { look.fold[o] = true; head(o); } /* one at a time on a phone */ keep(); if (k === 'dock') return dock(); if (!shut) fresh[k] = 0; head(k); if (!shut && wins[k].list) wins[k].list.scrollTop = k === 'chat' ? 1e9 : 0; }
+  function fold(k, shut) { look.fold[k] = shut; if (!shut && k !== 'dock' && innerWidth <= 760) for (const o in TITLE) if (o !== k && !look.fold[o]) { look.fold[o] = true; head(o); } /* one at a time on a phone */ keep(); if (k === 'dock') return dock(); if (!shut) fresh[k] = 0; head(k); if (!shut && wins[k].list) wins[k].list.scrollTop = k === 'party' ? 0 : 1e9; }
   for (const k in TITLE) { const root = $(k + 'win'), w = wins[k] = {root, title: root.querySelector('b'), fold: root.querySelector('.fold'), list: root.querySelector('.list'), css: '', count: 0}; w.fold.onclick = e => { e.stopPropagation(); fold(k, !look.fold[k]); }; if (k !== 'party') root.querySelector('.top').onclick = () => { if (look.fold[k]) fold(k, false); }; head(k); }
   const dock = () => { document.body.classList.toggle('dockfold', look.fold.dock); $('dockopen').hidden = !look.fold.dock; }; $('dockfold').onclick = () => fold('dock', true); $('dockopen').onclick = () => fold('dock', false); dock();
 
@@ -36,23 +36,31 @@ export function desk({$, el, phone, clamp, calm, pane, resize}) {
 
   /* who is with you */
   let seen = ''; const rows = {};
-  function party(l, open) { // l: [{name, shown, face, about, hp, max, shield, note}]
+  function party(l, open, turn) { // l: [{name, shown, face, about, hp, max, shield, note}]
     const w = wins.party, k = l.map(m => m.name + m.shown + m.about + m.face.length).join(); if (seen !== k) { seen = k; w.count = l.length; for (const n in rows) delete rows[n];
-      w.list.replaceChildren(...l.map(m => { const bar = el('div', {className: 'hp'}, el('i'), el('u')), note = el('small'), b = el('button', {className: 'mate', onclick: open}, el('img', {src: m.face, alt: ''}), el('span', {}, el('b', {textContent: m.shown}), note, bar)); rows[m.name] = {bar, note, m}; return b; }), el('button', {textContent: l.length > 1 ? 'Change party' : 'Invite somebody', onclick: open})); head('party'); }
+      w.list.replaceChildren(...l.map(m => { const bar = el('div', {className: 'hp'}, el('i'), el('u')), note = el('small'), b = el('button', {className: 'mate', title: m.me ? 'Your party' : 'Play as ' + m.shown, onclick: () => m.me ? open() : turn(m.name)}, el('img', {src: m.face, alt: ''}), el('span', {}, el('b', {textContent: m.shown + (m.me ? ' (you)' : '')}), note, bar)); rows[m.name] = {bar, note, m}; return b; }), ...(l.length > 1 ? [el('button', {textContent: 'Switch character' + (phone ? '' : ' (P)'), onclick: () => turn()})] : []), el('button', {textContent: l.length > 1 ? 'Change party' : 'Invite somebody', onclick: open})); head('party'); }
     for (const m of l) { const r = rows[m.name], css = m.hp / m.max * 100, t = m.note || m.about; if (r.note.textContent !== t) r.note.textContent = t; if (r.was !== css + '/' + m.shield) { r.was = css + '/' + m.shield; r.bar.firstChild.style.width = css + '%'; r.bar.lastChild.style.width = Math.min(100, m.shield / m.max * 100) + '%'; r.bar.classList.toggle('low', css < 35); r.bar.title = `${Math.round(m.hp)} of ${m.max}`; } }
   }
 
-  /* what happened, newest first */
-  const item = e => el('p', {}, el('small', {textContent: e.day}), el('span', {textContent: e.s})), none = el('p', {className: 'none', textContent: 'Nothing yet. Births, couples, elections and discoveries show up here.'});
-  const news = {all(l) { wins.news.list.replaceChildren(...(l.length ? l.map(item) : [none])); }, add(e) { none.remove(); const b = wins.news.list; b.prepend(item(e)); while (b.children.length > 200) b.lastChild.remove(); if (look.fold.news) { fresh.news++; head('news'); } }};
+  /* news and chat both read downwards, with a way back to the latest line for whoever has scrolled up */
+  function ending(log, down, what) {
+    const jump = down.firstElementChild, far = () => log.scrollHeight - log.scrollTop - log.clientHeight; let missed = 0, atEnd = true; jump.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg><span></span>';
+    const arrow = () => { if (!log.clientHeight) return; atEnd = far() < 60; if (atEnd) missed = 0; down.hidden = atEnd; jump.classList.toggle('new', missed > 0); const t = missed ? missed + ' new' : ''; jump.lastElementChild.textContent = t; jump.lastElementChild.hidden = !t; jump.setAttribute('aria-label', 'Go to the latest ' + what + (t ? ', ' + t : '')); };
+    const latest = () => { log.scrollTop = 1e9; arrow(); }; log.addEventListener('scroll', arrow, {passive: true}); jump.onclick = () => { missed = 0; if (calm) latest(); else log.scrollTo({top: log.scrollHeight, behavior: 'smooth'}); }; new ResizeObserver(() => { if (atEnd) latest(); else arrow(); }).observe(log);
+    return {all(l) { log.replaceChildren(...l); missed = 0; latest(); }, add(e, own) { const end = !log.clientHeight || atEnd || far() < 60; log.append(e); while (log.children.length > 200) log.firstChild.remove(); if (end || own) latest(); else { missed++; arrow(); } }};
+  }
+
+  /* what happened, the latest at the bottom */
+  const item = e => el('p', {}, el('small', {textContent: e.day + ':'}), ' ', el('span', {textContent: e.s})), none = el('p', {className: 'none', textContent: 'Nothing yet. Births, couples, elections and discoveries show up here.'});
+  const paper = ending(wins.news.list, $('newsdown'), 'news'), news = {all(l) { paper.all(l.length ? l.map(item) : [none]); }, add(e) { none.remove(); paper.add(item(e)); if (look.fold.news) { fresh.news++; head('news'); } }};
 
   /* who said what to whom */
   const log = wins.chat.list, to = $('chatto'), box = $('chatbox'), hint = $('chatnow'), empty = el('p', {className: 'none', textContent: 'What people say to you ends up here. Pick somebody and write to them, wherever they are.'}); let mine = () => '';
   const said = e => { const other = e.who === mine() ? e.to : e.who; return el('p', {}, el('button', {textContent: `${e.who} → ${e.to}:`, title: 'Write to ' + other, onclick: () => { choose(other); box.focus(); }}), el('span', {textContent: ' ' + e.s})); };
   const choose = n => { if ([...to.options].some(o => o.value === n)) { to.value = n; to.onchange(); return true; } return false; };
-  const chat = {
-    all(l) { log.replaceChildren(...(l.length ? l.map(said) : [empty])); log.scrollTop = 1e9; },
-    add(e) { empty.remove(); const end = log.scrollHeight - log.scrollTop - log.clientHeight < 60; log.append(said(e)); while (log.children.length > 200) log.firstChild.remove(); if (end || e.who === mine()) log.scrollTop = 1e9; if (look.fold.chat && e.who !== mine()) { fresh.chat++; head('chat'); } },
+  const talk = ending(log, $('chatdown'), 'message'), chat = {
+    all(l) { talk.all(l.length ? l.map(said) : [empty]); },
+    add(e) { empty.remove(); talk.add(said(e), e.who === mine()); if (look.fold.chat && e.who !== mine()) { fresh.chat++; head('chat'); } },
     people(l) { const k = l.map(o => o[0] + o[1]).join('|'); if (to.dataset.k === k) return; to.dataset.k = k; const was = to.value; to.replaceChildren(el('option', {value: '', textContent: 'New message to…'}), ...l.map(([v, t]) => el('option', {value: v, textContent: t}))); to.value = l.some(o => o[0] === was) ? was : ''; to.onchange(); },
     say(t) { if (hint.textContent !== t) hint.textContent = t; hint.hidden = !t; }, choose, get to() { return to.value; }, get writing() { return document.activeElement === box || document.activeElement === to || !!box.value; },
     start(who, send, picked) { mine = who; to.onchange = () => { $('chatsend').disabled = !to.value; box.placeholder = to.value ? 'Write to ' + to.value : 'Pick somebody first'; picked(to.value); }; to.onchange(); $('chatform').onsubmit = e => { e.preventDefault(); if (to.value && box.value.trim() && send(to.value, box.value)) box.value = ''; }; },

@@ -12,5 +12,9 @@ export const LOTS = STREETS.flatMap((s, i) => s.lots.map(([x, z, r]) => ({x, z, 
 export function order(at, side) { // the lots to try, best first: closest to a place somebody asked for, or street by street
   return at ? [...LOTS].sort((a, b) => Math.hypot(a.x - at[0], a.z - at[1]) - Math.hypot(b.x - at[0], b.z - at[1])) : [...LOTS.filter(l => l.side === side), ...LOTS.filter(l => l.side !== side)];
 }
+// where somebody new to the street would like to live. heart: the middle of the homes of the first eight, taken: every home that stands
+export function settle(heart, taken, core) { // core: one of the eight, who like to live close together. Everybody else looks for room further out
+  const gap = (l, [x, z]) => Math.hypot(l.x - x, l.z - z), want = l => core ? gap(l, heart) : -Math.min(90, ...taken.map(t => gap(l, t))) - .35 * Math.min(200, gap(l, heart)); return [...LOTS].sort((a, b) => want(a) - want(b));
+}
 export const lotAt = (x, z) => LOTS.find(l => l.x === x && l.z === z) || null;
 export function turn(k, w, d, x, z) { const c = [1, 0, -1, 0][k & 3], s = [0, 1, 0, -1][k & 3], a = c * (x + w / 2) + s * (z + d / 2), b = -s * (x + w / 2) + c * (z + d / 2), [p, q] = k & 1 ? [d, w] : [w, d]; return [a - p / 2, b - q / 2]; } // where a piece ends up when the home around (0, 0) turns by k quarters

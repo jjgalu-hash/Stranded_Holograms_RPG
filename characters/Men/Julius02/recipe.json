@@ -1,0 +1,32 @@
+{
+ "name": "Julius02",
+ "description": "Make this man wearing a T shirt Vest and Khaki shorts",
+ "reference": true,
+ "pictures": "Qwen Image 2.1 Turbo",
+ "walking": "Wan Animate 2 Distilled",
+ "walk": "Jimbo",
+ "seeds": {
+  "front": 320111704102,
+  "side": 704910793830,
+  "back": 238980258233,
+  "front34": 323109495378,
+  "back34": 836370056273,
+  "walk-back": 218958107630,
+  "walk-side": 610130726623,
+  "walk-front": 941413634771
+ },
+ "loops": {
+  "back": {
+   "from": 24,
+   "frames": 23
+  },
+  "side": {
+   "from": 27,
+   "frames": 22
+  },
+  "front": {
+   "from": 7,
+   "frames": 26
+  }
+ }
+}

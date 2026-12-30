@@ -13,20 +13,31 @@ const own = (o, k) => Object.hasOwn(o, k) ? o[k] : undefined;
 
 /* ---------- keys.env ---------- */
 const FIELDS = ['GROK_API_KEY', 'GEMINI_API_KEY', 'OPENAI_API_KEY', 'ANTHROPIC_API_KEY', 'OLLAMA_MODEL', 'VILLAGERS', 'DAILY_LIMIT_USD'];
+// Other programs call the same keys by other names, so a .env made for one of them works here too
+const ALSO = {XAI_API_KEY: 'GROK_API_KEY', XAI_KEY: 'GROK_API_KEY', GROK_KEY: 'GROK_API_KEY', GOOGLE_API_KEY: 'GEMINI_API_KEY', GOOGLE_AI_API_KEY: 'GEMINI_API_KEY', GOOGLE_GEMINI_API_KEY: 'GEMINI_API_KEY', GOOGLE_GENERATIVE_AI_API_KEY: 'GEMINI_API_KEY', GEMINI_KEY: 'GEMINI_API_KEY', OPENAI_KEY: 'OPENAI_API_KEY', ANTHROPIC_KEY: 'ANTHROPIC_API_KEY', CLAUDE_API_KEY: 'ANTHROPIC_API_KEY', CLAUDE_KEY: 'ANTHROPIC_API_KEY'};
+const CLOUDY = /[:-]cloud$/i;
+export function readFolder(dir) { // keys.env, and a .env copied from another program fills in what is missing there
+  const out = {values: {}, notes: [], found: []};
+  for (const name of ['keys.env', '.env']) { const file = join(dir, name); if (!existsSync(file) || !statSync(file).isFile()) continue; if (process.platform !== 'win32' && !lstatSync(file).isSymbolicLink()) try { if (statSync(file).mode & 0o077) chmodSync(file, 0o600); } catch (e) { }
+    const got = readKeys(readFileSync(file)); out.found.push(name); if (name === '.env') for (const k of FIELDS.slice(4)) delete got.values[k]; /* only keys: settings belong in keys.env */ out.values = {...got.values, ...out.values}; out.notes.push(...got.notes.map(n => `${name}: ${n}`)); }
+  return out;
+}
 export function readKeys(buf) { // → {values, notes}. Notes never contain a value
-  const text = buf[0] === 0xff && buf[1] === 0xfe ? buf.toString('utf16le') : buf.toString('utf8'), values = {}, notes = [];
-  for (const [i, raw] of text.replace(/^\ufeff/, '').split(/\r\n|\r|\n/).entries()) {
-    const line = raw.trim(); if (!line || line.startsWith('#')) continue; const at = line.indexOf('='), k = line.slice(0, at).trim(), v = line.slice(at + 1).trim().replace(/^(["'])(.*)\1$/, '$2').trim();
-    if (at < 1 || !FIELDS.includes(k)) { notes.push(`Line ${i + 1} was skipped, because it doesn’t start with a name this file knows.`); continue; }
-    if (v) values[k] = v;
+  const text = buf[0] === 0xff && buf[1] === 0xfe ? buf.toString('utf16le') : buf.toString('utf8'), values = {}, spare = {}, notes = []; let others = 0;
+  for (const raw of text.replace(/^\ufeff/, '').split(/\r\n|\r|\n/)) {
+    const line = raw.trim().replace(/^export\s+/, ''); if (!line || line.startsWith('#')) continue; const at = line.indexOf('='), k = line.slice(0, at).trim(), rest = line.slice(at + 1).trim(), v = (/^(["'])(.*?)\1\s*(?:#.*)?$/.exec(rest)?.[2] ?? rest.replace(/(^|\s+)#.*$/, '')).trim();
+    if (at < 1 || !FIELDS.includes(k) && !own(ALSO, k)) { others++; continue; }
+    if (v) { if (own(ALSO, k)) (spare[ALSO[k]] ||= []).push([k, v]); else values[k] = v; }
   }
+  if (others) notes.push(`${others} line${others === 1 ? '' : 's'} in there ${others === 1 ? 'has' : 'have'} a name this game doesn’t use, and ${others === 1 ? 'was' : 'were'} left alone.`);
   const kind = v => v.startsWith('sk-ant-') ? 'ANTHROPIC_API_KEY' : v.startsWith('xai-') ? 'GROK_API_KEY' : v.startsWith('AIza') ? 'GEMINI_API_KEY' : v.startsWith('sk-') ? 'OPENAI_API_KEY' : null;
-  for (const k of FIELDS.slice(0, 4)) if (values[k]) {
-    const looks = kind(values[k]); let bad = '';
-    if (!/^[\x21-\x7e]{8,400}$/.test(values[k])) bad = 'it has spaces or odd characters in it'; else if (looks && looks !== k) bad = `it looks like the key for ${looks}`;
-    if (bad) { notes.push(`${k} was not used, because ${bad}.`); delete values[k]; } // never send one company's key to another
+  for (const k of FIELDS.slice(0, 4)) for (const [name, v] of [[k, values[k]], ...(spare[k] || [])]) if (v && (name === k || !values[k])) { // the game's own name counts first
+    values[k] = v; const looks = kind(v); let bad = '';
+    if (!/^[\x21-\x7e]{8,400}$/.test(v)) bad = 'it has spaces or odd characters in it'; else if (looks && looks !== k) bad = `it looks like the key for ${looks}`;
+    if (bad) { notes.push(`${name} was not used, because ${bad}.`); delete values[k]; } // never send one company's key to another
   }
   if (values.OLLAMA_MODEL && !/^[\w.:\/-]{1,100}$/.test(values.OLLAMA_MODEL)) { notes.push('OLLAMA_MODEL was not used, because it doesn’t look like a model name.'); delete values.OLLAMA_MODEL; }
+  if (values.OLLAMA_MODEL && CLOUDY.test(values.OLLAMA_MODEL)) { notes.push('OLLAMA_MODEL was not used, because that model runs on Ollama’s own servers, not on this computer.'); delete values.OLLAMA_MODEL; }
   return {values, notes};
 }
 
@@ -59,8 +70,35 @@ const COMPANIES = {
     read: r => { const c = r.candidates?.[0]; if (r.promptFeedback?.blockReason || /SAFETY|PROHIBITED|BLOCKLIST/.test(c?.finishReason || '')) throw oops('refused'); return {text: (c?.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join(''), used: [n0(r.usageMetadata?.promptTokenCount), n0(r.usageMetadata?.candidatesTokenCount) + n0(r.usageMetadata?.thoughtsTokenCount)]}; },
     draw: {label: 'Gemini, about 7 cents', hold: .12, ask: (prompt, pic) => ({path: '/v1/models/gemini-3.1-flash-image:generateContent', body: {contents: [{role: 'user', parts: [{text: prompt}, ...(pic ? [{inline_data: {mime_type: 'image/png', data: pic.toString('base64')}}] : [])]}], generationConfig: {responseModalities: ['TEXT', 'IMAGE'], responseFormat: {image: {aspectRatio: '16:9', imageSize: '1K'}}}}}),
       read: r => { const p = (r.candidates?.[0]?.content?.parts || []).filter(p => !p.thought).map(p => p.inlineData || p.inline_data).find(Boolean); return {data: p?.data, cost: .067}; }}},
-  ollama: {free: true, name: 'Ollama', at: 'http://127.0.0.1:11434', auth: () => ({}), talk: (model, turns) => ({path: '/api/chat', body: {model, messages: turns, stream: false}}), read: r => ({text: r.message?.content || '', used: [0, 0]})},
+  ollama: {free: true, name: 'Ollama', at: 'http://127.0.0.1:11434', auth: () => ({}), read: (r, turns) => ({text: unform(r.message?.content, turns), used: [0, 0]}),
+    talk: (model, turns, m) => { // Small models forget the last part of the game's long instructions, so Ollama holds them to a form. Ollama's own default window (4096 tokens on most computers) can cut the start off, so the size is set here
+      const form = m.plain ? null : formFor(turns), most = 2000, need = Buffer.byteLength(JSON.stringify(turns)) / 2.6 + most + 400;
+      return {path: '/api/chat', body: {model, stream: false, keep_alive: '15m', messages: form ? [...turns.slice(0, -1), {role: 'user', content: turns.at(-1).content + '\n\n' + form.ask}] : turns, options: {num_ctx: need <= 8192 ? 8192 : need <= 16384 ? 16384 : 32768, num_predict: most}, ...(form ? {format: form.format} : {}), ...(m.thinks && !m.plain ? {think: false} : {})}}; }},
 };
+// The game expects spoken words, then @@DO and a plan, then @@SELF and who they are now. A local model fills in a form instead, and this turns it back
+const text = n => ({type: 'string', maxLength: n}), TEXT = text(160), INT = {type: 'integer'}, one = v => ({type: 'string', enum: [v]}), some = l => ({type: 'array', items: INT, minItems: l, maxItems: l}), thing = (p, ...must) => ({type: 'object', properties: p, required: must});
+const listIn = (all, start) => { const i = all.indexOf(start); if (i < 0) return null; try { const l = JSON.parse(/^\[[^\]]*\]/.exec(all.slice(i + start.length))[0]); return l.length && l.every(v => typeof v === 'string') ? {type: 'string', enum: l} : null; } catch (e) { return null; } }; // the choices the game gives in its instructions
+const steps = all => { const kind = listIn(all, '{"kind":one of ') || text(20), stuff = listIn(all, '"material":one of ') || text(30), homes = all.includes('{"do":"home"'); let ids = []; try { ids = JSON.parse(/The map, as \[x,z\]:\n(.*)/.exec(all)[1]).library.map(s => s.id).filter(v => typeof v === 'string'); } catch (e) { }
+  return {anyOf: [thing({do: one('build'), shape: {anyOf: [thing({kind, size: some(3), material: stuff, name: text(40), style: text(12), opening: some(2)}, 'kind', 'size', 'material', 'name'), ...(ids.length ? [{type: 'string', enum: ids}] : [])]}, at: some(2), turn: INT, count: INT, gap: some(2), stack: {type: 'boolean'}}, 'do', 'shape', 'at', 'count', 'gap'), thing({do: one('go'), at: some(2)}, 'do', 'at'), thing({do: one('go'), home: text(30)}, 'do', 'home'), thing({do: one('follow')}, 'do'), thing({do: one('stop')}, 'do'), ...(homes ? [thing({do: one('home'), for: text(30), walls: stuff, roof: stuff}, 'do', 'for', 'walls', 'roof'), thing({do: one('enlarge'), home: text(30)}, 'do', 'home')] : [])]}; };
+const SELF = {type: 'object', properties: {identity: text(280), traits: {type: 'array', items: text(40), maxItems: 6}, mood: TEXT, wants: TEXT, memory: TEXT, feeling: TEXT}, required: ['identity', 'traits', 'mood', 'wants', 'memory', 'feeling']};
+const selfIn = turns => { const m = /'s self-model now:\n(\{.*\})\n/.exec(turns.map(t => t.content).join('\n')); try { return JSON.parse(m[1]); } catch (e) { return null; } }; // who they were before this answer
+function formFor(turns) {
+  const all = turns.map(t => t.content).join('\n'); if (!all.includes('@@SELF') || !selfIn(turns)) return null; const has = w => all.includes(`{"${w}"`), jobs = has('steps'), plan = {}, ways = [];
+  if (all.includes('"joins"')) { plan.joins = {type: 'boolean'}; ways.push('"joins" says whether they join'); } if (jobs) { plan.steps = {type: 'array', items: steps(all), maxItems: 12}; plan.done = TEXT; ways.push('"steps" is the list of jobs, empty for plain conversation; when asked to come along it is [{"do":"follow"}]; things in a row need a "gap" wider than one of them, such as [12, 0]'); }
+  if (has('party')) plan.party = {type: 'boolean'}; if (all.includes('"come"')) plan.come = {type: 'boolean'}; if (plan.party || plan.come) ways.push('leave "party" and "come" false unless they really agree to it'); const acts = Object.keys(plan).length > 0;
+  return {format: {type: 'object', properties: {say: text(500), ...(acts ? {do: {type: 'object', properties: plan, required: Object.keys(plan)}} : {}), self: SELF}, required: ['say', ...(acts ? ['do'] : []), 'self']},
+    ask: `(This is only about the form of the answer, not part of the game. Answer with one JSON object and no @@ marks. "say" is the spoken words, one to three short sentences. ${acts ? `"do" is what would follow @@DO: ${ways.join('; ')}. ` : ''}"self" is what would follow @@SELF, but "memory" is only one new short fact from this conversation, in their own words, and instead of "feelings" there is only "feeling": a few words on how they feel about the one talking to them now. Change the rest little or not at all.)`};
+}
+function unform(s, turns) {
+  if (typeof s !== 'string') return ''; const t = s.trim(); if (!t.startsWith('{')) return t; let o; try { o = JSON.parse(t); } catch (e) { const m = /^\{\s*"say"\s*:\s*("(?:[^"\\]|\\.)*")/.exec(t); try { return m ? JSON.parse(m[1]) : ''; } catch (e) { return ''; } } // cut off halfway: the words still count
+  const say = own(o, 'say'), d = own(o, 'do'), fresh = own(o, 'self'), was = selfIn(turns), who = /(?:^|\n)(\S.{0,30}) says: [^\n]*$/.exec(turns.at(-1).content)?.[1]; if (typeof say !== 'string') return ''; const list = v => Array.isArray(v) ? v : [], self = was && fresh && typeof fresh === 'object' ? {...was, ...fresh, memory: undefined, feeling: undefined, memories: [...list(was.memories), ...(typeof fresh.memory === 'string' && fresh.memory.trim() ? [fresh.memory] : [])].slice(-14), feelings: {...was.feelings, ...(who && typeof fresh.feeling === 'string' && fresh.feeling.trim() ? {[who]: fresh.feeling} : {})}} : null; // a small model may not rewrite the past, only add to it
+  const useful = d && typeof d === 'object' && (d.steps?.length || typeof d.joins === 'boolean' || d.party === true || d.come === true);
+  const clean = say.replace(/@@\w*|<\|?[\w|]{2,30}\|?>/g, '').trim(); if (!clean) return ''; for (const p of useful && Array.isArray(d.steps) ? d.steps : []) if (p?.count > 1 && !p.stack && p.shape?.size && Array.isArray(p.gap)) { const least = p.shape.kind === 'tree' ? 6 : 1, w = Math.max(least, p.shape.size[0]), l = Math.max(least, p.shape.size[2]), [x, z] = p.gap; if (Math.abs(x) < w && Math.abs(z) < l) p.gap = Math.abs(z) > Math.abs(x) ? [0, Math.sign(z) * (l + 2)] : [(x < 0 ? -1 : 1) * (w + 2), 0]; } // a row where every piece stands inside the last one
+  return clean + (useful ? '\n@@DO ' + JSON.stringify(d) : '') + (self ? '\n@@SELF ' + JSON.stringify(self) : '');
+}
+async function localModels(at) { // what Ollama has on this computer, or null when it doesn't answer. Models that run on Ollama's servers are left out
+  try { const r = await fetch((at || COMPANIES.ollama.at) + '/api/tags', {redirect: 'error', signal: AbortSignal.timeout(1500)}), o = JSON.parse((await r.text()).slice(0, 2e6)); return (Array.isArray(o.models) ? o.models : []).filter(m => typeof m?.name === 'string' && /^[\w.:\/-]{1,100}$/.test(m.name) && !CLOUDY.test(m.name) && !m.remote_host && !m.remote_model && !/embed/i.test(m.name) && (!Array.isArray(m.capabilities) || m.capabilities.includes('completion'))).slice(0, 40).map(m => ({name: m.name, thinks: Array.isArray(m.capabilities) && m.capabilities.includes('thinking')})); } catch (e) { return null; }
+}
 async function send(id, key, {path, head = {}, body, form}, wait, signal, at) {
   const c = COMPANIES[id]; let r, text;
   try {
@@ -93,17 +131,19 @@ const kindOf = b => b.length > 1000 && (b.subarray(0, 8).equals(Buffer.from([137
 
 export function makeServer({values, dir = HERE, money, log = say, at = {}}) { // at: only for the tests, to stand in for the companies
   const files = shelf(join(dir, 'game')), page = files.has('/index.html') ? readFileSync(files.get('/index.html'), 'utf8').replace(/\r\n?/g, '\n') : '', SAFE = headers([...page.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].map(m => `'sha256-${createHash('sha256').update(m[1]).digest('base64')}'`).join(' ')); // the only inline script allowed is the one shipped in the page
-  const has = id => id === 'ollama' ? !!values.OLLAMA_MODEL : !!values[COMPANIES[id].key], ids = ['claude', 'gemini', 'gpt', 'grok'].filter(has), busy = new Set();
-  const wish = (values.VILLAGERS || '').toLowerCase(), villagers = wish === 'nobody' ? null : own(COMPANIES, wish) && has(wish) ? wish : has('ollama') ? 'ollama' : ids[0] || null;
-  const status = () => ({voices: ids, villagers, names: Object.fromEntries([...ids, 'ollama'].map(i => [i, COMPANIES[i].name])), draw: ['grok', 'gemini', 'gpt'].filter(has).map(id => ({id, name: COMPANIES[id].name, label: COMPANIES[id].draw.label})), limit: money.limit, spent: money.spent()});
+  const has = id => !!values[COMPANIES[id].key], ids = ['claude', 'gemini', 'grok', 'gpt'].filter(has), busy = new Set();
+  const wish = (values.VILLAGERS || '').toLowerCase(), villagers = wish === 'nobody' ? null : wish === 'ollama' || ids.includes(wish) ? wish : ids[0] === 'claude' ? 'claude' : values.OLLAMA_MODEL ? 'ollama' : ids[0] || null; // how a new player starts: Claude, unless keys.env says otherwise. In the game they can choose
+  const named = l => { const w = values.OLLAMA_MODEL; return w && (l?.find(m => m.name === w || m.name === w + ':latest')?.name || w); };
+  const status = async () => { const l = await localModels(at.ollama), mine = named(l), models = [...new Set([...(mine ? [mine] : []), ...(l || []).map(m => m.name)])]; return {voices: ids, villagers, minds: [...['claude', 'gemini', 'grok', 'gpt'].map(id => ({id, ready: has(id)})), {id: 'ollama', ready: models.length > 0, running: !!l, models}], names: Object.fromEntries(Object.keys(COMPANIES).map(i => [i, COMPANIES[i].name])), draw: ['grok', 'gemini', 'gpt'].filter(has).map(id => ({id, name: COMPANIES[id].name, label: COMPANIES[id].draw.label})), limit: money.limit, spent: money.spent()}; };
   const line = (what, cost) => log(`${new Date().toLocaleTimeString()}  ${what}, about $${cost.toFixed(4)}. Today: $${money.spent().toFixed(2)} of $${money.limit.toFixed(2)}`);
   const once = async (name, f) => { if (busy.has(name)) throw oops('one_at_a_time'); busy.add(name); try { return await f(); } finally { busy.delete(name); } };
   const paid = async (hold, f) => { const settle = money.hold(hold); try { const r = await f(); settle(r.cost); return r; } catch (e) { if (e.unbilled) settle(0); throw e; } }; // unclear endings stay counted
   async function talk(o, signal) {
-    const id = o.who === 'villagers' ? villagers : ids.includes(o.who) ? o.who : null; if (!id) throw oops('no_voice');
+    const id = o.who === 'ollama' || ids.includes(o.who) ? o.who : null; if (!id) throw oops('no_voice');
     const t = o.turns; if (!Array.isArray(t) || !t.length || t.length > 40 || !t.every(x => x && (x.role === 'user' || x.role === 'assistant') && typeof x.content === 'string' && x.content) || t.at(-1).role !== 'user') throw oops('bad_request');
-    const turns = merged(t.map(x => ({role: x.role, content: x.content}))), c = COMPANIES[id], model = c.free ? values.OLLAMA_MODEL : c.models[o.strong === true ? 1 : 0], [a, b] = c.free ? [0, 0] : MODELS[model], size = Buffer.byteLength(JSON.stringify(turns));
-    const r = await once('talk', () => paid((size / 2.5 * a + MOST * b) / 1e6, async () => { const r = c.read(await send(id, values[c.key], c.talk(model, turns), c.free ? 180000 : 90000, signal, at[id])), cost = r.cost || (r.used[0] * a + r.used[1] * b) / 1e6; if (typeof r.text !== 'string' || !r.text.trim()) throw oops('empty_completion'); return {text: r.text.slice(0, 40000), cost, tier: o.strong === true && !c.free && r.model !== false ? 'complex' : 'default'}; /* what really answered: the player only pays coins for that */ })); line(c.name + ' answered', r.cost); return r;
+    const turns = merged(t.map(x => ({role: x.role, content: x.content}))), c = COMPANIES[id]; let here = null; if (c.free) { const l = await localModels(at.ollama); if (!l) throw oops('no_ollama'); const want = o.model ?? named(l) ?? l[0]?.name; here = l.find(m => m.name === want); if (!here) throw oops('no_model'); } // only a model that is on this computer
+    const model = c.free ? here.name : c.models[o.strong === true ? 1 : 0], [a, b] = c.free ? [0, 0] : MODELS[model], size = Buffer.byteLength(JSON.stringify(turns));
+    const r = await once('talk', () => paid((size / 2.5 * a + MOST * b) / 1e6, async () => { const go = m => send(id, values[c.key], c.talk(model, turns, m), c.free ? 290000 : 90000, signal, at[id]), r = c.read(await go(here).catch(e => { if (c.free && e.code === 'not_accepted') return go({plain: true}); throw e; }), turns), cost = r.cost || (r.used[0] * a + r.used[1] * b) / 1e6; if (typeof r.text !== 'string' || !r.text.trim()) throw oops('empty_completion'); return {text: r.text.slice(0, 40000), cost, tier: o.strong === true && !c.free && r.model !== false ? 'complex' : 'default'}; /* what really answered: the player only pays coins for that */ })); line(c.name + ' answered', r.cost); return r;
   }
   async function draw(o, signal) {
     if (!['grok', 'gemini', 'gpt'].includes(o.who) || !has(o.who)) throw oops('no_voice'); if (typeof o.prompt !== 'string' || !o.prompt.trim() || o.prompt.length > 6000) throw oops('bad_request');
@@ -135,18 +175,18 @@ export function makeServer({values, dir = HERE, money, log = say, at = {}}) { //
 
 /* ---------- starting ---------- */
 function open(url) { const [c, l] = process.platform === 'win32' ? ['rundll32', ['url.dll,FileProtocolHandler', url]] : process.platform === 'darwin' ? ['open', [url]] : ['xdg-open', [url]]; try { const p = spawn(c, l, {stdio: 'ignore', detached: true}); p.on('error', () => { }); p.unref(); } catch (e) { } }
-function begin() {
+async function begin() {
   if (+process.versions.node.split('.')[0] < 22) return stop('This needs Node.js 22 or newer. Get the current LTS version from https://nodejs.org and start again.');
   const file = join(HERE, 'keys.env'); say('\nBigBangBuilder\n');
   if (!existsSync(join(HERE, 'game', 'index.html'))) return stop('The game folder is missing. Unpack the whole zip first, then start again from the unpacked folder.');
   if (existsSync(file + '.txt')) say('Found a file called keys.env.txt. Rename it to keys.env, or your keys won’t be found.');
-  let got = {values: {}, notes: []}; if (existsSync(file)) { got = readKeys(readFileSync(file)); if (process.platform !== 'win32') try { if (statSync(file).mode & 0o077) chmodSync(file, 0o600); } catch (e) { } } else say('There is no keys.env here, so the robots only have their written lines.');
+  const got = readFolder(HERE); if (!got.found.length) say('There is no keys.env here, so the robots only have their written lines.');
   if (/onedrive|dropbox|google ?drive|icloud|mobile documents/i.test(HERE)) say('Careful: this folder looks like it is copied to the cloud, and keys.env would go with it. Move it somewhere that stays on this computer.');
   got.notes.forEach(n => say(n)); const v = got.values, wished = v.DAILY_LIMIT_USD === undefined ? 1 : Number(v.DAILY_LIMIT_USD), limit = wished >= 0 && wished <= 1000 ? wished : 1; if (limit !== wished) say('DAILY_LIMIT_USD has to be a number from 0 to 1000. Using 1 dollar.');
-  const {server, status} = makeServer({values: v, money: purse(join(HERE, 'spent-today.json'), limit)}), s = status();
+  const {server, status} = makeServer({values: v, money: purse(join(HERE, 'spent-today.json'), limit)}), s = await status();
   server.on('error', e => stop(e.code === 'EADDRINUSE' ? `Something already uses ${ORIGIN}. The game may be running in another window: close that window first.` : 'The game could not start (' + e.code + ').'));
   server.listen(PORT, '127.0.0.1', () => { // this computer only, never the network
-    say(`Connected: ${s.voices.map(i => COMPANIES[i].name).join(', ') || 'nobody yet. Add a key to keys.env and start again'}`); if (s.draw.length) say('Grokbot, GPT and Gemini join the island once you check them in the game: Options, Extra robots.'); if (s.villagers) say(`The villagers think with: ${COMPANIES[s.villagers].name}`); say(`Daily limit: $${limit.toFixed(2)}, used today: $${s.spent.toFixed(2)}`); say(`\nPlay at ${ORIGIN}\nOnly this computer can open it. Keep this window open while you play, and close it to stop.\n`); if (!process.argv.includes('--quiet')) open(ORIGIN + '/');
+    say(`Connected: ${s.voices.map(i => COMPANIES[i].name).join(', ') || 'nobody yet. Add a key to keys.env and start again'}`); if (s.draw.length) say('Grokbot, GPT and Gemini join the island once you check them in the game: Options, Extra robots.'); if (s.villagers) say(`The villagers think with: ${COMPANIES[s.villagers].name}, unless you chose somebody else in the game: Options, Settings, Minds.`); say(`Daily limit: $${limit.toFixed(2)}, used today: $${s.spent.toFixed(2)}`); say(`\nPlay at ${ORIGIN}\nOnly this computer can open it. Keep this window open while you play, and close it to stop.\n`); if (!process.argv.includes('--quiet')) open(ORIGIN + '/');
   });
 }
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) begin();

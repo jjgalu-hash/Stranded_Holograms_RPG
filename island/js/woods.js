@@ -33,7 +33,7 @@ export function grow(rand = Math.random) { // one visit: the forest, and what's 
 
 /* ---------- the packs. They smell you, follow, circle behind the trees, and come when they think they can win ---------- */
 export const PACKS = [['stalker', 'stalker', 'stalker'], ['stalker', 'stalker', 'thorn'], ['stalker', 'thorn', 'thorn'], ['antler', 'stalker'], ['antler', 'thorn']];
-export const levelFor = lvl => Math.max(4, lvl + 1);
+export const levelFor = lvl => Math.min(20, Math.max(4, lvl + 1));
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 export const router = c => (o, x, z, dt) => { // the way around the trees, thought over a few times a second
   if ((o.plan = (o.plan || 0) - dt) < 0 || !o.way) { o.plan = .35 + Math.random() * .2; const T = c.tiles; o.way = T.clear(o.x, o.z, x, z) ? [] : T.way(o.x, o.z, x, z) || []; } while (o.way.length > 1 && Math.hypot(o.way[0][0] - o.x, o.way[0][1] - o.z) < .5) o.way.shift(); return o.way[0] || [x, z];
@@ -44,7 +44,7 @@ export class Hunt { // out: what the pictures and the messages need to know
   get closest() { return this.packs.filter(k => k.state === 'stalk').sort((a, b) => b.bold - a.bold)[0] || null; }
   spawn(me) { // a new pack, far from the party and never at the landing
     for (let i = 0; i < 60; i++) { const a = this.rand() * TAU, q = 30 + this.rand() * 22, x = me.x + Math.cos(a) * q, z = me.z + Math.sin(a) * q; if (this.c.tiles.shut(x, z) || Math.hypot(x - LAND[0], z - LAND[1]) < SAFE + 14 || this.packs.some(k => Math.hypot(k.to[0] - x, k.to[1] - z) < 14)) continue;
-      const kinds = PACKS[Math.floor(this.rand() * PACKS.length)].slice(0, this.b.fighters.length > 1 ? 3 : 2); if (this.b.fighters.length > 3) kinds.push(this.rand() < .5 ? 'stalker' : 'thorn'); const k = {id: this.ids++, state: 'roam', to: [x, z], bold: 0, a: this.rand() * TAU, way: this.rand() < .5 ? 1 : -1, t: 0, size: kinds.length, fled: false, lost: 0}; kinds.forEach((kind, n) => { const f = foe(kind, levelFor(this.lvl), x + Math.cos(n * 2.1) * 1.4, z + Math.sin(n * 2.1) * 1.4, k.id); f.lurk = true; f.veil = 1; this.b.foes.push(f); }); this.packs.push(k); return k; }
+      const able = this.b.fighters.filter(f => !f.green).length, kinds = PACKS[Math.floor(this.rand() * PACKS.length)].slice(0, able > 1 ? 3 : 2); if (able > 3) kinds.push(this.rand() < .5 ? 'stalker' : 'thorn'); const k = {id: this.ids++, state: 'roam', to: [x, z], bold: 0, a: this.rand() * TAU, way: this.rand() < .5 ? 1 : -1, t: 0, size: kinds.length, fled: false, lost: 0}; kinds.forEach((kind, n) => { const f = foe(kind, levelFor(this.lvl), x + Math.cos(n * 2.1) * 1.4, z + Math.sin(n * 2.1) * 1.4, k.id); f.lurk = true; f.veil = 1; this.b.foes.push(f); }); this.packs.push(k); return k; }
     return null;
   }
   tick(dt) {

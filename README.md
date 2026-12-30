@@ -9,6 +9,8 @@ A browser game about building an island and living on it with hologram people. A
 | `island/` | The game: `index.html`, the code in `js/`, the character art in `art/`, the soundtrack in `music/` |
 | `island/art/originals/` | The original character sheets and walk videos, made with Grok |
 | `island/art/tools/` | Scripts that prepare the character art |
+| `characters/` | JJ's characters from the character creator, each with its pictures, walk videos and recipe |
+| `character-creator/` | The tool that makes characters with ComfyUI. `CharacterCreator.zip` is the finished download |
 | `download/` | The version players run on their own computer. `BigBangBuilder.zip` is the finished download, the rest is what makes and tests it |
 | `hologram-demo/` | The first test of the hologram look, with Kira's original art and the tools that turn sheets and videos into characters |
 | `music-originals/` | The full-size soundtrack files and the original sound effects code |
@@ -26,7 +28,7 @@ The page loads three.js and a font from the internet. The people's live Claude r
 
 ## Download version
 
-Unpack `download/BigBangBuilder.zip` and follow `READ ME FIRST.txt` inside.
+On Windows, don't start the `.bat` file from this repo, because the game isn't next to it here. Unpack `download/BigBangBuilder.zip` and follow `READ ME FIRST.txt` inside.
 
 To rebuild the zip, first copy `download/blank-keys.env` to `download/files/keys.env`, then run `download/build.sh "$PWD/island" "$PWD/BigBangBuilder.zip"` from this folder. It needs node, npm and zip. `download/release.sh`, the tests and some art tools still use folder paths from the machine they were made on.
 

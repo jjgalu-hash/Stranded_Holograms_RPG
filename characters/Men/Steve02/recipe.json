@@ -1,0 +1,32 @@
+{
+ "name": "Steve02",
+ "description": "Make this man darker complexion with tight curly hair",
+ "reference": true,
+ "pictures": "Qwen Image 2.1 Turbo",
+ "walking": "Wan Animate 2 Distilled",
+ "walk": "Steven",
+ "seeds": {
+  "front": 810285042260,
+  "side": 174868086006,
+  "back": 974767321211,
+  "front34": 145404182507,
+  "back34": 328938406181,
+  "walk-front": 406821437062,
+  "walk-side": 181604516481,
+  "walk-back": 66172036002
+ },
+ "loops": {
+  "front": {
+   "from": 9,
+   "frames": 26
+  },
+  "side": {
+   "from": 15,
+   "frames": 34
+  },
+  "back": {
+   "from": 4,
+   "frames": 27
+  }
+ }
+}

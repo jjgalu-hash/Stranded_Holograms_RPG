@@ -1,0 +1,34 @@
+{
+ "name": "Priya01",
+ "description": "Give her a blue ribbon in her ponytail and have it swing.",
+ "reference": true,
+ "pictures": "Qwen Image 2.1 Turbo",
+ "walking": "Wan Animate 2 Distilled",
+ "walk": "Shizuka",
+ "flow": "",
+ "loose": false,
+ "seeds": {
+  "front": 1080422377355,
+  "side": 923200783,
+  "back": 649651172723,
+  "front34": 813857799541,
+  "back34": 275898841325,
+  "walk-front": 925319364643,
+  "walk-back": 1075095849059,
+  "walk-side": 240240210025
+ },
+ "loops": {
+  "front": {
+   "from": 21,
+   "frames": 24
+  },
+  "side": {
+   "from": 10,
+   "frames": 34
+  },
+  "back": {
+   "from": 20,
+   "frames": 25
+  }
+ }
+}

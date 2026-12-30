@@ -1,0 +1,34 @@
+{
+ "name": "Jonathan01",
+ "description": "Make a photo of an handsome African man.",
+ "reference": false,
+ "pictures": "Qwen Image 2.1 Turbo",
+ "walking": "Wan Animate 2 Distilled",
+ "walk": "Steven",
+ "flow": "",
+ "loose": false,
+ "seeds": {
+  "front": 826435449010,
+  "side": 503679297231,
+  "back": 570426154488,
+  "front34": 1023608083976,
+  "back34": 153529294937,
+  "walk-front": 916032557098,
+  "walk-back": 262504421225,
+  "walk-side": 830486182711
+ },
+ "loops": {
+  "front": {
+   "from": 9,
+   "frames": 26
+  },
+  "back": {
+   "from": 13,
+   "frames": 26
+  },
+  "side": {
+   "from": 8,
+   "frames": 35
+  }
+ }
+}
