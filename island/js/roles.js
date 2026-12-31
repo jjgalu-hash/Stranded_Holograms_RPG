@@ -32,7 +32,8 @@ export function cast(r, sex) { // from here on names are translated
   for (const s of SLOTS) from[to[s] || s] = s; out = any(Object.keys(to)); back = any(new Set([...Object.keys(from), ...SLOTS])); guard();
 }
 export const usual = () => SLOTS.every(s => { const r = roles[s], u = USUAL[s]; return !r || r.name === u.name && r.from === u.from && r.sex === u.sex; }); // nobody was cast yet
-export const role = s => Object.hasOwn(roles, s) ? roles[s] : null, look = s => role(s)?.from || s, names = () => Object.values(roles).flatMap(r => [r.name, r.from]).filter(n => !SLOTS.includes(n)), used = art => Object.values(roles).some(r => r.from === art);
+export const sexIn = s => { const r = Object.hasOwn(roles, s) ? roles[s] : USUAL[s]; return r?.sex || null; }, // a woman or a man, for whoever plays this part. null: not a part, or nobody said
+  role = s => Object.hasOwn(roles, s) ? roles[s] : null, look = s => role(s)?.from || s, names = () => Object.values(roles).flatMap(r => [r.name, r.from]).filter(n => !SLOTS.includes(n)), used = art => Object.values(roles).some(r => r.from === art);
 export const raw = n => out && SLOTS.includes(n) ? n + MARK : n, bare = s => s.replaceAll(MARK, ''); // raw: the name of a drawing, not of a person
 export const outward = s => { if (typeof s !== 'string') return s; if (s.includes('{')) s = s.replace(/\{([\p{L}\p{N} '’-]{1,20})\.([\p{L}/’]{3,24})\}/gu, (m, n, k) => word(k, n === 'nobody' ? null : sexOf(n)) ?? m); return out ? s.replace(out, n => SLOTS.includes(to[n]) ? to[n] + MARK : to[n]) : s; };
 export const inward = s => typeof s === 'string' && out ? bare(s).replace(back, n => Object.hasOwn(from, n) ? from[n] : n + MARK) : s;

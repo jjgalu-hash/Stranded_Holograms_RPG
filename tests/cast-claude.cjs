@@ -1,0 +1,5 @@
+module.exports=()=>{window.calls=[];window.saved=[];window.mode='ok';window.claude={use:async n=>{if(window.none||n==='voices')return null;if(n==='downloads')return{save:async f=>{saved.push(f)}};return async(input,o)=>{calls.push({input,tier:o.modelTier,model:o.model,cache:o.cache});const m=window.mode;
+if(['not_granted','rate_limited','refused','upstream_error'].includes(m))throw{code:m};
+if(m==='slow')return new Promise((_,r)=>o.signal.addEventListener('abort',()=>r({code:'cancelled'})));
+const text=window.reply?window.reply:m==='evil'?'<img src=x onerror="window.pwned=1"> <b>hi</b>\n@@SELF {"identity":"<script>window.pwned=1</script>","__proto__":{"polluted":1},"level":2,"traits":["<i>x"]}':m==='broken'?'Still me.\n@@SELF {"identity": ':'I fixed it. Probably.\n@@SELF {"identity":"I am Jimbo, a tinkerer.","traits":["sheepish"],"mood":"proud","wants":"a workbench","memories":["Kira said hello"],"feelings":{"Kira":"likes them"}}';
+o.onText({text:text.slice(0,9),delta:''});return{text,truncated:false,modelTierApplied:m==='lite'?'default':o.modelTier,...(o.model&&m!=='lite'?{modelApplied:o.model}:{})}}}}};

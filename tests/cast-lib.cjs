@@ -1,0 +1,15 @@
+// Opens a copy of the game for the checks about casting. GAMEDIR: the game's folder (default ../island), THREE: an unpacked three@0.180.0
+const {chromium}=require('playwright');const fs=require('fs'),http=require('http'),path=require('path');
+const T={'.js':'text/javascript','.html':'text/html'};
+exports.go=async(opt={})=>{const home=process.env.GAMEDIR||path.join(__dirname,'..','island'),shots=process.env.SHOTS||'/tmp';
+ const s=http.createServer((q,r)=>{const f=path.join(home,q.url.split('?')[0]==='/'?'index.html':q.url.split('?')[0]);fs.readFile(f,(e,d)=>{if(e){r.statusCode=404;return r.end()}r.setHeader('content-type',T[path.extname(f)]||'text/plain');r.end(d)})}).listen(0);
+ const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+ const c=await b.newContext({viewport:{width:1280,height:760},...opt});const p=await c.newPage();p.setDefaultTimeout(5000);/* menu pages */const ck=p.click.bind(p);p.click=async(q,o)=>{if(typeof q==='string'&&/^#[a-z0-9]+$/.test(q))await p.evaluate(q=>{const e=document.querySelector(q),m=document.getElementById('menu');if(!e||!m||m.hidden||!m.contains(e))return;const pg=e.closest('#menu>div');if(pg&&pg.hidden)document.querySelector('[data-page='+pg.id+']').click();const d=e.closest('details');if(d)d.open=true},q).catch(()=>{});return ck(q,o)};
+ p.on('console',m=>{if(['error','warning'].includes(m.type())&&!/GPU stall|ERR_FAILED|ERR_TUNNEL/.test(m.text()))console.log('['+m.type()+']',m.text().slice(0,1500))});p.on('pageerror',e=>console.log('PAGEERR',e.stack));
+ await p.route('https://cdn.jsdelivr.net/npm/three@0.180.0/**',r=>r.fulfill({path:process.env.THREE+'/'+r.request().url().split('three@0.180.0/')[1],contentType:'text/javascript'}));
+ await p.route('https://fonts.googleapis.com/**',r=>r.abort());
+ await p.addInitScript(()=>{window.holdLoop=true});
+ const url='http://localhost:'+s.address().port+'/';const load=async()=>{await p.goto(url,{timeout:40000});await p.waitForFunction(()=>document.getElementById('msg').hidden||/could not/.test(document.getElementById('msg').textContent),{timeout:90000});};const all=()=>p.evaluate(()=>window.arrived.then(()=>test.people.map(q=>q.name)));
+ const loadPick=load;const run=(n,dt=.04)=>p.evaluate(([n,dt])=>{for(let i=0;i<n;i++)test.step(dt)},[n,dt]);
+ const shot=async f=>{await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>{test.draw();r()})));await p.screenshot({path:shots+'/'+f+'.png'})};
+ const play=async(n='Kira')=>{await load();await p.waitForTimeout(150);if(await p.isVisible('#roles'))await p.click('#roleusual');if(await p.isVisible('#pick'))await p.click('#cast button[data-name='+n+']');await p.waitForFunction(n=>test.me()?.name===n,n,{timeout:20000});await p.evaluate(()=>{test.cam.dist=13;test.cam.pitch=.2;test.cam.yaw=.35;for(let i=0;i<60;i++)test.step(.04);test.cam.dist=13})};return {p,b,s,all,open:load,play,load:()=>play(),run,shot,end:async()=>{await b.close();s.close()}}};

@@ -127,11 +127,12 @@ export function nudge(shape, it, dx, dz, r = it.r, up = true) { // one little cu
 export const above = (shape, it) => climb(shape, it); // where the next one goes, on top of the one just placed
 export const crest = (shape, it, out) => { const [w, h, d] = ready(shape).size(it.r); return out.set((it.x + w / 2) * U, (it.y + h) * U, (it.z + d / 2) * U); };
 const box = new THREE.Box3(), pb = new THREE.Box3();
-export const keep = {off: () => false, calm: () => false}; // filled in by main.js: whether a piece of ground, in metres, is too close to monsters
+export const keep = {off: () => false, calm: () => false, town: () => false}; // filled in by main.js: whether a piece of ground, in metres, is too close to monsters
 export function why(shape, it) { // null when it fits, otherwise the reason it can't go here
   const [w, h, d] = ready(shape).size(it.r), cx = (it.x + w / 2) * U, cz = (it.z + d / 2) * U;
   if (!land(cx, cz) || Math.hypot(cx, cz) > 49 && cx < 38 || ground(cx, cz) < (shape.kind === 'tree' ? .35 : -2.2)) return shape.kind === 'tree' ? 'Trees need dry ground' : 'Too far out to sea';
   if (keep.calm(it.x * U, it.z * U, (it.x + w) * U, (it.z + d) * U)) return 'This quiet place belongs to everybody. Nobody builds here';
+  if (keep.town(it.x * U, it.z * U, (it.x + w) * U, (it.z + d) * U)) return 'The old ruin needs this ground. Build next to it';
   if (keep.off(it.x * U, it.z * U, (it.x + w) * U, (it.z + d) * U)) return 'Too close to the glitches. Nobody would be safe here';
   if (it.y + h > 200) return 'That is as high as you can build';
   if (cellsOf(shape, it).some(k => full.has(k))) return 'Something is in the way';

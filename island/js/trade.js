@@ -24,11 +24,12 @@ export const mood = (t, n) => { const h = own(t.hunger, n) || 0; return h > 1.6 
 export const pace = (t, n) => (own(t.hunger, n) || 0) > 1.6 ? .6 : 1; // nobody starves. They just get slow and cross
 const pick = (n, j) => { let h = 11; for (const c of n + j) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return ((h ^ h >>> 13) >>> 0) % 1000 / 1000; };
 
+export const shut = new Set(); // jobs that nobody can do until their building is repaired, see repairs.js
 export function employ(t, adults, about = () => '') { // everybody gets work they would like, as long as the town needs it. Jobs given by the player stay
-  const want = {}, have = {}; ORDER.slice(0, adults.length).forEach(j => { want[j] = (want[j] || 0) + 1; }); for (const n of adults) if (t.job[n]) have[t.job[n]] = (have[t.job[n]] || 0) + 1;
+  const want = {}, have = {}, order = ORDER.filter(j => !shut.has(j)); order.slice(0, adults.length).forEach(j => { want[j] = (want[j] || 0) + 1; }); for (const n of adults) if (t.job[n]) have[t.job[n]] = (have[t.job[n]] || 0) + 1;
   const like = (n, j) => pick(n, j) + (LIKES[j].test(about(n)) ? 1 : 0), short = j => (want[j] || 0) - (have[j] || 0);
   for (const n of adults) if (!t.job[n]) { const open = Object.keys(JOBS).filter(j => short(j) > 0); const j = (['farmer', 'cook'].find(j => open.includes(j) && !have[j])) || open.sort((a, b) => like(n, b) - like(n, a))[0] || 'farmer'; t.job[n] = j; have[j] = (have[j] || 0) + 1; }
-  for (const j of ['farmer', 'cook', 'forester', 'carpenter', 'shopkeeper']) if (!have[j] && adults.length >= ORDER.indexOf(j) + 1) { const n = adults.filter(n => !t.kept[n] && (short(t.job[n]) < 0 || have[t.job[n]] > 1)).sort((a, b) => like(b, j) - like(a, j))[0]; if (n) { have[t.job[n]]--; t.job[n] = j; have[j] = 1; } } // somebody changes trade when nobody does a job that is needed
+  for (const j of ['farmer', 'cook', 'forester', 'carpenter', 'shopkeeper']) if (!have[j] && !shut.has(j) && adults.length >= order.indexOf(j) + 1) { const n = adults.filter(n => !t.kept[n] && (short(t.job[n]) < 0 || have[t.job[n]] > 1)).sort((a, b) => like(b, j) - like(a, j))[0]; if (n) { have[t.job[n]]--; t.job[n] = j; have[j] = 1; } } // somebody changes trade when nobody does a job that is needed
 }
 // what somebody does next in their job: {do, i, secs}, or null when there is nothing to do. busy: 'chop3' and so on, taken by others
 export function task(t, n, busy) {
