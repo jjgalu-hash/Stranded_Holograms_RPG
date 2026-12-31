@@ -7,11 +7,11 @@ export const TRICKS = { // once per match for everybody. arm: it waits for their
 };
 export const COINS_AGAIN = 600; // seconds until a win pays coins again
 const own = (o, k) => o && typeof o === 'object' && Object.hasOwn(o, k) ? o[k] : undefined, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), len = (x, z) => Math.hypot(x, z) || 1e-6;
-export const fresh = () => ({won: 0, lost: 0, row: 0, best: 0, paid: null, level: 'even'});
-export function clean(o, now) { const s = fresh(), int = k => { const v = own(o, k); return Number.isInteger(v) && v > 0 ? Math.min(1e6, v) : 0; }; for (const k of ['won', 'lost', 'row', 'best']) s[k] = int(k); const p = own(o, 'paid'); if (typeof p === 'number' && Number.isFinite(p)) s.paid = Math.min(now, p); const l = own(o, 'level'); if (typeof l === 'string' && Object.hasOwn(LEVELS, l)) s.level = l; return s; }
+export const fresh = () => ({won: 0, lost: 0, row: 0, best: 0, paid: null, level: 'even', roam: false, side: false, found: false}); // found: the Holoball and the Manual are out of the Sunken Court, so people can play. roam: the player starts on the court and not in the goal. side: they look on from the side
+export function clean(o, now) { const s = fresh(), int = k => { const v = own(o, k); return Number.isInteger(v) && v > 0 ? Math.min(1e6, v) : 0; }; for (const k of ['won', 'lost', 'row', 'best']) s[k] = int(k); const p = own(o, 'paid'); if (typeof p === 'number' && Number.isFinite(p)) s.paid = Math.min(now, p); const l = own(o, 'level'); if (typeof l === 'string' && Object.hasOwn(LEVELS, l)) s.level = l; for (const k of ['roam', 'side', 'found']) s[k] = own(o, k) === true; return s; }
 export class Match { // people: six of {name, cls}, the first three play to the right. In each team the last one keeps the goal
-  constructor(people, skill = .62, R = Math.random) {
-    this.R = R; this.skill = [.62, skill]; this.score = [0, 0]; this.t = 0; this.over = false; this.events = []; this.shield = [0, 0]; this.wind = [0, 0]; this.you = 0; this.drive = {x: 0, z: 0}; this.ball = {x: 0, z: 0, vx: 0, vz: 0};
+  constructor(people, skill = .62, you = 0, R = Math.random) {
+    this.R = R; this.skill = [.62, skill]; this.score = [0, 0]; this.t = 0; this.over = false; this.events = []; this.shield = [0, 0]; this.wind = [0, 0]; this.you = you; this.drive = {x: 0, z: 0}; this.ball = {x: 0, z: 0, vx: 0, vz: 0};
     this.l = people.map((p, i) => ({...p, i, team: i < 3 ? 0 : 1, keeper: i % 3 === 2, x: 0, z: 0, vx: 0, vz: 0, face: 0, cool: 0, slow: 0, charge: -1, ready: 0, armed: false, used: !TRICKS[p.cls], down: 0, plan: 0, tz: 0, off: 0})); this.kick(R() < .5 ? 0 : 1);
   }
   say(what, p, more = {}) { this.events.push({what, p, ...more}); }

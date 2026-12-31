@@ -5,7 +5,7 @@ const KNOWN = {Kira: .7, Lysandra: .6, Julius: .3, Shizuka: .65, Jimbo: .15, Mar
 export function bold(name, self) { // 0.1 to 1: how gladly somebody goes
   let h = 11; for (const c of name) h = h * 33 + c.charCodeAt(0) >>> 0; const t = (self?.traits || []).join(' '), v = Object.hasOwn(KNOWN, name) ? KNOWN[name] : .25 + (h % 60) / 100; return Math.min(1, Math.max(.1, v + (BRAVE.test(t) ? .15 : 0) - (TIMID.test(t) ? .15 : 0)));
 }
-export const PLACE = [102, -51], MEET = [102, -41], PAUSE = [70, 130]; // on the cape behind the cave, between the two packs and far from every home. PAUSE: seconds between two hunts
+export const PLACE = [110, -98], MEET = [110, -88], PAUSE = [70, 130]; // on the northern island, between the two packs and far from every home. PAUSE: seconds between two hunts
 export const capOf = top => Math.max(1, top - Math.min(3, Math.ceil(top / 3))); // villagers stay a few levels below the strongest one in the player's party
 export function choose(l, bond, R = Math.random) { // l: [{name, lvl, bold}]. Two to four who get along, or nobody
   const lead = [...l].filter(a => R() < a.bold).sort((a, b) => b.bold * R() - a.bold * R())[0]; if (!lead) return null; const like = (a, b) => Math.min(bond(a.name, b.name), bond(b.name, a.name));

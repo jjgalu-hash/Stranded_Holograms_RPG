@@ -41,7 +41,7 @@ export function settle(shape, cx, cz, r, stack, avoid = () => false) {
 const GX = 460, seenGround = new Float32Array(GX * 290).fill(NaN); // heights at the corners of cells, worked out once
 const high = (a, b) => { const i = a + 110 + GX * (b + 130), v = seenGround[i]; return v === v ? v : seenGround[i] = ground(a * U, b * U); };
 function levelAt(x, z, r, mine = new Set(), slope = 1.1) { // could a home stand right here? mine: pieces that will make way. slope: how uneven the ground may be, in metres. The foundation makes up for it
-  if (keep.off((x - HALF) * U, (z - HALF) * U, (x + HALF) * U, (z + HALF) * U)) return null; const filled = (a, b, c) => { const id = full.get(key(a, b, c)); return id && !mine.has(id); };
+  { const b = [(x - HALF) * U, (z - HALF) * U, (x + HALF) * U, (z + HALF) * U]; if (keep.off(...b) || keep.calm(...b)) return null; } const filled = (a, b, c) => { const id = full.get(key(a, b, c)); return id && !mine.has(id); };
     let lo = 99, hi = -99; for (const s of [HALF, 1]) for (let i = -HALF; i <= HALF; i += s) for (let k = -HALF; k <= HALF; k += s) { const h = high(x + i, z + k); if (h < lo) lo = h; if (h > hi) hi = h; if (lo < .75 || hi - lo > slope) return null; }
     if (lo < .75 || hi - lo > slope) return null; const low = Math.floor(lo / U + .02), y = Math.max(low, Math.ceil((hi - .05) / U) - 1), top = (y + 1) * U; if (y - low > Math.ceil(slope / U) - 2) return null; let steep = false;
     for (let q = HALF; q <= HALF + 7; q++) for (let w = -2; w <= 2; w++) { const [a, b] = point({x, z, r}, w, q), h = high(a, b); if (h > top + .1 || h < top - 1.06) return null; if (h < top - .55) steep = true; }
@@ -127,10 +127,11 @@ export function nudge(shape, it, dx, dz, r = it.r, up = true) { // one little cu
 export const above = (shape, it) => climb(shape, it); // where the next one goes, on top of the one just placed
 export const crest = (shape, it, out) => { const [w, h, d] = ready(shape).size(it.r); return out.set((it.x + w / 2) * U, (it.y + h) * U, (it.z + d / 2) * U); };
 const box = new THREE.Box3(), pb = new THREE.Box3();
-export const keep = {off: () => false}; // filled in by main.js: whether a piece of ground, in metres, is too close to monsters
+export const keep = {off: () => false, calm: () => false}; // filled in by main.js: whether a piece of ground, in metres, is too close to monsters
 export function why(shape, it) { // null when it fits, otherwise the reason it can't go here
   const [w, h, d] = ready(shape).size(it.r), cx = (it.x + w / 2) * U, cz = (it.z + d / 2) * U;
   if (!land(cx, cz) || Math.hypot(cx, cz) > 49 && cx < 38 || ground(cx, cz) < (shape.kind === 'tree' ? .35 : -2.2)) return shape.kind === 'tree' ? 'Trees need dry ground' : 'Too far out to sea';
+  if (keep.calm(it.x * U, it.z * U, (it.x + w) * U, (it.z + d) * U)) return 'This quiet place belongs to everybody. Nobody builds here';
   if (keep.off(it.x * U, it.z * U, (it.x + w) * U, (it.z + d) * U)) return 'Too close to the glitches. Nobody would be safe here';
   if (it.y + h > 200) return 'That is as high as you can build';
   if (cellsOf(shape, it).some(k => full.has(k))) return 'Something is in the way';
@@ -177,7 +178,7 @@ const terrain = (i, k) => { if (rocks.length !== stones) { open.clear(); stones 
 export function path(a, x, z, near) { for (const s = search(a, x, z, near);;) { const r = s.next(); if (r.done) return r.value; } }
 // the same, a little at a time: it hands back control every 100 squares, so a long search never holds up the picture
 export function* search(a, x, z, near = .8) {
-  const id = (i, k) => (i + 60) * 256 + k + 80, seen = new Map(), heap = [], goal = (i, k) => Math.hypot(i - x, k - z);
+  const id = (i, k) => (i + 60) * 256 + k + 150, seen = new Map(), heap = [], goal = (i, k) => Math.hypot(i - x, k - z);
   const push = n => { let c = heap.push(n) - 1; while (c && heap[(c - 1) >> 1].f > n.f) { heap[c] = heap[(c - 1) >> 1]; c = (c - 1) >> 1; } heap[c] = n; };
   const pop = () => { const t = heap[0], n = heap.pop(); if (heap.length) { let c = 0; for (;;) { let d = 2 * c + 1; if (d >= heap.length) break; if (d + 1 < heap.length && heap[d + 1].f < heap[d].f) d++; if (heap[d].f >= n.f) break; heap[c] = heap[d]; c = d; } heap[c] = n; } return t; };
   const clear = (i, k) => [.25, .5, .75].every(t => !walk.blocked(a.x + (i - a.x) * t, a.y, a.z + (k - a.z) * t)); // not through a wall that they stand close to

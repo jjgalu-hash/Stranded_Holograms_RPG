@@ -5,13 +5,14 @@ import {ground, rocks, ZONES} from './island.js';
 import {plaza} from './town.js';
 export const R = 6.3, COURT = [12.4, 7.4]; // metres across, half: the square, and whole: the ball court beside it
 export const SPOTS = [ // at: the middle of the square, court: the middle of the court and whether it lies the other way round, face: which way the bar looks, lanes: paths that lead there
-  {at: [90.5, -27.3], court: [77.2, -26, 0], name: 'north of the main street', lanes: [[[74.5, -7], [74.5, -20.5]], [[74.5, -20.5], [86.5, -21.8]]]},
-  {at: [120.5, -27.3], court: [90.5, -26.8, 0], name: 'in the north, past the cave', lanes: [[[118.5, -18], [119.5, -22]]]},
+  {at: [88, -41], court: [121, -44, 0], name: 'in the open north, beyond the houses', lanes: [[[74.5, -7], [74.5, -22]], [[74.5, -22], [83.5, -35.5]], [[95.2, -41.6], [113.4, -43.6]], [[104.5, -43.4], [107, -61]]]},
+  {at: [121, -44], court: [90, -42, 0], name: 'in the open north, beyond the houses', lanes: [[[74.5, -7], [74.5, -22]], [[74.5, -22], [84, -36]], [[97.5, -42.4], [113.7, -43.6]], [[104.5, -43.2], [107, -61]]]},
   {at: [90.3, 60.6], court: [128.4, 59.6, 1], name: 'behind the fields', lanes: [[[78, 55.7], [85, 57.6]]]},
+  {at: [90.5, -27.3], court: [77.2, -26, 0], name: 'north of the main street', lanes: [[[74.5, -7], [74.5, -20.5]], [[74.5, -20.5], [86.5, -21.8]]]}, // where it first was, if the open land is taken
 ];
 export const FEAST = {needs: {meals: 3, crops: 3}, long: 170, rest: 900, supper: 1000, guests: 16}; // what a feast takes, how long it lasts, how long until the next one, how often the village sits down by itself, and for how many there is room
-export const fresh = () => ({spot: -1, fed: null, supper: null, feasts: 0});
-export function clean(o, now) { const s = fresh(), own = k => o && typeof o === 'object' && Object.hasOwn(o, k) ? o[k] : undefined, t = k => typeof own(k) === 'number' && Number.isFinite(own(k)) && own(k) >= 0 ? Math.min(own(k), now) : null; if (Number.isInteger(own('spot')) && SPOTS[own('spot')]) s.spot = own('spot'); s.fed = t('fed'); s.supper = t('supper'); s.feasts = Number.isInteger(own('feasts')) ? Math.max(0, Math.min(1e6, own('feasts'))) : 0; return s; }
+export const fresh = () => ({spot: -1, laid: 0, fed: null, supper: null, feasts: 0});
+export function clean(o, now) { const s = fresh(), own = k => o && typeof o === 'object' && Object.hasOwn(o, k) ? o[k] : undefined, t = k => typeof own(k) === 'number' && Number.isFinite(own(k)) && own(k) >= 0 ? Math.min(own(k), now) : null; if (Number.isInteger(own('spot')) && SPOTS[own('spot')]) s.spot = own('spot'); s.laid = own('laid') === 3 ? 3 : 0; if (!s.laid && s.spot < 2) s.spot = -1; /* an older one moves to where there is room now */ s.fed = t('fed'); s.supper = t('supper'); s.feasts = Number.isInteger(own('feasts')) ? Math.max(0, Math.min(1e6, own('feasts'))) : 0; return s; }
 export const waits = (s, now) => s.fed === null ? 0 : Math.max(0, Math.ceil((s.fed + FEAST.rest - now) / 60)); // minutes until people are hungry again
 const half = c => c[2] ? [COURT[1] / 2, COURT[0] / 2] : [COURT[0] / 2, COURT[1] / 2];
 export function fits(i, boxes) { // boxes: everything that stands on the island, [x0, z0, x1, z1] in metres. The land has to be dry, nearly level and empty
