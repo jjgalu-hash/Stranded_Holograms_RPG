@@ -20,8 +20,9 @@ WHAT IT DOES
 - Models: shows the ones you have. If you have none, it offers a small one.
   In the game you can switch models any time: Options, Settings, Minds. Pick a
   small one for people you wake up and a bigger one for minds you upgrade.
-- You start with 100 coins and without the tutorial. Waking somebody up costs
-  10 coins, upgrading their mind 50. The tutorial is in Options if you want it.
+- You start with 100 coins. Waking somebody up costs 10 coins, upgrading
+  their mind 50. A small guide leads you into the story. Press Skip guide if
+  you don't want it. Lessons for building are in the Builder, if you like.
 
 You need no key and no account. Everything runs on your own computer.
 
