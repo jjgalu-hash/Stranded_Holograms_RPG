@@ -33,3 +33,13 @@ On Windows, don't start the `.bat` file from this repo, because the game isn't n
 To rebuild the zip, first copy `download/blank-keys.env` to `download/files/keys.env`, then run `download/build.sh "$PWD/island" "$PWD/BigBangBuilder.zip"` from this folder. It needs node, npm and zip. `download/release.sh`, the tests and some art tools still use folder paths from the machine they were made on.
 
 **Never commit API keys.** `keys.env` is ignored by git, so real keys belong only there.
+
+## Stories and cartridges
+
+`island/js/story.js` decides which story the page plays. The first story (Stranded Holograms) stays in the code as it was written. Any other story is a cartridge: one data file, `island/cartridges/<id>/cartridge.json`, plus a line in `LIST` in `story.js`.
+
+- A cartridge names eight roles, its own words, and which of the first story's systems it wants (`SYSTEMS` in `story.js`). What it doesn't name is off.
+- It is read as data and cleaned field by field. It can't bring code, addresses, keys, spending or a choice of model, and it can't change the child safety rules.
+- Every story has its own save, its own "island from before" and its own pictures. Saved files say which story they belong to.
+- New behaviour for cartridges goes into files of its own. In `main.js` there should only be a short `CT.on('system')` or `CT.cart` where the two paths part.
+- The shipwreck is unfinished and hidden. Open the game with `#stories` at the end of its address, then Options, "Save, load and start over", Stories.

@@ -3,8 +3,9 @@
 // What is finer than that (families, jobs, quests, minds …) is cleaned again when the island starts, like every save.
 import {plain} from './minds.js';
 import {okId, FW, FH, STEPS} from './walks.js';
+import {cart, id as STORY, FIRST, LIST} from './story.js';
 
-const FORMAT = 'bigbangbuilder-island', BIG = 9.5e7, KIND = ['cube', 'box', 'pyramid', 'sphere', 'ovoid', 'donut', 'tree'], NAME = /^[\p{L}\p{N}][\p{L}\p{N} '’-]{0,19}$/u;
+const FORMAT = cart ? 'bigbangbuilder-story' : 'bigbangbuilder-island', BIG = 9.5e7, KIND = ['cube', 'box', 'pyramid', 'sphere', 'ovoid', 'donut', 'tree'], NAME = /^[\p{L}\p{N}][\p{L}\p{N} '’-]{0,19}$/u;
 const FIELDS = ['town', 'minds', 'homes', 'vacant', 'cast', 'kin', 'looks', 'echo', 'story', 'chat', 'errand', 'mayor', 'finds', 'hero', 'quests', 'keys', 'ship', 'saga', 'bots', 'roles', 'romance', 'works', 'peddler', 'balls', 'art', 'yours', 'fun', 'feats', 'stats', 'pieces', 'square', 'holo', 'rest'];
 const bad = m => { throw Object.assign(new Error(m), {told: true}); }, own = (o, k) => o && typeof o === 'object' && Object.hasOwn(o, k) ? o[k] : undefined, whole = (v, a, b) => Number.isInteger(v) && v >= a && v <= b, count = v => { let c = 0; for (; v; v &= v - 1) c++; return c; };
 function scrub(v, left, deep = 0) { // plain data only: no odd keys, nothing endless
@@ -35,9 +36,10 @@ function picture(a, mine) { // the five views of one person
   for (const p of s) { if (typeof p !== 'string' || p.length > 6e5 || !/^data:image\/(webp|png);base64,[A-Za-z0-9+/]{64,}={0,2}$/.test(p)) return null; let z; try { z = size(p); } catch (e) { return null; } if (!z || z[0] !== 240 || z[1] !== 416) return null; }
   const w = walk(own(a, 'walk')); return {v: 1, left: own(a, 'left') === true, s: [...s], ...(w ? {walk: w} : mine && okId(own(a, 'w')) ? {w: a.w} : {})}; // the name of a walk only means something in the browser that keeps it
 }
-export const toFile = (game, art, waiting) => JSON.stringify({format: FORMAT, version: 1, saved: new Date().toISOString(), game, art, ...(waiting?.length ? {waiting} : {})}); // waiting: the people who aren't on the island yet
+export const toFile = (game, art, waiting) => JSON.stringify({format: FORMAT, version: 1, ...(cart ? {cartridge: STORY} : {}), saved: new Date().toISOString(), game, art, ...(waiting?.length ? {waiting} : {})}); // waiting: the people who aren't on the island yet
 export function fromFile(text, mine = false) { // {game, art, made, things}, or an error with words for the player
   if (text.length > BIG) bad('That file is too big to be an island.'); let f; try { f = JSON.parse(text); } catch (e) { bad('That file isn’t an island file.'); }
+  { const kind = own(f, 'format'), of = kind === 'bigbangbuilder-story' ? own(f, 'cartridge') : kind === 'bigbangbuilder-island' ? FIRST : STORY; if (of !== STORY) { const s = LIST.find(s => s.id === of); bad(s ? `That file belongs to the story “${s.name}”. Open that story first, then load it there.` : 'That file belongs to a story this game doesn’t have.'); } } // a file from before there were stories is an island
   const g = own(f, 'game'); if (own(f, 'format') !== FORMAT || own(g, 'v') !== 1 || !Array.isArray(own(g, 'shapes')) || !Array.isArray(own(g, 'items'))) bad('That isn’t an island file from this game.');
   const left = {n: 250000}, game = {v: 1, draft: null, goal: whole(own(g, 'goal'), 0, 99) ? g.goal : 0}; for (const k of ['all', 'through']) game[k] = own(g, k) === true; game.selfbuild = own(g, 'selfbuild') !== false; if (typeof own(g, 'me') === 'string') game.me = plain(g.me, 20);
   for (const k of FIELDS) if (own(g, k) !== undefined) game[k] = scrub(g[k], left); if (own(g, 'land') === 2 || own(g, 'land') === 3) game.land = g.land; // which shape of the islands it was built on

@@ -1,0 +1,15 @@
+import {open,run,t,done,S,ready} from './lib.mjs';
+const {b,p,err}=await open({store:{'bigbangbuilder-story':'shipwreck'}});
+t('window',await p.isVisible('#roles')); await p.click('#roleusual'); await p.screenshot({path:S+'pick.png'}); t('names',(await p.textContent('#cast')).startsWith('MikeJimbo'));
+await p.click('#cast button:nth-child(1)'); await p.waitForTimeout(800); await run(p,60); await p.screenshot({path:S+'beach.png'});
+const r=await p.evaluate(()=>({me:test.me().name,pos:test.people.map(p=>[p.name,p.u.flesh.value,p.ball.visible,+p.pos.y.toFixed(2),p.want]),ring:test.old.at,cave:test.cave.at,boat:test.pier.at,foes:test.W&&test.fray().b.foes.length,bots:test.people.filter(p=>p.bot).length,town:test.game().town.open})); console.log(JSON.stringify(r));
+t('real people',r.pos.every(x=>x[1]===1&&!x[2]&&x[3]>.2)); t('empty island',!r.ring&&!r.cave&&!r.boat&&!r.foes&&!r.bots&&!r.town);
+await p.evaluate(()=>{const m=test.me(),o=test.people[1];m.pos.set(o.pos.x+1.6,o.pos.y,o.pos.z);test.gather?.();}); await run(p,20); await p.screenshot({path:S+'talk.png'}); console.log('bubble:',(await p.locator('.bubble:not([hidden])').allTextContents()).join(' | ').slice(0,400));
+const lines=await p.evaluate(()=>{const o=test.people[1],l=[];for(let i=0;i<16;i++){o.line=i;o.words='';o.say();l.push(o.said);}return l;}); console.log(lines); t('own lines',!/hologram|glitch|capsule|cube|Xc|Xd/i.test(lines.join()));
+await p.click('#more'); await p.screenshot({path:S+'menu.png'}); await p.click('[data-page=menusave]'); await p.screenshot({path:S+'stories.png'}); t('stories shown',await p.isVisible('#stories'));
+await p.click('#menuclose'); await p.evaluate(()=>{const b=test.chart7();}); await p.waitForTimeout(100); await p.screenshot({path:S+'map.png'}); await p.keyboard.press('Escape');
+await p.evaluate(()=>{test.showSelf(test.people[0])}); await p.waitForTimeout(100); await p.screenshot({path:S+'self.png'}); const self=await p.textContent('#self'); console.log(self.slice(0,900)); t('no slot ids in self',!/X[a-z]{4}/.test(self));
+t('no slot ids on the page',!/\bX(captain|deck|carp|farm|eng|heal|cook|cour)/.test(await p.evaluate(()=>document.body.innerText)));
+await run(p,3000,.1); const after=await p.evaluate(()=>test.people.map(p=>[p.name,+p.pos.x.toFixed(0),+p.pos.z.toFixed(0),+p.pos.y.toFixed(1)])); console.log('after 5 min',JSON.stringify(after)); 
+await p.waitForTimeout(400); await p.reload(); await ready(p); t('no casting after playing',!(await p.isVisible('#roles'))&&await p.isVisible('#pick')); const keys=await p.evaluate(()=>Object.keys(localStorage)); t('keys',!keys.some(k=>k.startsWith('bigbangbuilder-island')||k.startsWith('bigbangbuilder-art')),keys.join());
+t('no errors',!err.filter(e=>!/ERR_FAILED/.test(e)).length,err.join('\n')); done('ship'); await b.close();
