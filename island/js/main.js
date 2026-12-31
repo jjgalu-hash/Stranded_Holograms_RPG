@@ -401,7 +401,7 @@ const ring = new THREE.Mesh(new THREE.RingGeometry(.42, .5, 40).rotateX(-Math.PI
 /* ---------- main loop ---------- */
 function step(dt) {
   time.value += dt; const s = steering();
-  if (me) me.gait = stride; seen4(); for (const p of people) p.busy = p === me && (!!held || mode === 'bench'); for (const p of people) p.hurry = p !== me && !!p.following && !p.fighting && me?.gait === 'run' && p.pos.distanceTo(me.pos) > 4;
+  if (me) me.gait = stride; seen4(); for (const p of people) p.busy = p === me && (!!held || mode === 'bench' || !!camp8?.job()); for (const p of people) p.hurry = p !== me && !!p.following && !p.fighting && me?.gait === 'run' && p.pos.distanceTo(me.pos) > 4;
   for (const p of people) rev(p); playing(dt); band(dt); if (me) delve(dt); fight(dt); people.forEach(p => work(p, dt));
   [...people].forEach(p => { p.update(dt, p === me ? s : null); p.u.mixv.value = Math.min(1, p.u.mixv.value + dt / .16); }); sitting(dt); RS.tick(dt, camera.position); guiding(dt);
   const closest = [...people].sort((a, b) => a.pos.distanceToSquared(camera.position) - b.pos.distanceToSquared(camera.position)); movers.value.forEach((m, i) => { const p = closest[i]; p ? m.set(p.pos.x, p.pos.y, p.pos.z, 1) : m.set(0, -99, 0, 1); }); // the grass bends around the nearest few
