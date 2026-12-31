@@ -37,5 +37,6 @@ export class VaultView {
   gone() { this.scene.remove(this.root); this.floor.dispose(); this.lamp.dispose(); const done = new Set(); this.root.traverse(m => { for (const x of [m.geometry, m.material]) if (x && x !== box && !done.has(x)) { done.add(x); x.dispose(); } }); }
 }
 /* ---------- the graves, on a quiet piece of the island ---------- */
+export const YARD = [0, 1].flatMap(b => [50.3, 47.7, 45.1, 42.5].flatMap(z => [69.8, 71.9, 74, 76.1].map(x => [x - b * 8.4, z]))); // the graveyard: rows of four on the grass west of the fields, where JJ drew it
 export const PLOT = [[-16, 26], [26, 22], [-26, 6], [88, 52]];
 export function stone(scene, x, y, z, i) { const g = new THREE.Group(), m = new THREE.MeshStandardMaterial({color: '#9fa6a4', roughness: .9}), s = new THREE.Mesh(new THREE.CapsuleGeometry(.42, .7, 6, 18).scale(1, 1, .32), m); s.position.y = .45; s.rotation.z = (rnd(i) - .5) * .08; s.castShadow = s.receiveShadow = true; g.add(s); for (let k = 0; k < 5; k++) { const f = new THREE.Mesh(new THREE.SphereGeometry(.07, 8, 6), new THREE.MeshStandardMaterial({color: ['#ffb3c8', '#ffd98a', '#f4efe6'][k % 3], roughness: .8})); f.position.set((k - 2) * .2, .1, .38 + rnd(i + k) * .15); g.add(f); } g.position.set(x, y, z); g.rotation.y = .3 + (rnd(i + 9) - .5) * .2; scene.add(g); return g; }

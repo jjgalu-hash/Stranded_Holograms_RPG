@@ -22,16 +22,16 @@ export const MOST = 90; // as many as the chest holds. The oldest spare common o
 const own = (o, k) => o && typeof o === 'object' && Object.hasOwn(o, k) ? o[k] : undefined, of = (l, r) => l[Math.min(l.length - 1, Math.floor(r * l.length))];
 const names = w => (w.mail ? MAIL : ARMS)[w.cls][w.tier], same = (a, b) => !a.mail === !b.mail;
 export const info = w => { const t = TIERS[w.tier]; return {name: names(w)[w.n], kind: w.mail ? 'armor' : 'weapon', does: w.mail ? `takes ${Math.round(t.up * 100)}% off every hit` : `hits ${Math.round(t.up * 100)}% harder`, tier: t.name, color: t.color, pays: t.pays, up: Math.round(t.up * 100), cls: CLASSES[w.cls].name}; };
-export const tierOf = r => { let k = 0, s = 0; for (; k < TIERS.length - 1; k++) if ((s += TIERS[k].chance / 100) > r) break; return k; };
-export function drop(h, party, mail = false, R = Math.random) { // a boss is beaten. party: the classes that were there. A better one always suits somebody who was
-  const tier = tierOf(R()), cls = of(tier && party.length ? party : IDS, R()), w = {cls, tier, n: Math.floor(R() * ARMS[cls][tier].length), by: null, ...(mail ? {mail: true} : {})}; if (h.arms.length >= MOST) { const i = h.arms.findIndex(o => !o.by && !o.tier); h.arms.splice(i < 0 ? Math.max(0, h.arms.findIndex(o => !o.by && o.tier < 2)) : i, 1); } h.arms.push(w); return w;
+export const tierOf = (r, luck = 0) => { let k = TIERS.length - 1, s = 1; for (; k; k--) if ((s -= TIERS[k].chance * (1 + luck) / 100) <= r) break; return k; }; // luck: from a ring, 0 to .4
+export function drop(h, party, mail = false, R = Math.random, luck = 0) { // a boss is beaten. party: the classes that were there. A better one always suits somebody who was
+  const tier = tierOf(R(), luck), cls = of(tier && party.length ? party : IDS, R()), w = {cls, tier, n: Math.floor(R() * ARMS[cls][tier].length), by: null, ...(mail ? {mail: true} : {})}; if (h.arms.length >= MOST) { const i = h.arms.findIndex(o => !o.by && !o.tier); h.arms.splice(i < 0 ? Math.max(0, h.arms.findIndex(o => !o.by && o.tier < 2)) : i, 1); } h.arms.push(w); return w;
 }
 export const armOf = (h, n, cls) => h.arms.find(w => !w.mail && w.by === n && w.cls === cls) || null; // what somebody fights with. A weapon for another class stays on their back
 export const mailOf = (h, n, cls) => h.arms.find(w => w.mail && w.by === n && w.cls === cls) || null; // and what they wear
 export const soak = (h, n, cls) => { const w = mailOf(h, n, cls); return w ? 1 - TIERS[w.tier].up : 1; }; // how much of every hit is left
 export const boost = (h, n, cls) => { const w = armOf(h, n, cls); return w ? 1 + TIERS[w.tier].up : 1; };
 export function give(h, w, n) { if (!h.arms.includes(w)) return false; for (const o of h.arms) if (o !== w && o.by === n && o.cls === w.cls && same(o, w)) o.by = null; w.by = n; return true; } // one weapon and one piece of armor per class and person
-export const free = (h, n) => { for (const w of h.arms) if (w.by === n) w.by = null; }; // somebody is gone: what they carried stays with the island
+export const free = (h, n) => { for (const w of [...h.arms, ...h.charms]) if (w.by === n) w.by = null; }; // somebody is gone: what they carried stays with the island
 export function sell(h, w) { const pays = TIERS[w.tier].pays; if (!pays || w.by || !h.arms.includes(w)) return 0; h.arms.splice(h.arms.indexOf(w), 1); return pays; }
 export const FORGE = [120, 500], NEED = 3; // coins for turning three spare pieces of one tier into one of the next
 export function spares(h, mail, tier, party = []) { return h.arms.filter(w => !w.by && !w.mail === !mail && w.tier === tier).sort((a, b) => party.includes(a.cls) - party.includes(b.cls)); } // what nobody carries, first the ones nobody in the party could use

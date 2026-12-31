@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {scene, camera, time, calm, phone, U, V3, TAU, clamp, wrap} from './core.js';
-import {ground, rocks, ROAD, PLOTS, PLOT, ZONES} from './island.js';
+import {ground, rocks, stones1, ROAD, PLOTS, PLOT, ZONES} from './island.js';
 import {tree, treeMats} from './forms.js';
 import {pack} from './shapes.js';
 import * as W from './build.js';
@@ -11,9 +11,9 @@ import {eggOf} from './finds.js';
 import {glint} from './treasure.js';
 
 const rnd = i => { const s = Math.sin(i * 127.1 + 11.3) * 43758.5453; return s - Math.floor(s); };
-const steep = (x, z) => Math.hypot(ground(x + .5, z) - ground(x - .5, z), ground(x, z + .5) - ground(x, z - .5));
+const steep = (x, z, g) => Math.hypot(ground(x + .5, z, g) - ground(x - .5, z, g), ground(x, z + .5, g) - ground(x, z - .5, g));
 /* ---------- the woods ---------- */
-export const woods = []; { const [x0, z0, x1, z1] = ZONES.woods; for (let i = 0; woods.length < TREES && i < 3000; i++) { const x = x0 + 2 + rnd(i) * (x1 - x0 - 4), z = z0 + rnd(i + .5) * (z1 - z0), h = ground(x, z); if (h < 1.05 || h > 3 || steep(x, z) > .35 || woods.some(w => Math.hypot(w.x - x, w.z - z) < 6) || rocks.some(([a, b, r]) => Math.hypot(a - x, b - z) < r + 2)) continue; woods.push({x, z, y: h, r: rnd(i + .7) * TAU, k: Math.floor(rnd(i + .9) * 5)}); } }
+export const woods = []; { const [x0, z0, x1, z1] = ZONES.woods; for (let i = 0; woods.length < TREES && i < 3000; i++) { const x = x0 + 2 + rnd(i) * (x1 - x0 - 4), z = z0 + rnd(i + .5) * (z1 - z0), h = ground(x, z, 1); if (h < 1.05 || h > 3 || steep(x, z, 1) > .35 || woods.some(w => Math.hypot(w.x - x, w.z - z) < 6) || stones1.some(([a, b, r]) => Math.hypot(a - x, b - z) < r + 2)) continue; woods.push({x, z, y: ground(x, z), r: rnd(i + .7) * TAU, k: Math.floor(rnd(i + .9) * 5)}); } }
 export const nests = Array.from({length: NESTS}, (_, i) => ({x: 121.5 + i * 1.5, z: 40.3 + (i & 1) * .8})), YARD = [124.5, 44, 6];
 const tint = (g, c) => { const n = g.attributes.position.count, a = new Float32Array(n * 3), k = new THREE.Color(c); for (let i = 0; i < n; i++) k.toArray(a, i * 3); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g; };
 const flat = g => { const o = g.index ? g.toNonIndexed() : g; delete o.attributes.uv; return o; }, join = l => mergeGeometries(l.map(flat));
@@ -25,7 +25,7 @@ const chicken = join([ball(.2, 0xf3e9d8, 1, .95, 1.25, 0, .34, 0), ball(.115, 0x
 const wheat = join(Array.from({length: 7}, (_, i) => { const a = i * 2.4, r = .04 + .13 * rnd(i), h = .75 + .3 * rnd(i + 5), x = Math.cos(a) * r, z = Math.sin(a) * r; return [tint(new THREE.CylinderGeometry(.008, .014, h, 4).translate(x, h / 2, z), 0xa9a24b), tint(new THREE.SphereGeometry(.035, 6, 5).scale(1, 3, 1).translate(x, h + .06, z), 0xe8b84a)]; }).flat());
 const pumpkin = join([...[0, 1, 2, 3, 4].map(i => ball(.17, i & 1 ? 0xe07a26 : 0xee8a30, .75, .85, .75, Math.cos(i * TAU / 5) * .09, .15, Math.sin(i * TAU / 5) * .09)), tint(new THREE.CylinderGeometry(.02, .035, .12, 6).translate(0, .33, 0), 0x5b7a3a), ...[0, 1, 2].map(i => ball(.13, 0x3f6b35, 1.3, .15, .8, Math.cos(i * 2.1) * .3, .08, Math.sin(i * 2.1) * .3))]);
 export const pave = {value: 0}; // what every road is made of: 0 dirt, 1 brick, 2 stone
-const roadMat = new THREE.MeshStandardMaterial({vertexColors: true, roughness: .95, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2}); roadMat.onBeforeCompile = s => { s.uniforms.uPave = pave; // the bricks and stones are drawn on, so no pictures are needed
+const roadMat = new THREE.MeshStandardMaterial({vertexColors: true, roughness: .95, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2}); const paving = kind => s => { s.uniforms.uPave = kind; // the bricks and stones are drawn on, so no pictures are needed
   s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vRoad;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRoad = position.xz;');
   s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
 varying vec2 vRoad; uniform float uPave; float hashR(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }`).replace('#include <color_fragment>', `#include <color_fragment>
@@ -35,6 +35,12 @@ if (uPave > .5) { vec2 id; float e, size; vec3 c, joint;
     float h = hashR(id); c = mix(vec3(.30, .085, .05), vec3(.52, .19, .11), h); c = mix(c, vec3(.40, .22, .16), step(.86, h)); joint = vec3(.17, .13, .10); }
   else { size = .62; vec2 p = vRoad / vec2(.95, size); float row = floor(p.y); p.x += row * .5 + hashR(vec2(row, 3.)) * .35; vec2 q = floor(p), f = p - q; id = q; e = min(min(f.x, 1. - f.x) * 1.53, min(f.y, 1. - f.y)); float h = hashR(id); c = mix(vec3(.27, .27, .28), vec3(.44, .43, .41), h); c = mix(c, vec3(.36, .33, .31), step(.8, h)); joint = vec3(.13, .13, .12); }
   float w = fwidth(vRoad.x + vRoad.y) / size, g = .06; float in4 = smoothstep(g - w, g + w + .05, e); c *= .92 + .16 * hashR(floor(vRoad * 23.)); vec3 far = mix(c, joint, .12); diffuseColor.rgb = mix(mix(joint, c, in4), far, clamp(w * 2. - .4, 0., 1.)); }`); };
+roadMat.onBeforeCompile = paving(pave);
+const slabs = roadMat.clone(); slabs.onBeforeCompile = paving({value: 2}); // the town square is stone from the start
+export function plaza(x, z, r) { // a round floor of stone that lies on the ground
+  const P = [], C = [], I = [], c = new THREE.Color('#a08a78'), A = 72, Q = Math.ceil(r / .6); for (let q = 0; q <= Q; q++) for (let a = 0; a <= A; a++) { const d = r * q / Q, u = x + Math.cos(a / A * TAU) * d, v = z + Math.sin(a / A * TAU) * d; P.push(u, ground(u, v) + (q === Q ? -.05 : .05), v); c.toArray(C, C.length); if (q && a) { const k = q * (A + 1) + a; I.push(k, k - 1, k - A - 1, k - 1, k - A - 2, k - A - 1); } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setIndex(I); g.computeVertexNormals(); const m = new THREE.Mesh(g, slabs); m.receiveShadow = true; return m;
+}
 export const lane = pts => { const m = new THREE.Mesh(strip(pts, 1.5, .045, 0xa08a78, .3), roadMat); m.receiveShadow = true; scene.add(m); return m; };
 const strip = (pts, half, lift, color, noise) => { // a ribbon that lies on the ground
   const P = [], C = [], I = [], c = new THREE.Color(); let n = 0; for (let i = 1; i < pts.length; i++) { const [a, b] = pts[i - 1], [d, e] = pts[i], L = Math.hypot(d - a, e - b), sx = -(e - b) / L, sz = (d - a) / L, N = Math.ceil(L / .7), M = Math.ceil(half * 2 / .6);

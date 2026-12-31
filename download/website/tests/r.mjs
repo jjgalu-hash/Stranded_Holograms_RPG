@@ -1,0 +1,6 @@
+import {createRequire} from 'node:module'; const {chromium}=createRequire('/opt/node-tools/node_modules/')('playwright');
+const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']}), p=await b.newPage({viewport:{width:900,height:600}}); const errs=[]; p.on('pageerror',e=>errs.push(String(e))); p.on('console',m=>{if(m.type()==='error')errs.push(m.text());});
+await p.goto('http://127.0.0.1:8090/island/'); await p.waitForFunction(()=>document.getElementById('msg').hidden,null,{timeout:60000}); await p.evaluate(()=>window.arrived);
+const click=t=>p.evaluate(t=>{const x=[...document.querySelectorAll('button')].find(b=>b.offsetParent&&b.textContent.includes(t));x?.click();return !!x;},t);
+console.log(await click('Play with the usual eight')); await p.waitForTimeout(3000); console.log(await click('Kira')); await p.waitForTimeout(2000); await p.screenshot({path:'3.png',timeout:60000}); await p.keyboard.down('w'); await p.waitForTimeout(3000); await p.keyboard.up('w'); await p.screenshot({path:'4.png',timeout:60000});
+await p.reload(); await p.waitForFunction(()=>document.getElementById('msg').hidden,null,{timeout:60000}); console.log('saved',await p.evaluate(()=>JSON.parse(localStorage.getItem('bigbangbuilder-island-1')).me)); console.log('errors',errs); await b.close();

@@ -1,0 +1,101 @@
+BIGBANGBUILDER FOR YOUR WEBSITE
+
+This puts the island game on an ordinary website. Visitors open the link and
+play in their browser. There is nothing to install, no database, and no
+program running on your server. The game contains no keys or passwords, and
+nobody has to give you any.
+
+It is single player. Everybody who visits gets an island of their own, and the
+villagers speak with their written lines.
+
+
+WHAT IS IN HERE
+
+  READ ME FIRST.txt   this page. It stays on your computer.
+  island.zip          the game. This is the file you upload.
+
+
+PUT IT ON YOUR SITE
+
+The button names below are Hostinger's. Other hosts have the same things under
+similar names.
+
+ 1. Unpack the zip you got on your computer, so you can see island.zip.
+    Do not unpack island.zip itself.
+ 2. Sign in to your hosting. Open Websites, choose Manage site (or Dashboard)
+    next to your site, and open File Manager.
+ 3. Open the folder public_html. This is what visitors see of your site.
+ 4. Check that there isn't already a folder called island. If there is one and
+    it isn't an older copy of this game, stop and use a subdomain (see below).
+ 5. Choose Upload, then upload island.zip (about 38 MB) and wait until it is
+    finished.
+ 6. Right-click island.zip and choose Extract. If it asks where, choose the
+    folder you are in, public_html.
+ 7. You now have a folder public_html/island with index.html in it. The rest
+    of your site has not been touched.
+ 8. Open https://YOUR-SITE.com/island/ in your browser, with your own address
+    in place of YOUR-SITE.com. The first visit takes a moment to load.
+ 9. Choose "Play with the usual eight", pick somebody, and play.
+10. Delete island.zip from the server. Keep the island folder.
+
+Send the address from step 8 to anybody who should play.
+
+
+OR GIVE IT ITS OWN ADDRESS (optional)
+
+An address such as game.YOUR-SITE.com keeps the game apart from your own site.
+
+ 1. In your site's Dashboard, open Domains, then Subdomains.
+ 2. Type game, keep the suggested folder, and choose Create. It can take a few
+    minutes to work, or up to a day if your domain is managed somewhere else.
+ 3. Do the steps above, but in the new folder instead of public_html. It is
+    usually public_html/game.
+ 4. The game is then at https://game.YOUR-SITE.com/island/
+
+
+PUT A NEWER VERSION ON
+
+ 1. In File Manager, rename the island folder to island-old.
+ 2. Upload and extract the new island.zip in the same place.
+ 3. Open the game. If it works, delete island-old and the zip.
+
+Keep the same address. Every player's island is saved in their own browser and
+belongs to that address, so moving the game to another one leaves the saved
+islands behind.
+
+
+GOOD TO KNOW FOR PLAYERS
+
+- The island is saved only in the player's own browser. Clearing browser data
+  erases it. Options, Your island, Save my island makes a file to keep.
+- That file also moves an island to another browser or computer: choose Load
+  an island in the same place. Only load files from people you trust.
+- A computer with a keyboard and mouse is best.
+
+
+GOOD TO KNOW FOR YOU
+
+- The game sends nothing to your server except requests for its own files, and
+  it loads nothing from other websites. You don't have to look after any
+  player data.
+- A first visit downloads about 12 MB, and music adds a few MB while playing.
+- Nobody else needs your hosting password or an FTP account for this. Don't
+  send those to anybody.
+- Don't add AI keys to these files. Everything in this folder can be read by
+  every visitor.
+
+
+IF SOMETHING GOES WRONG
+
+- "Not found" (404): check that index.html is directly in public_html/island,
+  and not in public_html/island/island.
+- "Internal server error" (500): your host doesn't like one of the settings in
+  the file .htaccess inside the island folder. Delete that one file. The game
+  works without it. You may have to turn on "show hidden files" to see it.
+- "The island could not load", or a blank page: reload once. If it stays,
+  extract the zip again, since a file may be missing.
+- It doesn't work when you double-click index.html on your computer. That is
+  normal: it has to be opened from a website.
+- Very slow or a black picture: turn on hardware acceleration in the browser's
+  settings, or try Chrome, Edge or Firefox on another computer.
+- Still stuck? Send a screenshot of the page and its address, never a password.

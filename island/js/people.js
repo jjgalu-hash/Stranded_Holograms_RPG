@@ -236,7 +236,7 @@ export class Person {
   update(dt, steer) {
     const want = new V3(), run = this.still && this.gait === 'run', creep = this.still && this.gait === 'sneak', top = (run ? 7 : creep ? 1.9 : this.still ? 4.2 : this.hurry ? 8.6 : this.keen ? 4.9 : this.sent || this.brisk ? 3.4 : 1.5) * (this.still || this.hurry ? 1 : this.pace || 1) * this.zip;
     if (steer) { want.copy(steer).multiplyScalar(top); this.goal = this.trip = null; this.sent = false; }
-    else if (!this.fainted) { this.think(dt); if (this.goal) { want.subVectors(this.goal, this.pos).setY(0); const d = want.length(); want.multiplyScalar(Math.min(run ? 7 : creep ? 1.9 : this.hurry ? 8.6 : this.keen ? 4.9 : this.sent || this.brisk ? 3.6 : 1.4, d * (this.hurry ? 9 : this.trip?.length ? 4 : 1.6)) * this.zip / (d || 1)); } }
+    else if (this.drive) { this.goal = this.trip = null; this.stuck = 0; } else if (!this.fainted) { this.think(dt); if (this.goal) { want.subVectors(this.goal, this.pos).setY(0); const d = want.length(); want.multiplyScalar(Math.min(run ? 7 : creep ? 1.9 : this.hurry ? 8.6 : this.keen ? 4.9 : this.sent || this.brisk ? 3.6 : 1.4, d * (this.hurry ? 9 : this.trip?.length ? 4 : 1.6)) * this.zip / (d || 1)); } }
     this.slip = Math.max(0, (this.slip || 0) - dt); if (this.goal && !steer) { // two people face to face in a doorway would push each other forever: after a while one slips past
       const d = Math.hypot(this.goal.x - this.pos.x, this.goal.z - this.pos.z); if (this.toward !== this.goal || d < this.least - .25) { this.toward = this.goal; this.least = d; this.jam = 0; } else if ((this.jam += dt) > 3) { this.jam = -3; this.least = d; this.slip = 2.5; } }
     if (this.keen && (this.since = (this.since || 0) + dt) > .9) { this.since = 0; const at = this.was ||= this.pos.clone(); if (this.goal && at.distanceTo(this.pos) < .6 && want.length() > 1.5) this.slip = 1.4; at.copy(this.pos); } // companions wedged in a narrow way: their goal keeps moving, so look at whether they do
@@ -244,7 +244,7 @@ export class Person {
       const dx = this.pos.x - o.pos.x, dz = this.pos.z - o.pos.z, d = Math.hypot(dx, dz) || 1;
       if (d < 2.3) { const k = (2.3 - d) * 2.2 / d; want.x += dx * k - dz * k * .5; want.z += dz * k + dx * k * .5; }
     }
-    want.clampLength(0, top);
+    want.clampLength(0, top); const D = this.drive; if (D) want.set(D.vx, 0, D.vz); // on the holoball court the match says where everybody is
     if (this.hurry && this.stuck > .35 && !(this.hopped > time.value)) { this.hopped = time.value + 2; this.jump(); } // whoever keeps up with a runner hops over what is in the way
     const air = this.fall < 0 || this.pos.y > walk.floor(this.pos.x, this.pos.y, this.pos.z) + .1, no = (a, b, c) => walk.blocked(a, b, c) || air && walk.cliff(a, this.from ?? b, c);
     const before = this.vel.clone(); this.vel.lerp(want, 1 - Math.exp(-dt * 3.2));
@@ -264,10 +264,11 @@ export class Person {
     if (this.fall < 0) { const up = this.pos.y - this.fall * dt; if (walk.blocked(this.pos.x, up, this.pos.z)) this.fall = .01; /* a roof */ else { this.pos.y = Math.max(floor, up); this.fall += 14 * dt; } }
     else if (this.pos.y > floor + .02) { this.fall = (this.fall || 0) + 14 * dt; this.pos.y = Math.max(floor, this.pos.y - Math.max(this.fall * dt, (this.pos.y - floor) * (this.pos.y - floor < .6 ? 1 - Math.exp(-dt * 12) : 0))); }
     else { this.fall = 0; this.from = null; this.pos.y += (floor - this.pos.y) * (1 - Math.exp(-dt * 14)); }
-    const speed = this.vel.length();
+    if (D) { this.pos.set(D.x, D.y, D.z); this.vel.set(D.vx, 0, D.vz); this.fall = D.up || 0; this.stuck = 0; } const speed = this.vel.length();
     if (speed > .01) this.ball.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(new V3(this.vel.z, 0, -this.vel.x).divideScalar(speed), speed * dt / BALL));
     if (speed > .12) this.heading += wrap(Math.atan2(this.vel.x, this.vel.z) - this.heading) * (1 - Math.exp(-dt * 5));
     if (this.greeting > 0) { this.greeting -= dt; if (speed < .3) this.heading += wrap(Math.atan2((this.facing || camera.position).x - this.pos.x, (this.facing || camera.position).z - this.pos.z) - this.heading) * (1 - Math.exp(-dt * 5)); }
+    if (D) this.heading += wrap(D.face - this.heading) * (1 - Math.exp(-dt * 9));
     // lean into every push, with a small wobble while balancing
     const sway = calm ? 0 : .012; const bow = creep && speed > .2 ? .15 / speed : run && speed > 4.5 ? .07 / speed : 0; this.lean.lerp(new V3(this.vel.x * bow + acc.x * .055 + Math.sin(time.value * 1.7 + this.i) * sway, 0, this.vel.z * bow + acc.z * .055 + Math.cos(time.value * 1.3 + this.i * 2) * sway), 1 - Math.exp(-dt * 6));
     this.root.position.copy(this.pos); this.body.rotation.set(clamp(this.lean.z, -.2, .2), 0, clamp(-this.lean.x, -.2, .2)); this.base.rotation.y = this.heading;

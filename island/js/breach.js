@@ -4,13 +4,13 @@ import {time, calm} from './core.js';
 import {dig} from './cave.js';
 import {FLOOR, spotOf} from './rooms.js';
 import {bend, strip, nook} from './ship.js';
-import {foe, mother, stiffen} from './fight.js';
+import {foe, mother, stiffen, braced} from './fight.js';
 export const DEEP = { // look: the name, the light, the metal. leak: seconds between the glitches that keep coming
   engine: {looks: [['Engine underdeck', '#6df0cf', '#445862'], ['Coolant tunnels', '#57c7ff', '#435564'], ['Frost lines', '#c3e6ff', '#4c5968']], boss: 'reactor', leak: 38},
   server: {looks: [['The server room', '#9fb6ff', '#49536a']], boss: 'mother', leak: 50}, // on the Storage Ship: only once, and again for whoever likes a hard fight
 };
 const MOST = 13;
-export function open(kind, rand = Math.random, size = 1, lvl = 1, top = lvl + 2) { const d = DEEP[kind], c = dig(rand, size, lvl, d); c.metal = kind; c.lit = lamps; c.leak = d.leak; c.every = d.leak; c.leaks = 0; c.size = size; for (const f of c.foes) if (!f.boss) { f.dmg /= .8; stiffen(f, size); }
+export function open(kind, rand = Math.random, size = 1, lvl = 1, top = lvl + 2) { const d = DEEP[kind], c = dig(rand, size, lvl, d); c.metal = kind; c.lit = lamps; c.leak = d.leak; c.every = d.leak; c.leaks = 0; c.size = size; for (const f of c.foes) if (!f.boss) { f.dmg /= .8; stiffen(f, size); } else if (f.kind === 'reactor') braced(f, lvl);
   if (kind === 'server') { c.lit = racks; const i = c.foes.findIndex(f => f.kind === 'mother'), f = c.foes[i], r = c.rooms.find(r => r.kind === 'boss'), [x, z] = spotOf(r.i, r.k); c.foes[i] = mother(top, f.x, f.z, f.pack); c.heart = [x, z - 6.4]; c.tiles.posts.push([x, z - 6.4, 1.5]); }
   c.skin = hull; nook(c.tiles); return c;
 }

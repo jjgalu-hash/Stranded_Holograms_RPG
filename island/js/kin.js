@@ -1,6 +1,7 @@
 // Families: who is friends, who is a couple, who is whose child, and how lives follow each other. Plain rules, no Claude.
 // A life is called "Jimbo v00"; the next life of the same root name is "Jimbo v01". That's how it is written down everywhere; people only ever read "Jimbo" and "Jimbo v2" (plain, below). Time only passes while the game is open.
-// One rule stands above the rest: romance is for grown-ups only, and never with somebody who was a child here while the other was already grown.
+// One rule stands above the rest: romance is for grown-ups only. Two adults of the same generation may pair whatever their ages. Across generations it also takes about the same age.
+// Nothing somebody felt for a child counts: when the younger one has grown up, those two start over as acquaintances, and anything more has to grow between two adults.
 export const HOUR = 3600, SPARK = 150, KIDS = 3, WAIT = 240, WARM = 4 * HOUR, MOURN = 600; // MOURN: how long somebody who lost a partner wants to be alone first
 // // WARM: how long somebody lives once they have woken in their own body // WAIT: how long a child is on the way
 export const id = (root, v) => root + ' v' + String(v).padStart(2, '0');
@@ -30,15 +31,23 @@ export function rejoin(k, roots) { // islands from before: a star who woke used 
 export function bury(k, root, fell = false) { const l = life(k, root), s = shown(k, root); if (!l || l.woke === null || l.gone) return; const by = l.partner || fell && l.late.at(-1) || null; part(k, root, false); k.graves.push({s, t: k.time, by, ...(fell ? {fell} : {})}); } // no star, and nobody comes back
 export const loved = (k, s, by = null) => { const l = own(k.lives, s); return [...new Set([...children(k, s).flatMap(c => k.lives[c].parents).filter(p => !l?.late.includes(p) && p !== l?.partner && p !== by), ...(l?.late || []), l?.partner, by])].filter(x => x && x !== s && own(k.lives, x)); }; // everybody somebody was ever married to, in order. Whoever they had children with counts, even if an old save forgot the wedding
 export const years = (k, root) => Math.min(18, Math.floor(age(k, life(k, root)) / 200));
-const add = (k, root, o) => { const v = own(k.now, root) === undefined ? 0 : k.now[root] + 1; k.now[root] = v; return k.lives[id(root, v)] = {came: k.time, kid: false, parents: [], partner: null, since: 0, late: [], end: null, due: null, by: null, ageless: root === 'Kira', gone: false, woke: null, ...o}; };
+const add = (k, root, o) => { const v = own(k.now, root) === undefined ? 0 : k.now[root] + 1; k.now[root] = v; return k.lives[id(root, v)] = {came: k.time, kid: false, parents: [], partner: null, since: 0, late: [], end: null, due: null, by: null, ageless: false, gone: false, woke: null, ...o}; };
 export function arrive(k, root) { const l = life(k, root); return l && !l.gone ? l : add(k, root); } // a grown-up on the island: there from the start, newly created, or new in town
 
 /* ---------- who may be a couple ---------- */
 const above = (k, s, n, out = new Set()) => { if (n && own(k.lives, s)) for (const p of k.lives[s].parents) { out.add(p); above(k, p, n - 1, out); } return out; };
 // Close family never pairs: nobody with their own ancestors, siblings, aunts, uncles or first cousins. With eight founders everybody is a distant cousin sooner or later
 export function related(k, a, b) { if (a === b || above(k, a, 40).has(b) || above(k, b, 40).has(a)) return true; const A = above(k, a, 2), B = above(k, b, 2); for (const x of A) if (B.has(x)) return true; return false; }
+export const generation = (k, s, seen = new Set()) => { const l = own(k.lives, s); if (!l || seen.has(s)) return 0; seen.add(s); return l.parents.length ? 1 + Math.max(...l.parents.map(p => generation(k, p, seen))) : l.of ? 1 : 0; }; // the same rings as on the family tree. Whoever was reborn counts by their parents in this life
+const peers = (k, a, b) => generation(k, shown(k, a)) === generation(k, shown(k, b)), near = (x, y) => apart(x, y) && apart(y, x);
 const apart = (x, y) => !x.kid || (y.kid && Math.abs(x.came - y.came) <= 1200) || y.came >= x.came + HOUR; // y was never a grown-up here while x was a child
-export function mayPair(k, a, b) { const x = life(k, a), y = life(k, b); return a !== b && !!x && !!y && !x.gone && !y.gone && !child(k, a) && !child(k, b) && !related(k, shown(k, a), shown(k, b)) && apart(x, y) && apart(y, x); }
+export function mayPair(k, a, b) { const x = life(k, a), y = life(k, b); return a !== b && !!x && !!y && !x.gone && !y.gone && !child(k, a) && !child(k, b) && !related(k, shown(k, a), shown(k, b)) && (near(x, y) || peers(k, a, b)); }
+export function whyNot(k, a, b) { // for the player: what keeps two single grown-ups of the other sex from pairing, or ''
+  return related(k, shown(k, a), shown(k, b)) ? 'Close family' : flesh(k, a) !== flesh(k, b) ? 'One is mortal, one is light' : !near(life(k, a), life(k, b)) && !peers(k, a, b) ? 'Another generation, and another age' : mourning(k, a) || mourning(k, b) ? 'In mourning for a little while' : '';
+}
+const START = 25; function anew(k, r, roots) { // somebody has just grown up. With those who were grown already and could now become a partner, it starts over
+  const l = life(k, r); for (const o of roots) { const m = life(k, o); if (o === r || !m || m.gone || near(l, m) || !suits(k, r, o) || !mayPair(k, r, o)) continue; for (const q of [to(r, o), to(o, r)]) if (k.bonds[q] > START) k.bonds[q] = START; }
+}
 // The marriage rule, all in one place: one man and one woman, one spouse at a time. Couples from before this rule stay together.
 export const sexOf = (k, root) => own(k.is, root) || null;
 export const suits = (k, a, b) => !!sexOf(k, a) && !!sexOf(k, b) && sexOf(k, a) !== sexOf(k, b);
@@ -90,7 +99,7 @@ export const friends = (k, root, all) => all.filter(o => o !== root && bond(k, r
 // ctx: {roots: everybody here, near: [[a, b]], me: who the player is, bed: root => is there a free bed at their home, full: no room on the island, matched: the player decides who becomes a couple, rand}
 export function tick(k, dt, ctx) {
   const was = Math.floor(k.time / 6), t0 = k.time; k.time += dt; const out = [], R = ctx.rand || Math.random;
-  for (const r of ctx.roots) { const l = life(k, r); if (l?.kid && t0 - l.came < HOUR && k.time - l.came >= HOUR) out.push({what: 'grown', who: r}); }
+  for (const r of ctx.roots) { const l = life(k, r); if (l?.kid && t0 - l.came < HOUR && k.time - l.came >= HOUR) { anew(k, r, ctx.roots); out.push({what: 'grown', who: r}); } }
   if (Math.floor(k.time / 6) === was) return out;
   for (const [a, b] of ctx.near) { const c = suit(k, a, b, ctx), kin = related(k, shown(k, a), shown(k, b)), low = () => Math.min(bond(k, a, b), bond(k, b, a)), v = low(); const match = c > 0 && mayMarry(k, a, b), soft = match ? .4 : 0; for (const [x, y] of [[a, b], [b, a]]) feel(k, x, y, drift(k, x, y, c, kin, ctx.me) * (match ? 1.3 : 1) * (ctx.glad?.(x) ? 1.5 : 1), undefined, soft); // two singles who suit each other notice it, even when one of them would never admit it
     
@@ -99,23 +108,23 @@ export function tick(k, dt, ctx) {
     const free = !ctx.matched && a !== ctx.me && b !== ctx.me && mayMarry(k, a, b), sure = c > 0 ? 60 : 72; // people who have come to like each other this much don't wait for a better match
     if (free && v < 45 && n >= 45) out.push({what: 'sweet', a, b});
     if (free && n >= sure && R() < .2 && wed(k, a, b)) out.push({what: 'couple', a, b}); }
-  for (const a of ctx.roots) { const l = life(k, a); if (l && l.due !== null && k.time >= l.due && !ctx.full) { const by = l.by, b = split(by)?.[0]; l.due = l.by = null; if (b) { out.push({what: 'birth', a, b, by}); return out; } } }
+  for (const a of ctx.roots) { const l = life(k, a); if (l && l.due !== null && k.time >= l.due) { const by = l.by, b = split(by)?.[0]; l.due = l.by = null; if (b) { out.push({what: 'birth', a, b, by}); return out; } } }
   families(k, ctx, R, out);
   for (const r of ctx.roots) { const l = life(k, r); if (l && l.end !== null && !l.ageless && r !== ctx.me && l.due === null && k.time >= l.end) { out.push({what: 'star', who: r}); break; } if (l && l.woke !== null && r !== ctx.me && l.due === null && k.time >= l.woke + WARM) { out.push({what: 'laid', who: r}); break; } }
   return out;
 }
 const better = (k, a, b, ctx) => ctx.roots.some(o => o !== b && o !== ctx.me && click(k, a, o) > 0 && mayMarry(k, a, o)), suit = (k, a, b, ctx) => { let c = click(k, a, b); if (widowed(k, a) && widowed(k, b) && Math.min(bond(k, a, b), bond(k, b, a)) >= 10 && mayMarry(k, a, b)) c = Math.max(c, .7); /* two who have both lost somebody and like each other understand one another */ return c > 0 || a === ctx.me || b === ctx.me || !mayMarry(k, a, b) || better(k, a, b, ctx) || better(k, b, a, ctx) ? c : .15; }; // where nobody else is left to choose from, two people learn to get along
-export const POP = 36; // how many people the island holds, stars and robots not counted
-const BATCH = 4, ROOM = [POP, 29, 23]; // BATCH: how many children may be small or on their way at once, so that the village fills up gently.
+export const FEW = 30, MANY = 60; // how many people the island holds, stars and robots not counted: the player picks a number between these in the settings
+const BATCH = 4, roomFor = (most = FEW) => [most, Math.round(most * .8), Math.round(most * .64)]; // BATCH: how many children may be small or on their way at once, so that the village fills up gently.
 // a couple's first child always finds room. The second and third leave some for other families
 function families(k, ctx, R, out) { // children tend to arrive around the same time in several homes, so that they grow up together and nobody is left without a match
-  const due = ctx.roots.filter(r => (life(k, r)?.due ?? null) !== null).length, small = ctx.roots.filter(r => { const l = life(k, r); return l?.kid && k.time - l.came < HOUR; }), young = Math.min(...small.map(r => k.time - life(k, r).came), Infinity), boom = due > 0 || young < 900; const down = ctx.roots.filter(r => (life(k, r)?.due ?? null) !== null && !flesh(k, r)).length; let call = k.stars.length - down; /* stars nobody is expecting yet: they bring the next birth sooner */ if (!boom && young <= 1200 && call < 1) return; let n = ctx.roots.length + due, fresh4 = due + small.filter(r => k.time - life(k, r).came < 900).length;
+  const due = ctx.roots.filter(r => (life(k, r)?.due ?? null) !== null).length, small = ctx.roots.filter(r => { const l = life(k, r); return l?.kid && k.time - l.came < HOUR; }), young = Math.min(...small.map(r => k.time - life(k, r).came), Infinity), boom = due > 0 || young < 900; const down = ctx.roots.filter(r => (life(k, r)?.due ?? null) !== null && !flesh(k, r)).length; let call = k.stars.length - down; /* stars nobody is expecting yet: they bring the next birth sooner */ if (!boom && young <= 1200 && call < 1) return; const ROOM = roomFor(ctx.most); let n = ctx.roots.length + due, fresh4 = due + small.filter(r => k.time - life(k, r).came < 900).length;
   for (const a of ctx.roots) { const b = partnerOf(k, a); if (!b || !ctx.roots.includes(b) || flesh(k, a) !== flesh(k, b) || sexOf(k, a) !== 'w' || !suits(k, a, b)) continue; /* the woman carries the child */ const l = life(k, a), kids = children(k, shown(k, a)), here = kids.filter(c => alive(k, c)).length;
-    const star = call > 0 && !flesh(k, a); if (l.due !== null || k.time - l.since < (star ? 60 : 300) || kids.length >= (star ? 4 : 2) * KIDS || kids.some(c => k.time - k.lives[c].came < (star ? 420 : 1200)) || n >= (star ? ROOM[0] : here < KIDS ? ROOM[here] : small.length ? 0 : POP - 3) || !star && fresh4 >= BATCH || !ctx.bed(a) || R() > (star || boom ? .15 : .025)) continue; l.due = k.time + WAIT; l.by = shown(k, b); n++; fresh4++; if (star) call--; out.push({what: 'expecting', a, b, star}); }
+    const star = call > 0 && !flesh(k, a); if (l.due !== null || k.time - l.since < (star ? 60 : 300) || kids.length >= (star ? 4 : 2) * KIDS || kids.some(c => k.time - k.lives[c].came < (star ? 420 : 1200)) || n >= (star ? ROOM[0] : here < KIDS ? ROOM[here] : small.length ? 0 : ROOM[0] - 3) || !star && fresh4 >= BATCH || !ctx.bed(a) || R() > (star || boom ? .15 : .025)) continue; l.due = k.time + WAIT; l.by = shown(k, b); n++; fresh4++; if (star) call--; out.push({what: 'expecting', a, b, star}); }
 }
 export function waiting(k, ctx) { // what the stars over the island are waiting for, or null
   if (!k.stars.length) return null; const l = ctx.roots.filter(a => sexOf(k, a) === 'w' && !flesh(k, a)).map(a => [a, partnerOf(k, a)]).filter(([a, b]) => b && ctx.roots.includes(b) && !flesh(k, b) && suits(k, a, b)), on = l.find(([a]) => life(k, a).due !== null);
-  if (on) return {why: 'soon', who: on}; if (!l.length) return {why: 'couple'}; if (ctx.full || ctx.roots.length >= ROOM[0]) return {why: 'room'}; if (!l.some(([a]) => ctx.bed(a))) return {why: 'bed', who: l[0], all: l}; return {why: 'time', who: l.find(([a]) => ctx.bed(a))};
+  if (on) return {why: 'soon', who: on}; if (!l.length) return {why: 'couple'}; if (ctx.roots.length >= roomFor(ctx.most)[0]) return {why: 'room'}; if (!l.some(([a]) => ctx.bed(a))) return {why: 'bed', who: l[0], all: l}; return {why: 'time', who: l.find(([a]) => ctx.bed(a))};
 }
 export function sexNext(k, roots, R = Math.random) { const l = roots.filter(r => { const q = life(k, r); return q?.kid && k.time - q.came < 1200; }), w = l.filter(r => sexOf(k, r) === 'w').length; return l.length === 2 * w ? (R() < .5 ? 'w' : 'm') : l.length > 2 * w ? 'w' : 'm'; } // boys and girls in turn, among those who grow up together
 export const line = (k, root) => new Set([root, ...[...above(k, shown(k, root), 60)].map(s => split(s)[0])]); // somebody and everybody they come from, by root name

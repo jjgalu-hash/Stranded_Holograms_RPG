@@ -8,7 +8,7 @@ import {FINDS} from './finds.js';
 import {ARMS, MAIL} from './arms.js';
 export const FIRST = 150, EVERY = [600, 900], STAY = 300, SPOTS = [[136, 10], [141, 22], [80, 3], [70, 47]], ROOM = 2.5; // seconds of play, and where a ship can come down
 const BUNDLE = {wood: 6, crops: 6, eggs: 4, meals: 4, tools: 2, furniture: 1}, GEAR = [45, 240], own = (o, k) => o && typeof o === 'object' && Object.hasOwn(o, k) ? o[k] : undefined, pick = (l, R) => l[Math.min(l.length - 1, Math.floor(R() * l.length))];
-const sold = id => FINDS[id][1] < 4 && FINDS[id][3] !== 'shine'; // treasures are for finding, and so are the glints that holoballs need
+const sold = id => FINDS[id][1] < 4 && !['shine', 'odd'].includes(FINDS[id][3]); // treasures are for finding, and so are the glints that holoballs need
 export const cost = w => w.kind === 'good' ? Math.ceil(GOODS[w.id][1] * BUNDLE[w.id] * 1.1) : w.kind === 'find' ? Math.max(5, Math.round(FINDS[w.id][2] * 2.2)) : GEAR[w.tier]; // never read from a save
 export const amount = w => w.kind === 'good' ? BUNDLE[w.id] : 1;
 export const fresh = () => ({wait: FIRST, stay: 0, spot: -1, wares: [], came: 0});

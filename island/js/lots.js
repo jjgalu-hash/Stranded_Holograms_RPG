@@ -6,6 +6,7 @@ export const STREETS = [
   {side: 'west', line: [[-18, -52], [8, -52]], lots: [[-5, -35, 2]]},
   {side: 'east', line: null, lots: [[160, 41, 2], [188, 41, 2], [216, 41, 2], [244, 41, 2]]},
   {side: 'east', line: [[152, -40], [256, -40]], lots: [[162, -23, 2], [190, -23, 2], [218, -23, 2], [246, -23, 2]]},
+  {side: 'east', line: [[196, 110], [244, 110]], lots: [[206, 128, 2], [234, 128, 2]]}, // on the land behind the fields
   {side: 'east', line: [[149, -14], [149, 78]], lots: [[132, 40, 1], [132, -4, 1], [132, 68, 1]]},
 ];
 export const LOTS = STREETS.flatMap((s, i) => s.lots.map(([x, z, r]) => ({x, z, r, side: s.side, street: i})));

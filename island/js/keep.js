@@ -5,7 +5,7 @@ import {plain} from './minds.js';
 import {okId, FW, FH, STEPS} from './walks.js';
 
 const FORMAT = 'bigbangbuilder-island', BIG = 9.5e7, KIND = ['cube', 'box', 'pyramid', 'sphere', 'ovoid', 'donut', 'tree'], NAME = /^[\p{L}\p{N}][\p{L}\p{N} '’-]{0,19}$/u;
-const FIELDS = ['town', 'minds', 'homes', 'vacant', 'cast', 'kin', 'looks', 'echo', 'story', 'chat', 'errand', 'mayor', 'finds', 'hero', 'quests', 'keys', 'ship', 'saga', 'bots', 'roles', 'romance', 'works', 'peddler', 'balls', 'art', 'yours', 'fun'];
+const FIELDS = ['town', 'minds', 'homes', 'vacant', 'cast', 'kin', 'looks', 'echo', 'story', 'chat', 'errand', 'mayor', 'finds', 'hero', 'quests', 'keys', 'ship', 'saga', 'bots', 'roles', 'romance', 'works', 'peddler', 'balls', 'art', 'yours', 'fun', 'feats', 'stats', 'pieces', 'square', 'holo'];
 const bad = m => { throw Object.assign(new Error(m), {told: true}); }, own = (o, k) => o && typeof o === 'object' && Object.hasOwn(o, k) ? o[k] : undefined, whole = (v, a, b) => Number.isInteger(v) && v >= a && v <= b, count = v => { let c = 0; for (; v; v &= v - 1) c++; return c; };
 function scrub(v, left, deep = 0) { // plain data only: no odd keys, nothing endless
   if (--left.n < 0 || deep > 14) bad('That island file is too tangled to read.');
@@ -40,7 +40,7 @@ export function fromFile(text, mine = false) { // {game, art, made, things}, or 
   if (text.length > BIG) bad('That file is too big to be an island.'); let f; try { f = JSON.parse(text); } catch (e) { bad('That file isn’t an island file.'); }
   const g = own(f, 'game'); if (own(f, 'format') !== FORMAT || own(g, 'v') !== 1 || !Array.isArray(own(g, 'shapes')) || !Array.isArray(own(g, 'items'))) bad('That isn’t an island file from this game.');
   const left = {n: 250000}, game = {v: 1, draft: null, goal: whole(own(g, 'goal'), 0, 99) ? g.goal : 0}; for (const k of ['all', 'through']) game[k] = own(g, k) === true; game.selfbuild = own(g, 'selfbuild') !== false; if (typeof own(g, 'me') === 'string') game.me = plain(g.me, 20);
-  for (const k of FIELDS) if (own(g, k) !== undefined) game[k] = scrub(g[k], left);
+  for (const k of FIELDS) if (own(g, k) !== undefined) game[k] = scrub(g[k], left); if (own(g, 'land') === 2) game.land = 2; // which shape of the islands it was built on
   const cubes = new Map(), ids = new Set(); game.shapes = []; for (const s of g.shapes.slice(0, 3000)) { const c = shape(s); if (!c || ids.has(c.o.id)) continue; ids.add(c.o.id); cubes.set(c.o.id, c.cubes); game.shapes.push(c.o); }
   let sum = 0; game.items = []; for (const i of g.items.slice(0, 8000)) { const id = own(i, 'id'), sh = own(i, 'shape'); if (!whole(id, 1, 1e9) || ids.has(id) || !cubes.has(sh) || !whole(own(i, 'x'), -500, 500) || !whole(own(i, 'z'), -500, 500) || !whole(own(i, 'y'), -14, 200) || !whole(own(i, 'r'), 0, 3)) continue; if ((sum += cubes.get(sh)) > 3e6) bad('There is too much on that island for this game to hold.'); ids.add(id); game.items.push({id, shape: sh, x: i.x, y: i.y, z: i.z, r: i.r}); }
   let next = 1; for (const id of ids) next = Math.max(next, id + 1); game.next = Math.max(next, whole(own(g, 'next'), 1, 1e9) ? g.next : 1);

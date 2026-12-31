@@ -39,22 +39,23 @@ export const FINDS = {
   horn: ['Crown of the Horned King', 4, 210, 'ruin', 'Too heavy to wear. He managed, but look where that got him.', ['crown', '#a8f0c8', .8]],
   ember: ['Heart of the Runaway Core', 4, 210, 'deck', 'Still warm. It would like to be plugged in again. Don’t.', ['gem', '#ff9a4f', .5]],
   lullaby: ['Lullaby chip', 4, 320, 'hall', 'It plays one song, very quietly. She only wanted somebody to stay.', ['gem', '#ff8fd0', .4]],
+  band: ['Humming band', 3, 25, 'odd', 'A plain ring that counts under its breath whenever something gets hit.', ['ring', '#4fe0d0', .9]],
   silver: ['Silver egg', 3, 40, 'nest', 'The hen is acting as if nothing happened.', ['egg', '#dfe8ee', 1]],
   golden: ['Golden egg', 4, 200, 'nest', 'The hen would like to talk about her contract.', ['egg', '#ffc628', 1]],
 };
-export const RARE = {1: 'Common', 2: 'Nice', 3: 'Rare', 4: 'Treasure'}, WHERE = {shine: 'Something shiny on the ground', tree: 'Hidden in a tree', crop: 'Dug up in a field', nest: 'Laid by a chicken', cave: 'Deep in the cave', wood: 'On the forest island', ruin: 'Under the ruin in the forest', deck: 'Under the floor of the ship', hall: 'In the server room of the Storage Ship'};
+export const RARE = {1: 'Common', 2: 'Nice', 3: 'Rare', 4: 'Treasure'}, WHERE = {shine: 'Something shiny on the ground', tree: 'Hidden in a tree', crop: 'Dug up in a field', nest: 'Laid by a chicken', cave: 'Deep in the cave', wood: 'On the forest island', ruin: 'Under the ruin in the forest', deck: 'Under the floor of the ship', hall: 'In the server room of the Storage Ship', odd: 'In a glint on the ground, with some luck'};
 export const DUDS = ['A bottle cap. Very shiny, no other qualities.', 'Just a wet leaf in good light.', 'Your own reflection. Looking good, though.', 'A sunbeam. It left when you got there.', 'A tiny sign that says “Nothing here”.', 'A pixel somebody dropped.'];
 export const SPOTS = 9, SHOWN = 30, AGAIN = 50; // shiny spots at a time, things on show, seconds until a new spot appears
 export const NAMES = Object.keys(FINDS), info = id => { const [name, rare, worth, from, note, look] = FINDS[id]; return {id, name, rare, worth, from, note, look}; };
 const ODDS = {1: 62, 2: 25, 3: 10, 4: 3}, own = (o, k) => o && typeof o === 'object' && Object.hasOwn(o, k) ? o[k] : undefined, num = v => typeof v === 'number' && Number.isFinite(v);
 export const fresh = () => ({have: {}, seen: {}, spots: [], shown: [], dry: 0, looked: 0, next: 0, hull: {l: [], t: 0}});
-export function draw(from, rand = Math.random, best = false) { const l = NAMES.filter(n => FINDS[n][3] === from), all = best ? l.filter(n => FINDS[n][1] === 4) : l, sum = all.reduce((s, n) => s + ODDS[FINDS[n][1]], 0); let r = rand() * sum; for (const n of all) if ((r -= ODDS[FINDS[n][1]]) < 0) return n; return all.at(-1); }
-export function examine(f, rand = Math.random) { f.looked++; // a shiny thing, up close. Null when it was nothing. After 30 without a treasure the next one is
-  if (f.dry < 30 && rand() < .2) { f.dry++; return null; } const id = draw('shine', rand, f.dry >= 30); f.dry = FINDS[id][1] === 4 ? 0 : f.dry + 1; return id;
+export function draw(from, rand = Math.random, best = false, luck = 0) { const l = NAMES.filter(n => FINDS[n][3] === from), all = best ? l.filter(n => FINDS[n][1] === 4) : l, odds = n => ODDS[FINDS[n][1]] * (FINDS[n][1] > 2 ? 1 + luck : 1), sum = all.reduce((s, n) => s + odds(n), 0); let r = rand() * sum; for (const n of all) if ((r -= odds(n)) < 0) return n; return all.at(-1); }
+export function examine(f, rand = Math.random, luck = 0) { f.looked++; // a shiny thing, up close. Null when it was nothing. After 30 without a treasure the next one is
+  if (f.dry < 30 && rand() < .2) { f.dry++; return null; } const id = draw('shine', rand, f.dry >= 30, luck); f.dry = FINDS[id][1] === 4 ? 0 : f.dry + 1; return id;
 }
 export const ABOARD = {spots: 2, again: 240}; // on the player's ship: far fewer glints, never a dud, and four times the chance of something rare
 const AFT = {1: 28, 2: 42, 3: 25, 4: 5};
-export function aboard(rand = Math.random) { let r = rand() * 100, k = 1; for (const n in AFT) { k = +n; if ((r -= AFT[n]) < 0) break; } const l = NAMES.filter(n => FINDS[n][3] === 'shine' && FINDS[n][1] === k); return l[Math.min(l.length - 1, Math.floor(rand() * l.length))]; }
+export function aboard(rand = Math.random, luck = 0) { const odds = n => AFT[n] * (n > 2 ? 1 + luck : 1); let r = rand() * [1, 2, 3, 4].reduce((s, n) => s + odds(n), 0), k = 1; for (const n in AFT) { k = +n; if ((r -= odds(n)) < 0) break; } const l = NAMES.filter(n => FINDS[n][3] === 'shine' && FINDS[n][1] === k); return l[Math.min(l.length - 1, Math.floor(rand() * l.length))]; }
 export const luck = {tree: .08, crop: .08}; // how often a tree or a field has something extra, for the player
 export function take(f, id) { const first = !own(f.seen, id); f.have[id] = (own(f.have, id) || 0) + 1; f.seen[id] = true; return first; }
 export function lose(f, id) { if (!(own(f.have, id) > 0)) return false; if (!--f.have[id]) delete f.have[id]; return true; }

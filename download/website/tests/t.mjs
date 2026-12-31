@@ -1,0 +1,15 @@
+import {createRequire} from 'node:module'; import {readFileSync} from 'node:fs'; const {chromium}=createRequire('/opt/node-tools/node_modules/')('playwright');
+const mode=process.argv[2], base='http://127.0.0.1:8090/island/', b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const c=await b.newContext({viewport:{width:1100,height:700},acceptDownloads:true}), p=await c.newPage(); const errs=[],out=[],bad=[];
+p.on('console',m=>{if(m.type()==='error')errs.push(m.text());});p.on('pageerror',e=>errs.push(String(e)));p.on('response',r=>{if(r.status()>=400)bad.push(r.status()+' '+r.url());});p.on('request',r=>{if(!r.url().startsWith(base)&&!/^(data|blob):/.test(r.url()))out.push(r.url());});
+if(mode==='held'){ await p.addInitScript(()=>{window.holdLoop=true;}); await p.goto(base); await p.waitForFunction(()=>window.arrived,null,{timeout:60000}); await p.evaluate(()=>window.arrived);
+ await p.evaluate(()=>{[...document.querySelectorAll('#pick button')].find(b=>/Kira/.test(b.textContent+b.getAttribute('aria-label')))?.click();}); await p.waitForTimeout(1000);
+ console.log('people',await p.evaluate(()=>test.people.length+' me '+test.me()?.name),'| note:',await p.textContent('#mindnote'));
+ for(const n of ['Steven','Shizuka','Claude']) console.log(n,await p.evaluate(n=>{const me=test.me(),o=test.people.find(x=>x.name===n);if(!o)return 'absent';o.pos.set(me.pos.x+2,o.pos.y,me.pos.z);for(let i=0;i<5;i++)test.step(.05);const r=o.box.innerText.replace(/\n+/g,' / ');o.pos.x+=30;test.step(.05);return r;},n));
+ const [d]=await Promise.all([p.waitForEvent('download',{timeout:20000}),p.evaluate(()=>document.getElementById('islesave').click())]); await d.saveAs('save.json'); const s=JSON.parse(readFileSync('save.json','utf8')); console.log('saved',d.suggestedFilename(),Object.keys(s).join());
+ await p.setInputFiles('#islefile','save.json'); await p.waitForTimeout(1500); console.log('after load: board says',(await p.textContent('#board')).slice(0,150));
+ console.log('music',await p.evaluate(async()=>{const o=[];for(const f of ['dungeon-1','forest-1','ship-1','ship-2','village-1','village-2','village-3']){const r=await fetch('music/'+f+'.mp3'),a=new Audio(URL.createObjectURL(await r.blob()));o.push(await new Promise(k=>{a.onloadedmetadata=()=>k('ok');a.onerror=()=>k('ERR');}));}return o.join();}));
+} else { await p.goto(base); await p.waitForFunction(()=>document.getElementById('msg').hidden,null,{timeout:60000}); await p.waitForTimeout(3000); await p.screenshot({path:'1.png'});
+ const w=p.locator('#pick button, #cast button').filter({hasText:'Kira'}).first(); await w.click({timeout:15000}).catch(e=>console.log(String(e).slice(0,200))); await p.waitForTimeout(6000); await p.screenshot({path:'2.png'}); 
+ await p.reload(); await p.waitForFunction(()=>document.getElementById('msg').hidden,null,{timeout:60000}); console.log('kept',await p.evaluate(()=>Object.keys(localStorage).join())); }
+console.log(mode,'outside',out,'bad',bad,'errors',errs); await b.close();

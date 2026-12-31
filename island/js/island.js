@@ -9,9 +9,12 @@ const fbm = (x, y) => vn(x, y) * .55 + vn(x * 2.1 + 7, y * 2.1) * .3 + vn(x * 4.
 
 export const PLAIN = 1.5, SPAN = 120;                    // height of the flat middle; width of the ground mesh
 const HILLS = [[17, -17, 11, 9.5], [27, -6, 8, 5], [-27, 9, 8.5, 5.5], [6, 27, 6, 2.2]]; // x, z, radius, height
-function first(x, z) { // the island everybody starts on
-  const r = Math.hypot(x, z), a = Math.atan2(z, x); if (r > 70) return PLAIN - 6.85;
-  const e = r / (37 * (1 + .12 * Math.sin(3 * a + 1) + .07 * Math.sin(5 * a + 2.3) + .04 * Math.sin(9 * a)));
+// Both islands grew by about a quarter once the village got crowded. They only grew outwards, away from the sandbar, so everything inland stays exactly where it was. grown: 0 is the land as it was at first, 1 with the cape, 2 as it is now
+const wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), wider = (a, from, to, by) => 1 + by * smooth(from, to, Math.abs(wrap(a)) * 57.3);
+function first(x, z, grown = 2) { // the island everybody starts on
+  const r = Math.hypot(x, z), a = Math.atan2(z, x); if (r > 80) return PLAIN - 6.85; const e = r / (37 * (1 + .12 * Math.sin(3 * a + 1) + .07 * Math.sin(5 * a + 2.3) + .04 * Math.sin(9 * a))), h = isle1(x, z, r, e); if (grown < 2 || e < .74) return h; const w = wider(a, 45, 80, .215); return w === 1 ? h : Math.max(h, isle1(x, z, r, e / w));
+}
+function isle1(x, z, r, e) { // e: 0 in the middle, 1 at the shore
   let h = PLAIN - 1.35 * smooth(.74, 1, e) - 5.5 * smooth(.97, 1.5, e);
   const wild = smooth(12.5, 19, r);                      // the middle stays perfectly flat for building
   if (wild) {
@@ -21,22 +24,24 @@ function first(x, z) { // the island everybody starts on
   return h;
 }
 // The new land in the east, joined to the first island by a sandbar. Nothing on the first island changes height, so old saves stay as they were.
-export const EAST = {x: 105, z: 12, r: 56}, FAR = {x0: -60, x1: 176, z0: -72, z1: 84}; // its middle and size; the box around both islands
+export const EAST = {x: 105, z: 12, r: 56}, FAR = {x0: -60, x1: 190, z0: -78, z1: 90}; // its middle and size; the box around both islands
 const BAR = [36, 5, 68, 8.5], RISE = [[150, 34, 9, 6], [147, -18, 8, 4.5]];
 // kept free of homes, in metres: a main street with stores along it, fields to the south, woods to the east. x0, z0, x1, z1
 export const ZONES = {street: [76, -3, 128, 25], farms: [76, 29, 128, 60], woods: [130, -34, 168, 62]};
 // The north shore, behind the cave, reaches further out than it once did: room for the glitches, away from the homes. grown: 0 gives the land as it was before
-const cape = a => { const d = wrap(a + Math.PI / 2) * 57.3; return .2 * smooth(40, 24, -d) * smooth(32, 19, d); }, wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
-function second(x, z, grown = 1) {
-  const dx = x - EAST.x, dz = z - EAST.z, r = Math.hypot(dx, dz); if (r > 100) return PLAIN - 6.85; const a = Math.atan2(dz, dx), e = r / (EAST.r * (1 + .06 * Math.sin(3 * a + .4) + .05 * Math.sin(5 * a + 1) + .03 * Math.sin(11 * a) + cape(a) * grown));
+const cape = a => { const d = wrap(a + Math.PI / 2) * 57.3; return .2 * smooth(40, 24, -d) * smooth(32, 19, d); };
+function second(x, z, grown = 2) {
+  const dx = x - EAST.x, dz = z - EAST.z, r = Math.hypot(dx, dz); if (r > 110) return PLAIN - 6.85; const a = Math.atan2(dz, dx), s = 1 + .06 * Math.sin(3 * a + .4) + .05 * Math.sin(5 * a + 1) + .03 * Math.sin(11 * a), e = r / (EAST.r * (s + cape(a) * Math.min(1, grown))), h = isle2(x, z, e); if (grown < 2 || e < .8) return h; const w = wider(a - Math.PI, 50, 85, .23); return w === 1 ? h : Math.max(h, isle2(x, z, r / (EAST.r * w * (s + cape(a) * .7))));
+}
+function isle2(x, z, e) {
   let h = PLAIN - 1.35 * smooth(.84, 1, e) - 5.5 * smooth(.98, 1.35, e); if (e < 1.1) h += (fbm(x * .1, z * .1) - .5) * .5 * smooth(1.1, .8, e);
   for (const [cx, cz, cr, ch] of RISE) { const d = Math.hypot(x - cx, z - cz) / cr; if (d < 1.5) h += ch * smooth(1.5, 0, d) * (.72 + .56 * fbm(x * .22 + cx, z * .22)); }
   return h;
 }
 function bar(x, z) { const [ax, az, bx, bz] = BAR, t = clamp(((x - ax) * (bx - ax) + (z - az) * (bz - az)) / ((bx - ax) ** 2 + (bz - az) ** 2), 0, 1), d = Math.hypot(x - ax - t * (bx - ax), z - az - t * (bz - az)), wide = 4.2 + 6.5 * (2 * t - 1) ** 2; return .85 - 6.2 * Math.max(smooth(wide, wide + 6.4, d), smooth(39, 34, x)); } // wider towards both shores, so there are no sharp corners in the water's edge to get caught in
-export const ground = (x, z) => { if (x < 34) return first(x, z); const l = Math.max(first(x, z), second(x, z)), b = bar(x, z), h = Math.max(l, b); if (h >= .85 || x > 74) return h; // dry land stays as it is. The corners under water, where the sandbar meets a shore, are filled in round
+export const ground = (x, z, grown = 2) => { if (x < 34) return first(x, z, grown); const l = Math.max(first(x, z, grown), second(x, z, grown)), b = bar(x, z), h = Math.max(l, b); if (h >= .85 || x > 74) return h; // dry land stays as it is. The corners under water, where the sandbar meets a shore, are filled in round
   const k = 4.5 * smooth(34, 40, x) * smooth(74, 66, x) * smooth(18, 11, Math.abs(z - 6.5)), m = k - Math.abs(l - b); return m > 0 ? Math.min(.85, h + m * m / (4 * k)) : h; };
-export const near = (x, z) => Math.hypot(x, z) < 44 || Math.hypot(x - EAST.x, z - EAST.z) < 70 || x > 38 && x < 58 && z > -4 && z < 16; // where people and pieces may be
+export const near = (x, z) => Math.hypot(x, z) < 50 || Math.hypot(x - EAST.x, z - EAST.z) < (x > 60 ? 82 : 70) || x > 38 && x < 58 && z > -4 && z < 16; // where people and pieces may be
 const slope = (x, z) => Math.hypot(ground(x + .4, z) - ground(x - .4, z), ground(x, z + .4) - ground(x, z - .4)) / .8;
 // the town's road and its fields, in metres
 export const ROAD = [[43, 5], [58, 7], [74, 12], [128, 12], [133, 18]], PLOTS = Array.from({length: 12}, (_, i) => [84 + i % 4 * 10, 35 + Math.floor(i / 4) * 8]), PLOT = [3.6, 2.4];
@@ -109,9 +114,9 @@ sea.frustumCulled = false; scene.add(sea);
 /* ---------- grass ---------- */
 export const MOST = 10; // people the grass bends around
 export const movers = {value: Array.from({length: MOST}, () => new THREE.Vector4(0, -99, 0, 1))};
-const COUNT = phone ? 26000 : 88000, root = [], seedA = [];
+const COUNT = phone ? 30000 : 104000, root = [], seedA = [];
 for (let i = 0, k = 0; i < COUNT * 6 && k < COUNT; i++) {
-  const over = Math.random() < .55, a = Math.random() * TAU, r = Math.sqrt(Math.random()) * (over ? 66 : 41), x = Math.cos(a) * r + (over ? EAST.x : 0), z = Math.sin(a) * r + (over ? EAST.z : 0), thick = vn(x * .23 + 5, z * .23) * .75 + vn(x * .7, z * .7 + 9) * .35;
+  const over = Math.random() < .55, a = Math.random() * TAU, r = Math.sqrt(Math.random()) * (over ? 78 : 47), x = Math.cos(a) * r + (over ? EAST.x : 0), z = Math.sin(a) * r + (over ? EAST.z : 0), thick = vn(x * .23 + 5, z * .23) * .75 + vn(x * .7, z * .7 + 9) * .35;
   if (grassy(x, z) * smooth(.3, .62, thick) < Math.random()) continue;
   root.push(x, ground(x, z) - .02, z, (.2 + .42 * Math.random()) * (.55 + thick * .8)); seedA.push(Math.random() * TAU, Math.random()); k++;
 }
@@ -139,22 +144,26 @@ export function mow(taken) { // hide grass wherever something has been built
 }
 
 /* ---------- rocks ---------- */
-export const rocks = [];
+export const rocks = [], stones1 = []; // stones1: where the rocks were before the islands grew. The woods were laid out around them
 {
   const g = new THREE.IcosahedronGeometry(1, 3), p = g.attributes.position, v = new V3();
   for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const k = .72 + .5 * fbm(v.x * 1.4 + v.y + 5, v.z * 1.4 - v.y + 5); v.multiplyScalar(k); v.y = Math.max(v.y, -.5) * .8; p.setXYZ(i, v.x, v.y, v.z); }
   g.computeVertexNormals();
   const list = [], R = i => h2(i * 3.7, 11.3);
   for (let i = 0; list.length < 46 && i < 4000; i++) {
-    const a = R(i) * TAU, r = 19 + R(i + .5) * 33, x = Math.cos(a) * r, z = Math.sin(a) * r, h = first(x, z);
+    const a = R(i) * TAU, r = 19 + R(i + .5) * 33, x = Math.cos(a) * r, z = Math.sin(a) * r, h = first(x, z, 1);
     if (h < -2.6 || (h > .9 && R(i + .2) > .2)) continue;
     list.push([x, h, z, .35 + Math.pow(R(i + .7), 3) * (h < .3 ? 2.4 : 1.3), a * 5]);
   }
-  for (let i = list.length - 1; i >= 0; i--) if (Math.abs(ground(list[i][0], list[i][2]) - list[i][1]) > .05) list.splice(i, 1); // where the sandbar and the new land are now
+  for (let i = list.length - 1; i >= 0; i--) if (Math.abs(ground(list[i][0], list[i][2], 1) - list[i][1]) > .05) list.splice(i, 1); // where the sandbar and the new land are now
   for (let i = 0, n = 0; n < 34 && i < 3000; i++) { // the new land's own rocks, along its shore and on its hills
-    const a = R(i + 5000) * TAU, r = 40 + R(i + 5000.5) * 30, x = EAST.x + Math.cos(a) * r, z = EAST.z + Math.sin(a) * r, was = Math.max(first(x, z), second(x, z, 0)), h = was; if (h < -2.6 || h > .75 && h < 3 || Math.hypot(x - 50, z - 6) < 16 || Math.hypot(x, z) < 46) continue; n++; if (Math.abs(ground(x, z) - was) < .05) list.push([x, h, z, .35 + Math.pow(R(i + 5000.7), 3) * 2.4, a * 5]);
+    const a = R(i + 5000) * TAU, r = 40 + R(i + 5000.5) * 30, x = EAST.x + Math.cos(a) * r, z = EAST.z + Math.sin(a) * r, was = Math.max(first(x, z, 1), second(x, z, 0)), h = was; if (h < -2.6 || h > .75 && h < 3 || Math.hypot(x - 50, z - 6) < 16 || Math.hypot(x, z) < 46) continue; n++; if (Math.abs(ground(x, z, 1) - was) < .05) list.push([x, h, z, .35 + Math.pow(R(i + 5000.7), 3) * 2.4, a * 5]);
   }
-  for (let i = 0, n = 0; n < 9 && i < 400; i++) { const a = -Math.PI / 2 + (R(i + 9000) - .55) * 1.1, r = 58 + R(i + 9000.5) * 16, x = EAST.x + Math.cos(a) * r, z = EAST.z + Math.sin(a) * r, h = ground(x, z); if (h < -2.2 || h > .7) continue; n++; list.push([x, h, z, .4 + Math.pow(R(i + 9000.7), 3) * 2.4, a * 5]); } // and along the cape
+  for (let i = 0, n = 0; n < 9 && i < 400; i++) { const a = -Math.PI / 2 + (R(i + 9000) - .55) * 1.1, r = 58 + R(i + 9000.5) * 16, x = EAST.x + Math.cos(a) * r, z = EAST.z + Math.sin(a) * r, h = ground(x, z, 1); if (h < -2.2 || h > .7) continue; n++; list.push([x, h, z, .4 + Math.pow(R(i + 9000.7), 3) * 2.4, a * 5]); } // and along the cape
+  for (const [x, , z, s] of list) if (s > .5) stones1.push([x, z, s * .8]); for (let i = list.length - 1; i >= 0; i--) if (Math.abs(ground(list[i][0], list[i][2]) - list[i][1]) > .05) list.splice(i, 1);
+  for (let i = 0, n = 0; n < 34 && i < 4000; i++) { // and along the shores as they are now
+    const over = i % 3 > 0, a = R(i + 12000) * TAU, r = over ? 50 + R(i + 12000.5) * 34 : 30 + R(i + 12000.5) * 22, x = Math.cos(a) * r + (over ? EAST.x : 0), z = Math.sin(a) * r + (over ? EAST.z : 0), h = ground(x, z); if (h < -2 || h > .5 || h - ground(x, z, 1) < .3 || over && Math.abs(wrap(a)) < .45 /* the boat comes in here */ || list.some(q => Math.hypot(q[0] - x, q[2] - z) < 3)) continue; n++; list.push([x, h, z, .35 + Math.pow(R(i + 12000.7), 3) * 2.2, a * 5]);
+  }
   const m = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({color: 0x4e5a5b, roughness: .82}), list.length), o = new THREE.Object3D();
   list.forEach(([x, y, z, s, t], i) => { o.position.set(x, y + s * .12, z); o.rotation.set(0, t, 0); o.scale.set(s, s * (.7 + h2(i, 2) * .7), s); o.updateMatrix(); m.setMatrixAt(i, o.matrix); if (s > .5) rocks.push([x, z, s * .8]); });
   m.castShadow = m.receiveShadow = true; m.computeBoundingSphere(); scene.add(m);
@@ -167,7 +176,7 @@ export const rocks = [];
 /* ---------- drifting lights ---------- */
 const flies = new THREE.BufferGeometry(); {
   const n = 200, s = new Float32Array(n * 4), p = new Float32Array(n * 3);
-  for (let i = 0; i < n; i++) { const over = i > 100, a = Math.random() * TAU, r = 5 + Math.random() * (over ? 46 : 29), x = Math.cos(a) * r + (over ? EAST.x : 0), z = Math.sin(a) * r + (over ? EAST.z : 0); p.set([x, Math.max(ground(x, z), .2) + .4 + Math.random() * 2.4, z], i * 3); for (let k = 0; k < 4; k++) s[i * 4 + k] = Math.random(); }
+  for (let i = 0; i < n; i++) { const over = i > 100, a = Math.random() * TAU, r = 5 + Math.random() * (over ? 56 : 35), x = Math.cos(a) * r + (over ? EAST.x : 0), z = Math.sin(a) * r + (over ? EAST.z : 0); p.set([x, Math.max(ground(x, z), .2) + .4 + Math.random() * 2.4, z], i * 3); for (let k = 0; k < 4; k++) s[i * 4 + k] = Math.random(); }
   flies.setAttribute('position', new THREE.BufferAttribute(p, 3)); flies.setAttribute('s', new THREE.BufferAttribute(s, 4));
 }
 export const ratio = {value: 1};

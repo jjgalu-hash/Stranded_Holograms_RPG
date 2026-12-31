@@ -14,7 +14,7 @@ export const find = id => live.get(id)?.item;
 const cellsOf = (shape, it) => ready(shape).turns[it.r].map(([x, y, z]) => key(x + it.x, y + it.y, z + it.z));
 function seat(mesh, shape, it) { const [w, , d] = ready(shape).size(it.r); mesh.position.set((it.x + w / 2) * U, it.y * U, (it.z + d / 2) * U); mesh.rotation.y = it.r * Math.PI / 2; mesh.updateMatrixWorld(); }
 let mowSoon = 0; const trim = () => { clearTimeout(mowSoon); mowSoon = setTimeout(() => mow((x, y, z) => { const a = Math.floor(x / U), b = Math.floor(z / U), c = Math.floor((y + .1) / U); return full.has(key(a, c, b)) || full.has(key(a, c + 1, b)) || lanes.some(([p, q, r, s]) => x > p && z > q && x < r && z < s); }), 30); };
-export const lanes = [], mowed = l => { lanes.splice(0, 9, ...l); trim(); }; // paths where the grass stays short: [x0, z0, x1, z1] in metres
+export const lanes = [], mowed = l => { lanes.splice(0, 99, ...l); trim(); }; // paths where the grass stays short: [x0, z0, x1, z1] in metres
 
 export function add(shape, it, pop) {
   const mesh = new THREE.Mesh(ready(shape).geo, matOf(shape)); mesh.castShadow = mesh.receiveShadow = true; seat(mesh, shape, it); scene.add(mesh);
@@ -130,7 +130,7 @@ const box = new THREE.Box3(), pb = new THREE.Box3();
 export const keep = {off: () => false}; // filled in by main.js: whether a piece of ground, in metres, is too close to monsters
 export function why(shape, it) { // null when it fits, otherwise the reason it can't go here
   const [w, h, d] = ready(shape).size(it.r), cx = (it.x + w / 2) * U, cz = (it.z + d / 2) * U;
-  if (!land(cx, cz) || Math.hypot(cx, cz) > 43 && cx < 38 || ground(cx, cz) < (shape.kind === 'tree' ? .35 : -2.2)) return shape.kind === 'tree' ? 'Trees need dry ground' : 'Too far out to sea';
+  if (!land(cx, cz) || Math.hypot(cx, cz) > 49 && cx < 38 || ground(cx, cz) < (shape.kind === 'tree' ? .35 : -2.2)) return shape.kind === 'tree' ? 'Trees need dry ground' : 'Too far out to sea';
   if (keep.off(it.x * U, it.z * U, (it.x + w) * U, (it.z + d) * U)) return 'Too close to the glitches. Nobody would be safe here';
   if (it.y + h > 200) return 'That is as high as you can build';
   if (cellsOf(shape, it).some(k => full.has(k))) return 'Something is in the way';
@@ -158,7 +158,7 @@ function rest(x, z, top, id, j) { // where a wheel really rests on this cell: sm
   const {shape: s, item: it, mesh: m} = live.get(id); if (!isSmooth(s.kind)) return top;
   const a = it.r * Math.PI / 2, c = Math.cos(a), n = Math.sin(a), dx = (x - m.position.x) / U, dz = (z - m.position.z) / U, y = surface(s.kind, s.dims, dx * c - dz * n, dx * n + dz * c, j - it.y); return y === null ? -99 : (y + it.y) * U;
 }
-const within = (x, z) => Math.abs(x) < 44 && Math.abs(z) < 44 || land(x, z);
+const within = (x, z) => Math.abs(x) < 47 && Math.abs(z) < 47 || land(x, z);
 walk.floor = (x, y, z) => { let f = ground(x, z); if (within(x, z)) each(x, z, .3, Math.max(-6, f - .5), y + STEP, (top, id, j) => { top = rest(x, z, top, id, j); if (top <= y + STEP) f = Math.max(f, top); });
   if (within(x, z) && y - f > STEP) each(x, z, WIDE, Math.max(-6, f - .5), y + STEP - U, top => { if (top <= y + STEP) f = Math.max(f, top); }); // a long drop: stay up until the whole platform is clear of the edge
   return f; };
