@@ -47,7 +47,8 @@
         "name": "Mike",
         "figure": "Mike",
         "sex": "m"
-      }
+      },
+      "gift": "lead"
     },
     {
       "id": "Xdeckhand",
@@ -69,7 +70,8 @@
         "name": "Jimbo",
         "figure": "Jimbo",
         "sex": "m"
-      }
+      },
+      "gift": "rope"
     },
     {
       "id": "Xdoctor",
@@ -91,7 +93,8 @@
         "name": "Lysandra",
         "figure": "Lysandra",
         "sex": "w"
-      }
+      },
+      "gift": "care"
     },
     {
       "id": "Xcarpenter",
@@ -113,7 +116,8 @@
         "name": "Shizuka",
         "figure": "Shizuka",
         "sex": "w"
-      }
+      },
+      "gift": "build"
     },
     {
       "id": "Xbotanist",
@@ -135,7 +139,8 @@
         "name": "MaryAnn",
         "figure": "MaryAnn",
         "sex": "w"
-      }
+      },
+      "gift": "plants"
     },
     {
       "id": "Xcook",
@@ -157,7 +162,8 @@
         "name": "Julius",
         "figure": "Julius",
         "sex": "m"
-      }
+      },
+      "gift": "cook"
     },
     {
       "id": "Xradio",
@@ -179,7 +185,8 @@
         "name": "Kira",
         "figure": "Kira",
         "sex": "w"
-      }
+      },
+      "gift": "tools"
     },
     {
       "id": "Xsurveyor",
@@ -201,7 +208,282 @@
         "name": "Steven",
         "figure": "Steven",
         "sex": "m"
-      }
+      },
+      "gift": "find"
     }
-  ]
+  ],
+  "camp": {
+    "start": {
+      "water": 4,
+      "berries": 4
+    },
+    "goods": [
+      {
+        "id": "wood",
+        "name": "Wood",
+        "burns": 40
+      },
+      {
+        "id": "grass",
+        "name": "Grass"
+      },
+      {
+        "id": "water",
+        "name": "Water",
+        "water": 1
+      },
+      {
+        "id": "berries",
+        "name": "Berries",
+        "food": 0.5
+      },
+      {
+        "id": "fish",
+        "name": "Fish",
+        "food": 1
+      },
+      {
+        "id": "rope",
+        "name": "Rope"
+      },
+      {
+        "id": "metal",
+        "name": "Scrap metal"
+      }
+    ],
+    "sources": [
+      {
+        "id": "drift",
+        "look": "drift",
+        "does": "Pick up driftwood",
+        "gives": {
+          "wood": 2
+        },
+        "secs": 2,
+        "again": 0.8,
+        "many": 10
+      },
+      {
+        "id": "reed",
+        "look": "reed",
+        "does": "Cut long grass",
+        "gives": {
+          "grass": 2
+        },
+        "secs": 2,
+        "again": 0.7,
+        "many": 10
+      },
+      {
+        "id": "bush",
+        "look": "bush",
+        "does": "Pick berries",
+        "gives": {
+          "berries": 2
+        },
+        "secs": 3,
+        "again": 0.9,
+        "many": 10
+      },
+      {
+        "id": "spring",
+        "look": "spring",
+        "does": "Fill the bottles",
+        "gives": {
+          "water": 3
+        },
+        "secs": 3,
+        "again": 0,
+        "many": 1
+      },
+      {
+        "id": "wreck",
+        "look": "wreck",
+        "does": "Search the wreck",
+        "gives": {
+          "metal": 1,
+          "wood": 1
+        },
+        "secs": 5,
+        "again": 0.6,
+        "many": 1
+      },
+      {
+        "id": "fish",
+        "look": "fish",
+        "does": "Catch a fish",
+        "gives": {
+          "fish": 1
+        },
+        "secs": 4,
+        "again": 0.5,
+        "many": 5,
+        "needs": "spear"
+      },
+      {
+        "id": "palm",
+        "look": "palm",
+        "does": "Chop this palm",
+        "gives": {
+          "wood": 6
+        },
+        "secs": 4,
+        "again": 1.5,
+        "many": 10,
+        "needs": "axe"
+      }
+    ],
+    "builds": [
+      {
+        "id": "fire",
+        "look": "fire",
+        "name": "Campfire",
+        "about": "Warmth and light at night. Food eaten beside it does more good. It needs wood to keep burning.",
+        "cost": {
+          "wood": 4,
+          "grass": 2
+        },
+        "secs": 3,
+        "most": 4
+      },
+      {
+        "id": "rope",
+        "name": "Rope",
+        "about": "Twisted from long grass. It holds everything else together.",
+        "cost": {
+          "grass": 3
+        },
+        "gives": {
+          "rope": 1
+        },
+        "secs": 3
+      },
+      {
+        "id": "leanto",
+        "look": "leanto",
+        "name": "Lean-to",
+        "about": "A roof of poles and grass. It keeps the wind off two people at night.",
+        "cost": {
+          "wood": 6,
+          "grass": 6,
+          "rope": 1
+        },
+        "secs": 6,
+        "needs": "fire",
+        "most": 8
+      },
+      {
+        "id": "bench",
+        "look": "bench",
+        "name": "Workbench",
+        "about": "A flat log on good legs. Real tools are made here.",
+        "cost": {
+          "wood": 8,
+          "rope": 2
+        },
+        "secs": 6,
+        "needs": "leanto",
+        "most": 1
+      },
+      {
+        "id": "spear",
+        "tool": true,
+        "name": "Fishing spear",
+        "about": "For everybody to use. The fish near the shore are waiting.",
+        "cost": {
+          "wood": 2,
+          "rope": 1
+        },
+        "secs": 4,
+        "needs": "fire"
+      },
+      {
+        "id": "axe",
+        "tool": true,
+        "name": "Axe",
+        "about": "For everybody to use. Palms give much more wood than driftwood.",
+        "cost": {
+          "wood": 2,
+          "rope": 1,
+          "metal": 2
+        },
+        "secs": 5,
+        "needs": "bench"
+      }
+    ],
+    "goals": [
+      {
+        "say": "You’re alive, all eight of you. Pick up driftwood along the beach and cut some long grass.",
+        "when": {
+          "have": {
+            "wood": 4,
+            "grass": 2
+          }
+        }
+      },
+      {
+        "say": "It will be cold tonight. Open Camp and make a campfire.",
+        "when": {
+          "built": {
+            "fire": 1
+          }
+        }
+      },
+      {
+        "say": "Keep the fire going. The others help with wood, water and food. Twist some rope from long grass.",
+        "when": {
+          "have": {
+            "rope": 1
+          }
+        }
+      },
+      {
+        "say": "Build a lean-to near the fire, so nobody sleeps in the wind.",
+        "when": {
+          "built": {
+            "leanto": 1
+          }
+        }
+      },
+      {
+        "say": "There are fish in the shallows. Make a fishing spear.",
+        "when": {
+          "built": {
+            "spear": 1
+          }
+        }
+      },
+      {
+        "say": "Get everybody through the first night.",
+        "when": {
+          "days": 1
+        }
+      },
+      {
+        "say": "A proper camp needs a workbench.",
+        "when": {
+          "built": {
+            "bench": 1
+          }
+        }
+      },
+      {
+        "say": "Search the wreck for metal, and make an axe at the workbench.",
+        "when": {
+          "built": {
+            "axe": 1
+          }
+        }
+      },
+      {
+        "say": "Now make it comfortable: four lean-tos, a roof for everyone.",
+        "when": {
+          "built": {
+            "leanto": 4
+          }
+        }
+      }
+    ],
+    "done": "Everybody is alive, warm and fed. This is where the first play test ends, but you can keep going."
+  }
 }
