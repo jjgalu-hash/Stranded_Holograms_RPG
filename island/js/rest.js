@@ -17,10 +17,12 @@ export function fits(i, boxes) { // dry, nearly level and empty. boxes: everythi
 }
 let here = null, done = null, buds = [], air = null, grown = 1; const FALL = phone ? 18 : 44;
 export const up = () => !!here, built = () => !!done, middle = () => here, BENCH = [0, 2.1];
-export const hits = (x, z, r = 0) => !!here && Math.hypot(x - here[0], z - here[1]) < R + r, over = (a, b, c, d) => !!here && Math.hypot(clamp(here[0], a, c) - here[0], clamp(here[1], b, d) - here[1]) < R; // nobody builds here
+export const hits = (x, z, r = 0) => !!here && Math.hypot(x - here[0], z - here[1]) < R + r, over = (a, b, c, d) => !!here && (Math.hypot(clamp(here[0], a, c) - here[0], clamp(here[1], b, d) - here[1]) < R || kept.some(([x, z]) => Math.hypot(clamp(x, a, c) - x, clamp(z, b, d) - z) < 1)); // nobody builds here
 export const lawns = graves => !here ? [] : [...(done ? [[-3.3, -1.7, 3.3, 2.5], [-1.7, -3.3, 1.7, 3.3], [-2.6, -2.6, 2.6, 2.6]] : [[-1, -.8, 1, .8]]), ...graves.map(([x, z]) => [x - here[0] - .55, z - here[1] - .5, x - here[0] + .55, z - here[1] + .7])].map(([a, b, c, d]) => [here[0] + a, here[1] + b, here[0] + c, here[1] + d]);
 const arc = (a, r) => [here[0] + Math.sin(a) * r, here[1] - Math.cos(a) * r, -a]; // x, z and the turn that faces the middle
-export const first = i => arc(([3, 4, 2, 5, 1, 6, 0, 7][i] - 3.5) * .385, 4.55), more = i => i < 9 ? arc((i - 4) * .34, 6.05) : null; // room for eight in the front row, and for more behind them
+export const first = i => arc(([3, 4, 2, 5, 1, 6, 0, 7][i] - 3.5) * .385, 4.55); // the front row: one place for each of the first eight, and for nobody else
+export const more = () => [8.3, 10.1].flatMap(r => Array.from({length: 11}, (_, i) => arc(-.35 - i * 1.9 / r, r))); // everybody else rests outside the ring of old stones, on the side of the old ring. Which of these are free is up to main.js
+let kept = []; export const hold = l => { kept = l; }; // stones outside the ring keep their ground free too
 export const seats = () => [-.58, .58, -1.74, 1.74].map(x => [here[0] + x, here[1] + BENCH[1] + .05]); // where people sit, all looking out to sea
 export function reach(p) { if (!here) return null; const x = p.x - here[0], z = p.z - here[1]; if (done && Math.abs(x - BENCH[0]) < 2.9 && Math.abs(z - BENCH[1]) < 1.5) return {do: 'rest', x: here[0], z: here[1] + BENCH[1]}; return Math.hypot(x, z) < (done ? 3.2 : 4.4) ? {do: 'quiet', x: here[0], z: here[1]} : null; }
 
