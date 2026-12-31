@@ -5,7 +5,7 @@ import {plain} from './minds.js';
 import {okId, FW, FH, STEPS} from './walks.js';
 
 const FORMAT = 'bigbangbuilder-island', BIG = 9.5e7, KIND = ['cube', 'box', 'pyramid', 'sphere', 'ovoid', 'donut', 'tree'], NAME = /^[\p{L}\p{N}][\p{L}\p{N} '’-]{0,19}$/u;
-const FIELDS = ['town', 'minds', 'homes', 'vacant', 'cast', 'kin', 'looks', 'echo', 'story', 'chat', 'errand', 'mayor', 'finds', 'hero', 'quests', 'keys', 'ship', 'saga', 'bots', 'roles', 'romance', 'works', 'peddler', 'balls', 'art', 'yours', 'fun', 'feats', 'stats', 'pieces', 'square', 'holo', 'rest'];
+const FIELDS = ['town', 'minds', 'homes', 'vacant', 'cast', 'kin', 'looks', 'echo', 'story', 'chat', 'errand', 'mayor', 'finds', 'hero', 'quests', 'keys', 'ship', 'saga', 'bots', 'roles', 'romance', 'works', 'peddler', 'balls', 'art', 'yours', 'fun', 'feats', 'stats', 'pieces', 'square', 'holo', 'rest', 'intro'];
 const bad = m => { throw Object.assign(new Error(m), {told: true}); }, own = (o, k) => o && typeof o === 'object' && Object.hasOwn(o, k) ? o[k] : undefined, whole = (v, a, b) => Number.isInteger(v) && v >= a && v <= b, count = v => { let c = 0; for (; v; v &= v - 1) c++; return c; };
 function scrub(v, left, deep = 0) { // plain data only: no odd keys, nothing endless
   if (--left.n < 0 || deep > 14) bad('That island file is too tangled to read.');
