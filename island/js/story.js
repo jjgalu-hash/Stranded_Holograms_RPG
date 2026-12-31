@@ -1,5 +1,5 @@
 // Which story this page plays, and what that story brings along.
-// Path A is the first story, the one the game was written with. Its words and scenes stay in the code, its save keeps every name it ever had, and nothing here changes it.
+// Path A is the first story, the one the game was written with. Its scenes stay in the code, its people and their words are in cartridges/island/story.json (see tale.js), its save keeps every name it ever had, and nothing here changes it.
 // Path B is a cartridge: a folder in cartridges/ with one cartridge.json. That file is only ever read as data. It names its people, its words and the systems it wants, and everything else in the game is shared.
 // A cartridge can't bring code, addresses, keys, spending or a choice of model, and it can't change the rules that keep children safe. Whatever isn't on the lists below is dropped.
 export const FIRST = 'island', LIST = [ // every story that comes with the game. ready: false hides it from the usual list until it can be played

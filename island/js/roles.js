@@ -3,20 +3,13 @@
 // Two things need care. Somebody called Kira may be cast in Shizuka's part, so a name that has been translated carries an invisible mark and is never translated twice.
 // And what comes from outside (typed by the player, or written by Claude) uses the names people read, so it is translated back before it's kept.
 import {cart} from './story.js';
+import {tale} from './tale.js';
+const parts = (cart || tale).roles;
 export const DRAWN = ['Kira', 'Lysandra', 'Julius', 'Shizuka', 'Jimbo', 'MaryAnn', 'Mike', 'Steven']; // the eight figures the game began with. In the first story the parts are called the same
-export const SLOTS = cart ? cart.roles.map(r => r.id) : DRAWN, MARK = '\u034f', SEX = {Kira: 'w', Lysandra: 'w', Shizuka: 'w', MaryAnn: 'w', Julius: 'm', Jimbo: 'm', Mike: 'm', Steven: 'm'};
-export const USUAL = Object.fromEntries(cart ? cart.roles.map(r => [r.id, {name: r.usual.name, from: r.usual.figure, sex: r.usual.sex}]) : DRAWN.map(n => [n, {name: n, from: n, sex: SEX[n]}])); // who plays a part when nobody chose
+export const SLOTS = parts.map(r => r.id), MARK = '\u034f', SEX = {Kira: 'w', Lysandra: 'w', Shizuka: 'w', MaryAnn: 'w', Julius: 'm', Jimbo: 'm', Mike: 'm', Steven: 'm'};
+export const USUAL = Object.fromEntries(parts.map(r => [r.id, {name: r.usual.name, from: r.usual.figure, sex: r.usual.sex}])); // who plays a part when nobody chose
 // What the others say about each part before anybody has it. {they} becomes she or he once somebody does, and {has/have} follows it
-export const PARTS = cart ? Object.fromEntries(cart.roles.map(r => [r.id, [r.title, r.about]])) : {
-  Kira: ['The stranded one', 'Stuck here and trying to find a way back to {their} ship. Some say {they} {is/are} crazy.'],
-  Shizuka: ['The shipbuilder', 'Rumored to come from a ship building family. {They} {doesn’t/don’t} talk about it, or to you.'],
-  Jimbo: ['The caretaker', 'Once looked after a very big light. {They} may have pressed something. Best not to ask {them}.'],
-  Lysandra: ['The dreamer', 'Knows paths {they} {has/have} never walked. Took an arrow in the knee, and tells everybody.'],
-  Julius: ['The star counter', 'Says the stars are going missing. People laughed, so now {they} {makes/make} soup.'],
-  MaryAnn: ['The farmer', 'Comes from a village that isn’t on any map. Said to have held it for nine days with {their} pitchfork.'],
-  Mike: ['The captain', 'Used to guard a gate. {They} closed it one night, and still {listens/listen} at the stones.'],
-  Steven: ['The courier', 'Carried cargo and never asked what was in it. Something about that keeps {them} awake.'],
-};
+export const PARTS = Object.fromEntries(parts.map(r => [r.id, [r.title, r.about]]));
 const WORDS = {w: {they: 'she', them: 'her', their: 'her', theirs: 'hers'}, m: {they: 'he', them: 'him', their: 'his', theirs: 'his'}, n: {they: 'they', them: 'them', their: 'their', theirs: 'theirs'}};
 const word = (k, sex) => { const [one, many] = k.split('/'); if (many !== undefined) return WORDS[sex] ? one : many; const v = (WORDS[sex] || WORDS.n)[k.toLowerCase()]; return v === undefined ? null : k[0] === k[0].toUpperCase() ? v[0].toUpperCase() + v.slice(1) : v; };
 export const say = (t, sex) => t.replace(/\{([^{}.]{1,30})\}/g, (m, k) => word(k, sex) ?? m);

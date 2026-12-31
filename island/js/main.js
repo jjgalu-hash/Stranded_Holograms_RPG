@@ -73,6 +73,7 @@ import {PitView} from './pitview.js';
 import {evening} from './evening.js';
 import * as OP from './opening.js';
 import * as CT from './story.js';
+import {tale} from './tale.js';
 const {bench} = B;
 
 /* ---------- saved game ---------- */
@@ -418,7 +419,7 @@ function loop(t) {
   if (ms < 250) { slow += ms; if (++frames === 60) { if (slow / 60 > 25 && quality > .6) { quality = Math.max(.6, quality * .8); resize(); } slow = frames = 0; } } // less detail on slower graphics cards
 }
 /* ---------- the people: name, light colour, starting spot. Each picture sheet is art/<name>.js ---------- */
-const CAST = CT.cart ? CT.cart.roles.map(r => [r.id, r.tint, ...r.at]) : [['Kira', '#5fb4ff', 0, 3], ['Lysandra', '#4fe0d0', -5, -2], ['Julius', '#6f8cff', 5.5, -1.5], ['Shizuka', '#ffb3c8', -3, -8], ['Jimbo', '#ffb84f', 4, -8.5], ['MaryAnn', '#8fd0ff', -10, 3], ['Mike', '#9ff08a', 10, 4], ['Steven', '#ff9468', -7, 9.5]];
+const CAST = (CT.cart || tale).roles.map(r => [r.id, r.tint, ...r.at]);
 const FACES = {}, ORIG = {...DRAWN8, ...Object.fromEntries(Object.entries(FOLK).map(([k, f]) => [k, f.face]))}, resting = {}; // resting: people who are stars for now
 const LOOKS = CA.DRAWN, MORE = Object.keys(FOLK), here8 = n => LOOKS.includes(n) || MORE.includes(n), pictured = n => MORE.includes(n) || C.hasArt(n); // the usual eight, and everybody else who comes with the game
 const script = src => new Promise((ok, no) => document.head.append(el('script', {src, onload: ok, onerror: () => no(new Error('Could not load ' + src))})));
@@ -1305,7 +1306,7 @@ function dismiss(name) { // somebody the player made leaves for good
   CAST.splice(CAST.findIndex(c => c[0] === name), 1); NAMES.splice(NAMES.indexOf(name), 1); delete coming[name]; delete FACES[name]; delete game.minds[name]; delete game.homes[name]; delete game.hero.xps[name]; if (game.me === name) delete game.me; delete game.looks[name]; tiles(); save(); toast(name + ' has left the island');
 }
 /* ---------- names, and who is who. Nobody arrives from elsewhere: new people are born here, to families that go back to the eight ---------- */
-const CALLED = [['Nora', 'Ines', 'Ruby', 'Odette', 'Maya', 'Sana', 'Willa', 'Freya', 'Lena', 'Meera', 'Anouk', 'Zadie', 'Greta', 'Pearl', 'Noemi', 'Iris', 'Thea', 'Juno'], ['Theo', 'Caspian', 'Emil', 'Felix', 'Bruno', 'Hugo', 'Dario', 'Oskar', 'Tomas', 'Gus', 'Silas', 'Rowan', 'Elio', 'Idris', 'Lars', 'Otis', 'Milo', 'Arlo']], BORN = {Kira: 'w', Lysandra: 'w', Shizuka: 'w', MaryAnn: 'w', Julius: 'm', Jimbo: 'm', Mike: 'm', Steven: 'm', ...Object.fromEntries(MORE.map(n => [n, FOLK[n].sex]))}; // a first guess, which the player can change under Self
+const CALLED = [['Nora', 'Ines', 'Ruby', 'Odette', 'Maya', 'Sana', 'Willa', 'Freya', 'Lena', 'Meera', 'Anouk', 'Zadie', 'Greta', 'Pearl', 'Noemi', 'Iris', 'Thea', 'Juno'], ['Theo', 'Caspian', 'Emil', 'Felix', 'Bruno', 'Hugo', 'Dario', 'Oskar', 'Tomas', 'Gus', 'Silas', 'Rowan', 'Elio', 'Idris', 'Lars', 'Otis', 'Milo', 'Arlo']], BORN = {...CA.SEX, ...Object.fromEntries(MORE.map(n => [n, FOLK[n].sex]))}; // a first guess, which the player can change under Self
 const sexed = c => (c.from && (BORN[c.from] || Object.values(game.roles || {}).find(r => r.from === c.from)?.sex || K.sexOf(game.kin, c.from))) || (/\b(she|her|woman|lady|girl|queen|mother|grandmother|sister|wife|witch|princess)\b/i.test(c.about) ? 'w' : /\b(he|his|him|man|guy|boy|king|father|grandfather|brother|husband|beard|bearded|wizard|prince)\b/i.test(c.about) ? 'm' : null);
 const any = l => l[Math.floor(Math.random() * l.length)], DYES = ['#7fb2d9', '#d98a7f', '#8fc58a', '#d9bf6a', '#b08fd0', '#e3a0b8', '#6fc2b8', '#c9c4b8'], GLOWS = ['#5fb4ff', '#4fe0d0', '#9ff08a', '#ffb84f', '#ff9468', '#ff9ec4', '#b79bff'];
 const freeName = sex => { const l = [...CALLED[sex === 'w' ? 0 : 1], ...CALLED.flat()].filter((n, i, all) => i < 18 || all.slice(0, 18).every(q => C.okName(q, [...NAMES, ...CA.names()]))).filter(n => !C.okName(n, [...NAMES, ...CA.names()]) && !resting[n] && !RO.find(n)); return l.length ? any(l) : null; };
