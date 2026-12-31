@@ -2,7 +2,7 @@ import {createRequire} from 'node:module'; const {chromium}=createRequire(import
 // usage: port out mode(save|new) steps [story]
 const [,, port, out, mode, steps='1200', story='']=process.argv, base=`http://127.0.0.1:${port}/`;
 const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']}), c=await b.newContext({viewport:{width:900,height:600}}), p=await c.newPage(), log=[];
-p.on('console',m=>{if(['error','warning'].includes(m.type()))log.push(m.type()+': '+m.text().slice(0,300));}); p.on('pageerror',e=>log.push('PAGEERROR '+(e.stack||e).slice(0,600)));
+p.on('console',m=>{if(['error','warning'].includes(m.type()))log.push(m.type()+': '+m.text().slice(0,300));}); p.on('pageerror',e=>log.push('PAGEERROR '+String(e.stack||e).slice(0,600)));
 await c.route(/cdn\.jsdelivr\.net\/npm\/three@0\.180\.0\/(.*)/,r=>{const f=process.env.THREE+'/'+r.request().url().split('three@0.180.0/')[1].split('?')[0];r.fulfill({body:readFileSync(f),contentType:'text/javascript',headers:{'access-control-allow-origin':'*'}});});
 const save=mode==='save'?readFileSync(process.env.SAVE,'utf8'):null;
 await p.addInitScript(({save,story})=>{ let s=12345; Math.random=()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;}; const T=1798700000000; Date.now=()=>T; window.holdLoop=true;
