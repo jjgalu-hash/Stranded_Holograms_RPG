@@ -2,6 +2,7 @@
 // A life is called "Jimbo v00"; the next life of the same root name is "Jimbo v01". That's how it is written down everywhere; people only ever read "Jimbo" and "Jimbo v2" (plain, below). Time only passes while the game is open.
 // One rule stands above the rest: romance is for grown-ups only. Two adults of the same generation may pair whatever their ages. Across generations it also takes about the same age.
 // Nothing somebody felt for a child counts: when the younger one has grown up, those two start over as acquaintances, and anything more has to grow between two adults.
+import {role} from './tale.js';
 export const HOUR = 3600, SPARK = 150, KIDS = 3, WAIT = 240, WARM = 4 * HOUR, MOURN = 600; // MOURN: how long somebody who lost a partner wants to be alone first
 // // WARM: how long somebody lives once they have woken in their own body // WAIT: how long a child is on the way
 export const id = (root, v) => root + ' v' + String(v).padStart(2, '0');
@@ -54,17 +55,8 @@ export const suits = (k, a, b) => !!sexOf(k, a) && !!sexOf(k, b) && sexOf(k, a) 
 export const widowed = (k, r) => { const l = life(k, r); return !!l && !l.partner && l.late.length > 0; }, mourning = (k, r) => widowed(k, r) && k.time - (life(k, r).lost ?? -MOURN) < MOURN;
 export const mayMarry = (k, a, b) => suits(k, a, b) && mayPair(k, a, b) && !mourning(k, a) && !mourning(k, b) && flesh(k, a) === flesh(k, b) && !life(k, a).partner && !life(k, b).partner;
 export const SURE = 85, says = (k, a, b) => bond(k, a, b) >= SURE; // when the player asks: does a say yes to b? Only when a likes them about as much as anybody can
-const NO = { // [not for a long while, nearly there]
-  Kira: ['I came here for spare parts, not for a heart. Let’s fly a few more laps first.', 'My heading keeps drifting that way. Give me a little more time to trust the instruments.'],
-  Lysandra: ['The lights in the temple say nothing about this. I took that as a no.', 'I have a feeling about us. I’d like it to finish arriving.'],
-  Julius: ['By my calculations we have barely met. I can show you the chart.', 'We are in a very promising orbit. Another turn or two.'],
-  Shizuka: ['No. Was there anything else?', 'D-don’t be ridiculous. Ask me again some other day. Or don’t. But do.'],
-  Jimbo: ['Me? Oh no. I press the wrong button on toasters. This is a big button.', 'I nearly said yes and then I panicked. Can we ask me again later?'],
-  MaryAnn: ['You don’t pull up a carrot the day you plant it, dear.', 'It’s growing nicely. A little more sun and I’ll say yes.'],
-  Mike: ['I took an arrow in the knee once. I’m not kneeling for just anybody.', 'My guard is almost down. Almost.'],
-  Steven: ['I never sign on the first offer. Bad business.', 'You drive a hard bargain, and I’m very close to taking it.'],
-}, OPEN = [['We hardly know each other. Can we start with a walk?', 'That’s sweet, but no. Not like this.'], ['I like you a lot. I’m just not quite there yet.', 'Ask me again soon? I think I know what I’ll say.']], SHY = [['No. And please don’t ask in front of people.', 'I’d rather not.'], ['Maybe. That’s all you get today.', 'I’m thinking about it. Quietly.']];
-export function refusal(k, a, b, R = Math.random) { const v = bond(k, a, b), n = v >= 55 ? 1 : 0, l = (guarded(a) ? SHY : OPEN)[n]; return v <= -10 ? (guarded(a) ? 'I would sooner marry a cube.' : 'Us two? We can’t even share a sunset without arguing.') : own(NO, a)?.[n] || l[Math.floor(R() * l.length)]; }
+const OPEN = [['We hardly know each other. Can we start with a walk?', 'That’s sweet, but no. Not like this.'], ['I like you a lot. I’m just not quite there yet.', 'Ask me again soon? I think I know what I’ll say.']], SHY = [['No. And please don’t ask in front of people.', 'I’d rather not.'], ['Maybe. That’s all you get today.', 'I’m thinking about it. Quietly.']];
+export function refusal(k, a, b, R = Math.random) { const v = bond(k, a, b), n = v >= 55 ? 1 : 0, l = (guarded(a) ? SHY : OPEN)[n]; return v <= -10 ? (guarded(a) ? 'I would sooner marry a cube.' : 'Us two? We can’t even share a sunset without arguing.') : role(a)?.refuses[n] || l[Math.floor(R() * l.length)]; }
 export function wed(k, a, b) { // two people become a couple, on their own or because the player says so. False when the rules don't allow it
   if (!mayMarry(k, a, b)) return false; const x = life(k, a), y = life(k, b); x.partner = shown(k, b); y.partner = shown(k, a); x.since = y.since = k.time; return true;
 }

@@ -1,9 +1,9 @@
 // The villagers' own hunts: who goes, how often, and what they learn from it. Plain rules, no Claude, nobody dies.
 import {TOP, FULL, xpOf, levelOf, share, learn} from './heroes.js';
+import {role} from './tale.js';
 const BRAVE = /\b(proud|bold|brave|fierce|daring|competitive|loyal|protective|restless|curious|adventurous|strong|stubborn)/i, TIMID = /\b(shy|timid|careful|cautious|nervous|anxious|gentle|quiet|fearful|clumsy|peaceful|worried)/i;
-const KNOWN = {Kira: .7, Lysandra: .6, Julius: .3, Shizuka: .65, Jimbo: .15, MaryAnn: .9, Mike: .85, Steven: .5};
 export function bold(name, self) { // 0.1 to 1: how gladly somebody goes
-  let h = 11; for (const c of name) h = h * 33 + c.charCodeAt(0) >>> 0; const t = (self?.traits || []).join(' '), v = Object.hasOwn(KNOWN, name) ? KNOWN[name] : .25 + (h % 60) / 100; return Math.min(1, Math.max(.1, v + (BRAVE.test(t) ? .15 : 0) - (TIMID.test(t) ? .15 : 0)));
+  let h = 11; for (const c of name) h = h * 33 + c.charCodeAt(0) >>> 0; const t = (self?.traits || []).join(' '), v = role(name)?.bold ?? .25 + (h % 60) / 100; return Math.min(1, Math.max(.1, v + (BRAVE.test(t) ? .15 : 0) - (TIMID.test(t) ? .15 : 0)));
 }
 export const PLACE = [110, -98], MEET = [110, -88], PAUSE = [70, 130]; // on the northern island, between the two packs and far from every home. PAUSE: seconds between two hunts
 export const capOf = top => Math.max(1, top - Math.min(3, Math.ceil(top / 3))); // villagers stay a few levels below the strongest one in the player's party

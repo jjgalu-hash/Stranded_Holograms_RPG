@@ -1,0 +1,774 @@
+{
+  "format": "bigbangbuilder-story",
+  "version": 1,
+  "id": "island",
+  "name": "Stranded Holograms",
+  "places": {
+    "sandbar": {"name": "the sandbar", "at": [51, 6]},
+    "woods": {"name": "the edge of the woods", "at": [136, 6]},
+    "hens": {"name": "the chicken yard", "at": [118, 47]},
+    "street": {"name": "the far end of the street", "at": [126, 12]},
+    "west": {"name": "the western beach", "at": [-36, 2]},
+    "north": {"name": "the northern shore", "at": [-4, -37]},
+    "south": {"name": "the southern beach", "at": [2, 36]},
+    "point": {"name": "the southern tip of the second island", "at": [104, 64]}
+  },
+  "roles": [
+    {
+      "id": "Kira",
+      "title": "The stranded one",
+      "about": "Stuck here and trying to find a way back to {their} ship. Some say {they} {is/are} crazy.",
+      "tint": "#5fb4ff",
+      "at": [0, 3],
+      "usual": {"name": "Kira", "figure": "Kira", "sex": "w"},
+      "class": "paladin",
+      "bold": 0.7,
+      "past": "I came here on a ship. Not the kind that floats. She’s small, basic and falling apart, and I beamed down to find parts and maybe some help. Then the way back closed behind me, and here I am.",
+      "secret": "She’s still up there, my ship, with one light on. I was sent to find out why the stars are getting dimmer. I tell everybody I like it here. I do. I also count the days.",
+      "guarded": [
+        {
+          "below": 10,
+          "says": "I’m only passing through. I’m looking for a few parts. For what? For something that needs parts."
+        },
+        {
+          "below": 30,
+          "says": "I didn’t come by boat, if that’s what you’re asking. I had a way back, and then I didn’t. Ask me again when we know each other better."
+        }
+      ],
+      "later": "I still know where every switch is on a ship I’ve never seen.",
+      "lines": [
+        "I’m sworn to carry your burdens… ugggh.",
+        "@blame",
+        "It’s dangerous to roll alone. Take a cube.",
+        "@news",
+        "If you get stuck, there’s a list of controls under Options. That’s the most useful thing any of us will say today.",
+        "You have the look of someone with an unfinished quest."
+      ],
+      "refuses": [
+        "I came here for spare parts, not for a heart. Let’s fly a few more laps first.",
+        "My heading keeps drifting that way. Give me a little more time to trust the instruments."
+      ],
+      "wary": [
+        "I’m not ready for this one. I’ll take notes and stand back a bit.",
+        "I can fix an engine in the dark. This, not yet. I’ll watch from here."
+      ],
+      "ready": "All right, notes are done. I’m coming with you this time.",
+      "best": [
+        "It’s only aim and timing. Everybody kept them busy for me.",
+        "Not bad for somebody who’s only passing through.",
+        "Thank the group, not me. I just had the good angle."
+      ],
+      "quest": {
+        "title": "Spare parts",
+        "open": "I’m looking for something that came loose when I got here. About this big, and it hums. Don’t ask me what it came loose from.",
+        "steps": [
+          {"do": "go", "at": "west", "then": "Nothing? This is where I came down. It hit the water hard. So did I."},
+          {
+            "do": "glint",
+            "n": 2,
+            "then": "Not mine. But that one has come a long way too. Who around here knows about machines?"
+          },
+          {
+            "do": "ask",
+            "who": "Jimbo",
+            "then": "{to.They} turned it over twice and said: “That’s not from a boat.” No. No, it isn’t."
+          }
+        ]
+      },
+      "course": {
+        "tell": "My orders had one line. ‘Find out why the stars are going out.’ I never asked who sent them. When the bridge woke up I looked for the sender, and it isn’t out there, where I came from. It’s below us. Under the island, under the sunset. Somebody down there was asking for help.",
+        "kid": "I had a letter once. It said: find out about the stars. It came from down there. … No, further down.",
+        "fact": "Kira’s orders weren’t sent from the stars. They came from below the sunset."
+      },
+      "choice": {
+        "yes": "I was sent to find out what was wrong and help. So let me help. Open it.",
+        "no": "I know what the wheel needs. I just… I only got here. Give me a reason I can carry.",
+        "turn": "Kira stands the way pilots stand, and takes the wheel as if it had been {Kira.theirs} all along.",
+        "wake": "I’ve spent my whole life passing through. I’d like to arrive somewhere.",
+        "stay": "I like who I am in the light. And somebody has to fly you all around."
+      }
+    },
+    {
+      "id": "Lysandra",
+      "title": "The dreamer",
+      "about": "Knows paths {they} {has/have} never walked. Took an arrow in the knee, and tells everybody.",
+      "tint": "#4fe0d0",
+      "at": [-5, -2],
+      "usual": {"name": "Lysandra", "figure": "Lysandra", "sex": "w"},
+      "class": "ranger",
+      "bold": 0.6,
+      "past": "I kept a temple in the northern woods. Nobody ever taught me the paths. I knew them before I had walked them, the way you know a song. Then came the arrow, and the knee, and a very long rest.",
+      "secret": "I remember other lives. Only scraps: a door, a voice, a different sunset. People say v00 is where somebody starts. It isn’t. It’s only where somebody started counting again.",
+      "guarded": [{"below": 10, "says": "I looked after some trees and a very old building. That’s most of it. Mind the knee."}],
+      "later": "I told you I’d remember. I remember telling you.",
+      "lines": [
+        "I used to be an adventurer like you. Then I took an arrow in the knee.",
+        "Halt! Oh, it’s you. Roll along.",
+        "@news",
+        "@blame",
+        "Must have been the wind.",
+        "I’ve guarded this exact patch of grass for as long as I can remember. So, since this page loaded."
+      ],
+      "refuses": [
+        "The lights in the temple say nothing about this. I took that as a no.",
+        "I have a feeling about us. I’d like it to finish arriving."
+      ],
+      "wary": [
+        "Another life of mine could do this. This one needs practice. I’ll keep behind you.",
+        "My knee says no, and it has been right before. I’ll watch how you do it."
+      ],
+      "ready": "I remember how this goes now. I’m with you.",
+      "best": [
+        "The wind did most of it. I only let go.",
+        "I’ve done that before. I couldn’t tell you when.",
+        "Even with this knee. Imagine the other one."
+      ],
+      "quest": {
+        "title": "A path I know",
+        "open": "I dreamed about a door in the woods, with a roof over it. I could draw it. If I had the wood, I could nearly build it.",
+        "steps": [
+          {
+            "do": "bring",
+            "good": "wood",
+            "n": 4,
+            "then": "Yes. This is how it smelled. Now somebody has to stand where the door was."
+          },
+          {
+            "do": "go",
+            "at": "woods",
+            "then": "There’s nothing there? I know. But you turned left at the crooked tree, didn’t you? I never told you about the crooked tree."
+          },
+          {
+            "do": "ask",
+            "who": "Steven",
+            "then": "{to.They}’{to.s/ve} dreamed about it too. A long road, and that same roof at the end. So it isn’t only me."
+          }
+        ]
+      },
+      "course": {
+        "tell": "Behind all the other dreams there’s one that never changes. A door with a roof over it. Behind the door it’s quiet, and there are eight lights in a row, and one of them is mine. I don’t know how I know. I’ve never been so calm in my life.",
+        "kid": "I dream about eight lights. I always wave at mine.",
+        "fact": "Lysandra dreams of a quiet room behind a door, and eight lights in a row."
+      },
+      "choice": {
+        "yes": "I’ve dreamed this room so often. In the dream I always stop at the door. Not today.",
+        "no": "It’s so quiet in there. I’m not done listening. Ask me again.",
+        "turn": "Lysandra closes both eyes and turns it like a path walked a thousand times.",
+        "wake": "I’ve had so many lives. I’d like to have one.",
+        "stay": "I’ve started over so often that I’m good at it. I’ll remember you. I always do, a little."
+      }
+    },
+    {
+      "id": "Julius",
+      "title": "The star counter",
+      "about": "Says the stars are going missing. People laughed, so now {they} {makes/make} soup.",
+      "tint": "#6f8cff",
+      "at": [5.5, -1.5],
+      "usual": {"name": "Julius", "figure": "Julius", "sex": "m"},
+      "class": "cleric",
+      "bold": 0.3,
+      "past": "I counted stars at an observatory. Every night, the same number. Then one night there was one fewer, and I said so, and they laughed me all the way down the stairs. So I opened a soup kitchen by a crossroads. People believe you about soup.",
+      "secret": "I kept counting. They’re still going out, one at a time. That’s why it’s always sunset here. I don’t think it’s an evening. I think it’s a lamp running low.",
+      "guarded": [{"below": 10, "says": "I made soup by a crossroads. Before that? Paperwork. Mostly at night."}],
+      "later": "I catch myself counting the sky, and I always come up short.",
+      "lines": [
+        "Welcome, traveler! I have no wares. I also have no coin.",
+        "@news",
+        "Lovely weather. It is always this exact sunset.",
+        "@blame",
+        "Stay a while and listen. Actually, that was all of it.",
+        "Have you heard about the cube to the north? No? Me neither."
+      ],
+      "refuses": [
+        "By my calculations we have barely met. I can show you the chart.",
+        "We are in a very promising orbit. Another turn or two."
+      ],
+      "wary": [
+        "I’ve done the numbers, and they’re not on my side. I’ll stand back and count.",
+        "This is well above my shelf. I’ll take notes. Good ones."
+      ],
+      "ready": "My notes are complete. Time for the practical exam.",
+      "best": [
+        "Statistically, somebody had to. Soup, anyone?",
+        "I counted my hits. Then I counted again. How embarrassing.",
+        "Please don’t clap. It was mostly geometry."
+      ],
+      "quest": {
+        "title": "One star short",
+        "open": "I’d like to count something for once and have it come out right. But nobody counts well on an empty stomach.",
+        "steps": [
+          {
+            "do": "bring",
+            "good": "crops",
+            "n": 4,
+            "then": "Good. Soup first, bad news later. Now I need somebody at the darkest spot on the street, looking up."
+          },
+          {"do": "go", "at": "street", "then": "How many? … No, don’t tell me. I can see it on your face."},
+          {
+            "do": "ask",
+            "who": "Mike",
+            "then": "{to.They} used to stand watch at night, back when there were nights. {to.They} {to.remembers/remember} more stars too."
+          }
+        ]
+      },
+      "course": {
+        "tell": "I had it backwards. A lamp running low doesn’t hide the stars. A lamp getting brighter does. So I held a ruler up to the sun, and a week later I did it again. The stars aren’t going out. We’re getting closer to something.",
+        "kid": "You can’t see stars next to a big light. So the big light is getting bigger. That’s just counting.",
+        "fact": "The stars aren’t going out. The sun is drowning them, because it’s getting closer."
+      },
+      "choice": {
+        "yes": "I counted the stars going out. It would be nice to count them coming back.",
+        "no": "I’ve done the sums. They’re frightening. Let me check them once more, with somebody I trust.",
+        "turn": "Julius counts the turns out loud, and doesn’t lose count once.",
+        "wake": "I want to taste the soup. All these years, and I’ve never tasted the soup.",
+        "stay": "Somebody should keep the count for a very long time. I’m patient. Light is patient."
+      }
+    },
+    {
+      "id": "Shizuka",
+      "title": "The shipbuilder",
+      "about": "Rumored to come from a ship building family. {They} {doesn’t/don’t} talk about it, or to you.",
+      "tint": "#ffb3c8",
+      "at": [-3, -8],
+      "usual": {"name": "Shizuka", "figure": "Shizuka", "sex": "w"},
+      "class": "rogue",
+      "bold": 0.65,
+      "past": "My family builds ships. The best ones, ask anybody. I found a flaw in the newest ones and said so, in front of everybody who had paid for them. A week later there were papers saying the flaw was mine. So they sent me away and cut me out of the fortune.",
+      "secret": "I never signed those papers. I still draw hulls in the sand when nobody’s looking. If a ship needed me, I’d go. Only for the ship.",
+      "guarded": [
+        {
+          "below": 10,
+          "says": "My family is none of your business. Neither is what they build. Or that they stopped sending letters."
+        }
+      ],
+      "later": "My hands still know how a hull goes together.",
+      "lines": [
+        "Do you get to the Cloud District very often? No, of course you don’t.",
+        "@blame",
+        "I have a quest for you. It is ten of something. It is always ten of something.",
+        "@news",
+        "I used to joke that nobody had written my tragic backstory. Then somebody did.",
+        "Choose your next words carefully. You have one button."
+      ],
+      "refuses": ["No. Was there anything else?", "D-don’t be ridiculous. Ask me again some other day. Or don’t. But do."],
+      "wary": [
+        "I’m not scared. I’m observing. From back here.",
+        "I could. I just don’t feel like it yet. Go ahead, I’ll point out your mistakes."
+      ],
+      "ready": "I’ve seen enough. Step aside, I’m joining in.",
+      "best": [
+        "Obviously that was me. Try to keep up.",
+        "You may thank me. Quietly.",
+        "I did most of the work. As usual. Don’t mention it. Really, don’t."
+      ],
+      "quest": {
+        "title": "Seaworthy",
+        "open": "Everything you people build here would sink. Put up two things and I’ll tell you what’s wrong with them. Don’t thank me.",
+        "steps": [
+          {
+            "do": "build",
+            "n": 2,
+            "then": "The joints are crooked and the balance is a joke. … It would hold, though. I’ve seen worse from people with my last name."
+          },
+          {
+            "do": "glint",
+            "n": 2,
+            "then": "That’s a rivet. A good one. I know exactly who makes these, and we’re not on speaking terms."
+          },
+          {
+            "do": "ask",
+            "who": "Jimbo",
+            "then": "{to.They} asked if I’d ever fix something bigger than a bench. As if I’d say yes. As if I’d say no."
+          }
+        ]
+      },
+      "course": {
+        "tell": "The flaw was the wheel. My family sells ships that steer themselves, and they do, until something goes wrong. Then the wheel waits for a hand. A warm one. It doesn’t feel light, or glass, or anybody like us. The biggest ship they ever built has that same wheel. I said so in front of everybody, and you know the rest. Stop looking at me like that.",
+        "kid": "The big ship can’t turn. It needs a warm hand. Mine isn’t. Feel. … See? Glass.",
+        "fact": "The biggest ship Shizuka’s family ever built only answers to a warm hand."
+      },
+      "choice": {
+        "yes": "Who else? I told them about that wheel. I’m not letting anybody else be right about it. Turn around while I climb out.",
+        "no": "For you? Please. … Ask me when you’ve earned it.",
+        "turn": "Shizuka wipes the wheel with a sleeve first. “Filthy,” {Shizuka.they} says, and turns it, and is crying, and will never admit it.",
+        "wake": "My hands. I want to build something and feel whether it’s straight. That’s all. Don’t look so pleased.",
+        "stay": "A body that gets tired? Colds? No, thank you. I’m fine as I am. … You may visit."
+      }
+    },
+    {
+      "id": "Jimbo",
+      "title": "The caretaker",
+      "about": "Once looked after a very big light. {They} may have pressed something. Best not to ask {them}.",
+      "tint": "#ffb84f",
+      "at": [4, -8.5],
+      "usual": {"name": "Jimbo", "figure": "Jimbo", "sex": "m"},
+      "class": "wizard",
+      "bold": 0.15,
+      "past": "I had one job. There’s a light, a very big one and very old, and I was the one who looked after it. Keep it clean, keep it quiet, and never touch the button. So. Funny story.",
+      "secret": "It hasn’t burned right since. The flicker, the glitches, all of it. I think that was me. Please don’t tell the others until I’ve fixed it.",
+      "guarded": [{"below": 10, "says": "I used to be in lighting. It’s a long story, and I don’t come off well in it."}],
+      "later": "I still can’t walk past a button without putting my hands in my pockets.",
+      "lines": [
+        "@blame",
+        "I used to be an adventurer like you. Then I got a balance ball. Way better on the knees.",
+        "@news",
+        "Why do I feel like saying I took an arrow in the knee?",
+        "Put a block down where I’m standing. I’ll ride it up like a boss fight.",
+        "Buy something, will ya? There’s a store over the sandbar now. I take full credit."
+      ],
+      "refuses": [
+        "Me? Oh no. I press the wrong button on toasters. This is a big button.",
+        "I nearly said yes and then I panicked. Can we ask me again later?"
+      ],
+      "wary": [
+        "Hey, I’m not ready for this! I’ll stand back here and not touch anything.",
+        "Is it too late to say I left something on? I’ll take notes. From far away."
+      ],
+      "ready": "I think I get it now! Which end do I point at them?",
+      "best": [
+        "Was that me? I was aiming at something else!",
+        "I take full credit! Unless something broke.",
+        "Ha! And for once nobody can say I pressed the wrong button."
+      ],
+      "quest": {
+        "title": "The big button",
+        "open": "Okay, don’t panic, but I may have left something switched on. A long time ago. I need a tool and a person who doesn’t ask questions.",
+        "steps": [
+          {
+            "do": "bring",
+            "good": "tools",
+            "n": 1,
+            "then": "Perfect. Now, if you hear a hum, that’s normal. If you hear nothing, run."
+          },
+          {"do": "go", "at": "north", "then": "The hum is coming from under everything. That’s fine. That’s probably fine."},
+          {
+            "do": "ask",
+            "who": "Kira",
+            "then": "{to.They} asked how bad it is, on a scale from one to Jimbo. I said four. It’s not a four."
+          }
+        ]
+      },
+      "course": {
+        "tell": "All right. The button. It was red, it was right next to the light, and the label said COURSE. I thought somebody couldn’t spell. Coarse light, fine light. So I pressed it, and everything leaned a little to the left. I think it’s been leaning ever since.",
+        "kid": "There was a red button and I pressed it. I’m sorry. Everything went sideways, but only a bit.",
+        "fact": "Jimbo’s button had nothing to do with the light. It changed a course."
+      },
+      "choice": {
+        "yes": "I pressed the button. So I’ll turn the wheel. That’s fair. That’s the only thing about this that is.",
+        "no": "Last time I touched something in here, all this happened. Maybe somebody else? Anybody else?",
+        "turn": "Jimbo keeps one hand on the wheel and the other in a pocket, far away from any buttons.",
+        "wake": "I’d like to grow old enough to stop feeling silly about the button.",
+        "stay": "Somebody has to look after the light. It’s my job. This time I’ll do it properly."
+      }
+    },
+    {
+      "id": "MaryAnn",
+      "title": "The farmer",
+      "about": "Comes from a village that isn’t on any map. Said to have held it for nine days with {their} pitchfork.",
+      "tint": "#8fd0ff",
+      "at": [-10, 3],
+      "usual": {"name": "MaryAnn", "figure": "MaryAnn", "sex": "w"},
+      "class": "warrior",
+      "bold": 0.9,
+      "past": "I had a farm in a village you won’t find on a map. The scarecrow started to flicker first. Then the fence. Then the neighbors. I fought them off with a pitchfork for nine days, and on the tenth I ran.",
+      "secret": "I took one handful of seeds. It’s all that’s left of the place. I haven’t dared to plant them, because if they don’t come up, that’s it.",
+      "guarded": [{"below": 10, "says": "I farmed. I wrestled at the harvest fair. I won. Next question."}],
+      "later": "I still know what that village smelled like after rain.",
+      "lines": [
+        "Oh! A visitor! I’ve been standing here with my idle animation for hours.",
+        "@news",
+        "My cousin is out fighting monsters, and what do I get? Grass duty.",
+        "@blame",
+        "No lollygagging!",
+        "If you see my lost chicken, press E. We finally have an E. And a chicken!"
+      ],
+      "refuses": [
+        "You don’t pull up a carrot the day you plant it, dear.",
+        "It’s growing nicely. A little more sun and I’ll say yes."
+      ],
+      "wary": [
+        "These are bigger than the ones on my farm. I’ll hang back and learn first.",
+        "I know when a bull is too big for me. You go first, I’ll watch."
+      ],
+      "ready": "Right, I’ve watched long enough. Move over.",
+      "best": [
+        "Ha! Nine days with a pitchfork, and this was easier.",
+        "Champion of the harvest fair, three years running. It shows, right?",
+        "Next! I’m only just warm."
+      ],
+      "quest": {
+        "title": "A good patch of ground",
+        "open": "I’m looking for a place where something would grow. Something particular. Would you ask around for me, starting with the hens?",
+        "steps": [
+          {
+            "do": "go",
+            "at": "hens",
+            "then": "They scratch where the soil is good. Clever girls. And nothing flickered while you were there? You’re sure?"
+          },
+          {
+            "do": "bring",
+            "good": "eggs",
+            "n": 2,
+            "then": "Shells, for the soil. My mother’s trick. There’s nobody else left who knows it."
+          },
+          {
+            "do": "ask",
+            "who": "Lysandra",
+            "then": "{to.They} said some things come up again even when you’re sure they’re gone. I’ll think about it."
+          }
+        ]
+      },
+      "course": {
+        "tell": "The flicker never came from all sides. I’ve had time to think about it. It always began on the side that faced the sunset. The paint blistered there first. The scarecrow’s left sleeve was warm. That’s no curse. That’s something standing too close to a fire.",
+        "kid": "The fence was hot on one side. Only the sunset side. I burned my finger, look.",
+        "fact": "Glitches begin on the side that faces the sun. They are what heat does to light."
+      },
+      "choice": {
+        "yes": "I ran once. I left the fence and the scarecrow and everybody. I’m not running from this one.",
+        "no": "I’m not afraid. I’m thinking. It only looks the same.",
+        "turn": "MaryAnn leans in with a shoulder, the way you push a cart out of the mud, and the whole sky begins to move.",
+        "wake": "I’ve got one handful of seeds, and they need real rain and real dirt. So do I.",
+        "stay": "My people are here, in the light. You don’t leave the field because the weather changed."
+      }
+    },
+    {
+      "id": "Mike",
+      "title": "The captain",
+      "about": "Used to guard a gate. {They} closed it one night, and still {listens/listen} at the stones.",
+      "tint": "#9ff08a",
+      "at": [10, 4],
+      "usual": {"name": "Mike", "figure": "Mike", "sex": "m"},
+      "class": "paladin",
+      "bold": 0.85,
+      "past": "I was captain of the guard, back when that cave had a gate. One night the glitches came up, more than anybody had seen, and I gave the order to close it. It was the right order. Everybody says so.",
+      "secret": "My team was still inside. I told them I’d open it again when it got quiet. That was a long time ago, and I still listen at the stones.",
+      "guarded": [{"below": 10, "says": "I guarded a gate. It’s closed now. That’s what gates do."}],
+      "later": "I still stand like somebody who’s guarding something.",
+      "lines": [
+        "Why do I feel like saying I took an arrow in the knee?",
+        "@blame",
+        "I’m sworn to carry your burdens. Please stop making 16×16×16 burdens.",
+        "@news",
+        "Greetings, hero! Sorry, I say that to everyone.",
+        "I can’t let you pass. Wait, there’s no gate. Go ahead."
+      ],
+      "refuses": ["I took an arrow in the knee once. I’m not kneeling for just anybody.", "My guard is almost down. Almost."],
+      "wary": [
+        "A good guard knows the limits. I’ll hold the rear until I’m stronger.",
+        "I’m not up to this yet, and I won’t pretend. I’ll cover the way out."
+      ],
+      "ready": "I’m ready. I’ll stand at the front from now on.",
+      "best": [
+        "Everybody is still standing. That’s the only number I count.",
+        "I did my duty. You did yours. Good work.",
+        "You held the line. I only hit what came through it."
+      ],
+      "quest": {
+        "title": "Listen at the stones",
+        "open": "I need something solid to stand behind. Old habit. Put up a few things and I’ll tell you why.",
+        "steps": [
+          {
+            "do": "build",
+            "n": 3,
+            "then": "That’ll hold. I had walls like that once, and a gate. I was the one who closed it."
+          },
+          {"do": "go", "at": "point", "then": "Quiet out there? It’s quiet at the cave too. That’s what worries me."},
+          {
+            "do": "ask",
+            "who": "Julius",
+            "then": "{to.They} said you can be right and sorry at the same time. I hadn’t known that was allowed."
+          }
+        ]
+      },
+      "course": {
+        "tell": "I put my hand on the gate before I closed it. The stones were hot. And far down, behind the glitches, there was a corridor. Not a cave. A corridor, with lamps, and numbers on the doors. I left that out of the report. Nobody would have believed the rest of it.",
+        "kid": "There’s a hallway under the cave. A real one, with numbers. I’m not allowed to go there. I told myself that.",
+        "fact": "Far below the cave there’s a corridor, with lamps and numbered doors."
+      },
+      "choice": {
+        "yes": "I closed a gate once, with people behind it. I’ve been waiting ever since for one I could open.",
+        "no": "I’d go. But I don’t follow orders any more unless I know who’s giving them.",
+        "turn": "Mike stands guard at the wheel, turning slowly, looking back over a shoulder until everybody has been counted.",
+        "wake": "I’ve stood watch long enough. I’d like to sit down in the grass and feel it.",
+        "stay": "Somebody has to stay on watch. I don’t get tired. That’s the good part of being light."
+      }
+    },
+    {
+      "id": "Steven",
+      "title": "The courier",
+      "about": "Carried cargo and never asked what was in it. Something about that keeps {them} awake.",
+      "tint": "#ff9468",
+      "at": [-7, 9.5],
+      "usual": {"name": "Steven", "figure": "Steven", "sex": "m"},
+      "class": "warrior",
+      "bold": 0.5,
+      "past": "I hauled cargo between ports nobody has heard of. The rule was simple: carry it, don’t read it. I was good at that. Then I carried one flat envelope to a big family that builds things, and the next day somebody was thrown out of their own house.",
+      "secret": "The papers were forged, and I had carried them there. I didn’t know. The person they threw out lives on this island, and I haven’t found the words.",
+      "guarded": [{"below": 10, "says": "I moved boxes. Heavy ones, light ones. I never asked what was in them."}],
+      "later": "I still check the seal on every letter.",
+      "lines": [
+        "Never should have come here! Sorry, force of habit. Hi.",
+        "Let me guess. Someone stole your cube.",
+        "@blame",
+        "@news",
+        "I saw a wall the other day. Horrible things. You can’t roll through them.",
+        "Some say this island goes on forever. It’s about seventy meters."
+      ],
+      "refuses": [
+        "I never sign on the first offer. Bad business.",
+        "You drive a hard bargain, and I’m very close to taking it."
+      ],
+      "wary": [
+        "I’d only be in the way. Let me carry the bags and learn.",
+        "That’s heavier than anything I’ve lifted. I’ll stay back for now."
+      ],
+      "ready": "I can carry my own weight now. Let me help.",
+      "best": [
+        "I just hit things until they stopped. You were the clever ones.",
+        "It’s like cargo. Lift, throw, repeat. No, no, you did well.",
+        "Don’t look at me. Well, all right. That felt good."
+      ],
+      "quest": {
+        "title": "Undelivered",
+        "open": "I once delivered something I should have opened. I’d like to make something for the person it hurt, and I don’t know where to begin.",
+        "steps": [
+          {
+            "do": "build",
+            "n": 3,
+            "then": "You make it look easy. They would like the way it stands. They would never say so."
+          },
+          {
+            "do": "bring",
+            "good": "wood",
+            "n": 3,
+            "then": "For a drawing board. A proper one, for ships. Don’t ask who it’s for."
+          },
+          {
+            "do": "ask",
+            "who": "MaryAnn",
+            "then": "{to.They} said to leave it at the door and say it plainly. I’ve got as far as the door."
+          }
+        ]
+      },
+      "course": {
+        "tell": "I did read one thing. Not the letter, only the list it was clipped to. Eight long boxes, glass. ‘Handle with care. Keep warm. Do not wake.’ I’ve hauled a lot of cargo. Who writes ‘do not wake’ on a box?",
+        "kid": "I had to carry a list. It said: shh, don’t wake them. I didn’t. I tiptoed the whole way.",
+        "fact": "Steven once carried a cargo list: eight long glass boxes. “Keep warm. Do not wake.”"
+      },
+      "choice": {
+        "yes": "I carried it here without asking what was inside. It was us. I’ll carry us out again.",
+        "no": "I’ve carried too many things without knowing what they were. Let me know you a little better first.",
+        "turn": "Steven takes the wheel like a load that has to arrive in one piece, and it does.",
+        "wake": "One road, one time, and no idea what’s at the end. That’s how it should be.",
+        "stay": "I’ve still got deliveries. Letters, mostly. Between those who woke and those who didn’t."
+      }
+    }
+  ],
+  "main": {
+    "title": "Kira’s way back",
+    "lead": "Kira",
+    "order": ["Kira", "Julius", "Jimbo", "Shizuka", "Steven", "Lysandra", "MaryAnn", "Mike"],
+    "parts": [
+      {
+        "name": "Something lost",
+        "says": {
+          "me": "Something came loose when you got here, and you would like it back.",
+          "kid": "Kira is still a child. The question will keep until Kira has grown up.",
+          "star": "Kira is a small star for now, and will be back one day as a child.",
+          "other": "Kira has lost something, and doesn’t like to talk about it."
+        }
+      },
+      {
+        "name": "A way back",
+        "says": {
+          "me": "You aren’t from here, and you would like to get back. Nobody on the island knows a way.",
+          "again": "Kira came here from somewhere else, a life ago, and still wants to get back. Nobody on the island knows a way.",
+          "other": "Kira isn’t from here, and would like to get back. Nobody on the island knows a way."
+        }
+      },
+      {
+        "name": "The old ship",
+        "says": {
+          "me": "You have found your ship again. She needs work before she goes anywhere.",
+          "other": "You have found Kira’s ship. She needs work before she goes anywhere."
+        }
+      },
+      {
+        "name": "The old course",
+        "says": {
+          "asked": "The ship had a course once. It came apart in eight pieces, and eight people each remember one.",
+          "other": "The ship is awake again, and she seems to have a place in mind."
+        }
+      },
+      {
+        "name": "Below the sunset",
+        "says": {
+          "calm": "The glitches’ mother is quiet. But the Storage Ship is still falling, and her wheel only answers to a warm hand.",
+          "there": "You know what the Storage Ship is falling into. Something in her server room won’t let anybody help.",
+          "other": "The course is whole again. It leads down, to another ship."
+        }
+      },
+      {
+        "name": "What everybody wants",
+        "says": {
+          "saved": "The danger is over: {saved} turned the Storage Ship away from the sun. Everybody is safe, and one last quiet step ends the story.",
+          "other": "The danger is over. Everybody is safe, and one last quiet step ends the story."
+        }
+      }
+    ],
+    "ended": "The story has been told. Life on the island goes on.",
+    "later": [
+      "That’s a big question from somebody who has never asked me a small one. Help me with my own story first.",
+      "I do remember something. I’m not telling it to just anybody. Help me with my own story first, or just stay a while."
+    ]
+  },
+  "blame": {
+    "role": "Jimbo",
+    "self": "Geez, I didn’t even give us AI minds yet. Yeah, that one’s on me.",
+    "to": "Geez, Jimbo, you didn’t even give us AI minds yet!",
+    "other": "Geez, Jimbo didn’t even give us AI minds yet."
+  },
+  "others": {
+    "pasts": {
+      "ranger": [
+        "I read tracks for travelers in the salt hills",
+        "I kept bees at the edge of a forest with no name",
+        "I drew maps by walking until my shoes gave up"
+      ],
+      "cleric": [
+        "I rang the bell in a village that was always late",
+        "I looked after a hospital for broken lanterns",
+        "I baked bread for people who had stopped asking"
+      ],
+      "warrior": [
+        "I pulled a ferry across a river, by hand, for years",
+        "I trained soldiers for a war everybody forgot to start",
+        "I carried stones for a tower that kept needing more"
+      ],
+      "wizard": [
+        "I repaired clocks, until one of them answered back",
+        "I taught the stars’ names to children who made up better ones",
+        "I looked after a library where the books moved at night"
+      ],
+      "paladin": [
+        "I guarded a bridge that nobody wanted to steal",
+        "I promised to look after a lighthouse, and I did, long after the sea left",
+        "I escorted travelers who were not going anywhere in particular"
+      ],
+      "rogue": [
+        "I found lost things for money, some before they were lost",
+        "I ran messages over the rooftops of a very tall town",
+        "I played cards with a duke, and I still have his hat"
+      ]
+    },
+    "turns": [
+      "One evening the sun stopped going down, and I followed it here.",
+      "Then a door stood where no door had been, and I have always been bad at leaving doors alone.",
+      "Then I dreamed of cubes for a week, packed a bag, and walked into the sea.",
+      "I blinked, and I was in a glass capsule. I’ve stopped asking.",
+      "A small boat came with my name painted on it. Spelled wrong, but still.",
+      "I took a shortcut. It was not a shortcut."
+    ],
+    "secrets": [
+      "I didn’t leave because I had to. I left because nobody asked me to stay.",
+      "I had a friend there who still waits for a letter. I never found the words.",
+      "I took something with me that wasn’t mine. I’d give it back, if I knew the way.",
+      "I was never as good at it as I let people think.",
+      "Some evenings I can still hear that place, if the wind is right.",
+      "I told everybody I’d be back by supper."
+    ],
+    "quests": {
+      "ranger": {
+        "title": "Old tracks",
+        "open": "I found tracks by the water, and they stop halfway. Would you have a look?",
+        "steps": [
+          {"do": "go", "at": "south", "then": "So they do stop. Whoever it was either flew or beamed."},
+          {"do": "glint", "n": 2, "then": "Dropped along the way, I’d say. Somebody here must know more."},
+          {"do": "ask", "who": "Lysandra", "then": "{to.They} saw the same tracks years ago. Now I feel less alone."}
+        ]
+      },
+      "cleric": {
+        "title": "A light in the window",
+        "open": "I promised myself I’d look after somebody here. I’m short of a few things to start with.",
+        "steps": [
+          {"do": "bring", "good": "meals", "n": 1, "then": "Still warm. You’d make a good neighbor."},
+          {"do": "go", "at": "sandbar", "then": "I wanted to know if you can see a lamp from there. You can. Good."},
+          {"do": "ask", "who": "Julius", "then": "{to.They} {to.wants/want} to help. I hadn’t even asked."}
+        ]
+      },
+      "warrior": {
+        "title": "Something to lift",
+        "open": "I’m getting soft. Give me something heavy, or show me something big.",
+        "steps": [
+          {"do": "build", "n": 2, "then": "Good and solid. I leaned on it. It held."},
+          {"do": "bring", "good": "wood", "n": 4, "then": "That’ll do for training. Five sets before breakfast."},
+          {"do": "ask", "who": "MaryAnn", "then": "We’re training together now. I lost. Twice."}
+        ]
+      },
+      "wizard": {
+        "title": "Counting stars",
+        "open": "The stars here are in the wrong order. I need to look from the right place, and I can’t leave my notes.",
+        "steps": [
+          {
+            "do": "go",
+            "at": "north",
+            "then": "And how many could you see? None, because it’s always sunset? Hm. That explains a lot."
+          },
+          {"do": "glint", "n": 3, "then": "Star dust. Or glitter. The difference is mostly confidence."},
+          {
+            "do": "ask",
+            "who": "Jimbo",
+            "then": "{to.They} {to.thinks/think} the sky is painted on. I hate that it makes sense."
+          }
+        ]
+      },
+      "paladin": {
+        "title": "A small promise",
+        "open": "I promised to look after this shore. I’ve never seen all of it.",
+        "steps": [
+          {"do": "go", "at": "west", "then": "All quiet there? Good."},
+          {"do": "go", "at": "point", "then": "And there? Then I’ve kept my promise, thanks to you."},
+          {"do": "ask", "who": "Mike", "then": "{to.They} offered to share the watch. We shook hands on it."}
+        ]
+      },
+      "rogue": {
+        "title": "Finders, keepers",
+        "open": "I hid something on this island and forgot where. Don’t laugh.",
+        "steps": [
+          {"do": "glint", "n": 3, "then": "None of those are mine. I’ll keep one anyway."},
+          {"do": "go", "at": "street", "then": "Hidden in plain sight, in the middle of the street. That’s so like me."},
+          {"do": "ask", "who": "Shizuka", "then": "{to.They} knew the whole time. {to.They} always {to.does/do}."}
+        ]
+      }
+    },
+    "lines": [
+      "Hi. I’m new. Is it always sunset here?",
+      "@blame",
+      "I’m told I used to be a picture. I feel rounder.",
+      "@news",
+      "I haven’t taken an arrow in the knee yet. Give it time.",
+      "Everyone here has a ball. Nobody will explain the balls."
+    ],
+    "kids": [
+      "Are you a grown-up? You roll like a grown-up.",
+      "Why is the sun always tired?",
+      "@news",
+      "I’m going to be taller than a 16×16×16 cube.",
+      "What does “arrow in the knee” mean? Nobody will tell me.",
+      "Watch this! Did you see? You weren’t looking.",
+      "I found a pebble. It’s mine. You can look at it."
+    ],
+    "rumors": [
+      "That old ring up north? It’s for drying laundry. Very big laundry.",
+      "My neighbor says the ring hums at night. It’s never night here. So.",
+      "They say the bronze one turns up for people who never stop looking at the ground. Or was it the sky?",
+      "Silver isn’t something you find. People give it away, once you’ve helped enough of them. That’s what I heard.",
+      "There’s gold down in the cave. Not the first time you look. They’re shy about it.",
+      "Somebody told me all the keys are in the store. The store says no.",
+      "The clear one has a guard, they say. It only wakes up when the other three are home. Bring friends.",
+      "Four keyholes, they say. I counted three. The fourth is probably a spoon.",
+      "Don’t touch the ring. I touched it once. Nothing happened. Don’t touch it.",
+      "The ring was here before the island. I know how that sounds."
+    ]
+  }
+}
