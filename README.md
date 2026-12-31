@@ -42,4 +42,5 @@ To rebuild the zip, first copy `download/blank-keys.env` to `download/files/keys
 - It is read as data and cleaned field by field. It can't bring code, addresses, keys, spending or a choice of model, and it can't change the child safety rules.
 - Every story has its own save, its own "island from before" and its own pictures. Saved files say which story they belong to.
 - New behaviour for cartridges goes into files of its own. In `main.js` there should only be a short `CT.on('system')` or `CT.cart` where the two paths part.
-- The shipwreck is unfinished and hidden. Open the game with `#stories` at the end of its address, then Options, "Save, load and start over", Stories.
+- A cartridge can bring a `camp`: goods, places to gather, buildings, tools and goals. The rules are in `camp.js` (no drawing, no Claude), the looks and errands in `campview.js`.
+- The shipwreck can be play tested up to the first days on the beach, and is still hidden. Open the game with `#stories` at the end of its address, then Options, "Save, load and start over", Stories.
