@@ -139,7 +139,7 @@ export function purse(file, limit) { // money is set aside before a request and 
 }
 
 /* ---------- the game's own files ---------- */
-const TYPES = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.css': 'text/css; charset=utf-8', '.mp3': 'audio/mpeg'};
+const TYPES = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.css': 'text/css; charset=utf-8', '.mp3': 'audio/mpeg', '.json': 'application/json; charset=utf-8'};
 function shelf(dir) { // a fixed list made at the start. Anything not on it doesn't exist, so no address can reach keys.env
   const out = new Map(), walk = (d, web) => { for (const f of readdirSync(d)) { const p = join(d, f), s = lstatSync(p); if (f.startsWith('.') || s.isSymbolicLink()) continue; if (s.isDirectory()) walk(p, web + f + '/'); else if (own(TYPES, extname(f))) out.set(web + f, p); } };
   walk(dir, '/'); if (out.has('/index.html')) out.set('/', out.get('/index.html')); return out;

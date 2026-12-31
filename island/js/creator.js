@@ -1,6 +1,7 @@
 // Making a new person: a picture of five views on green goes in, a hologram comes out. It all happens in the player's own browser.
 import * as G from './walks.js';
 import {SLOTS} from './roles.js';
+import {KEYS} from './story.js';
 export const TW = 240, TH = 416, TALL = 366, FOOT = 400; // tile size, figure height, row the feet stand on
 const VIEWS = ['Front', 'Front, turned', 'Side', 'Back, turned', 'Back'];
 const ROWS = [[0, 0], [1, 1], [2, 1], [3, 1], [4, 0], [3, 0], [2, 0], [1, 0]]; // game view → [picture, mirrored] when the turned views look right
@@ -60,7 +61,7 @@ export async function dyed(src, hue, dye) { // the same change of colors as in t
 }
 
 /* ---------- keeping the pictures: in this browser only ---------- */
-const KEY = n => 'bigbangbuilder-art-' + n;
+const KEY = n => KEYS.art + n;
 export const pack = tiles => tiles.map(t => t.toDataURL('image/webp', .88));
 export function keepArt(name, tiles, left, w) { localStorage.setItem(KEY(name), JSON.stringify({v: 1, left: !!left, s: typeof tiles[0] === 'string' ? tiles : pack(tiles), ...(G.okId(w) ? {w} : {})})); } // w: the walk that belongs to them, kept in walks.js
 export async function readArt(name) {

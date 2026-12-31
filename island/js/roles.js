@@ -2,9 +2,12 @@
 // ("Kira" is whoever is stranded here). What people read is the name of whoever was cast, with the right pronouns. Plain rules, no Claude.
 // Two things need care. Somebody called Kira may be cast in Shizuka's part, so a name that has been translated carries an invisible mark and is never translated twice.
 // And what comes from outside (typed by the player, or written by Claude) uses the names people read, so it is translated back before it's kept.
-export const SLOTS = ['Kira', 'Lysandra', 'Julius', 'Shizuka', 'Jimbo', 'MaryAnn', 'Mike', 'Steven'], MARK = '\u034f', SEX = {Kira: 'w', Lysandra: 'w', Shizuka: 'w', MaryAnn: 'w', Julius: 'm', Jimbo: 'm', Mike: 'm', Steven: 'm'};
+import {cart} from './story.js';
+export const DRAWN = ['Kira', 'Lysandra', 'Julius', 'Shizuka', 'Jimbo', 'MaryAnn', 'Mike', 'Steven']; // the eight figures the game began with. In the first story the parts are called the same
+export const SLOTS = cart ? cart.roles.map(r => r.id) : DRAWN, MARK = '\u034f', SEX = {Kira: 'w', Lysandra: 'w', Shizuka: 'w', MaryAnn: 'w', Julius: 'm', Jimbo: 'm', Mike: 'm', Steven: 'm'};
+export const USUAL = Object.fromEntries(cart ? cart.roles.map(r => [r.id, {name: r.usual.name, from: r.usual.figure, sex: r.usual.sex}]) : DRAWN.map(n => [n, {name: n, from: n, sex: SEX[n]}])); // who plays a part when nobody chose
 // What the others say about each part before anybody has it. {they} becomes she or he once somebody does, and {has/have} follows it
-export const PARTS = {
+export const PARTS = cart ? Object.fromEntries(cart.roles.map(r => [r.id, [r.title, r.about]])) : {
   Kira: ['The stranded one', 'Stuck here and trying to find a way back to {their} ship. Some say {they} {is/are} crazy.'],
   Shizuka: ['The shipbuilder', 'Rumored to come from a ship building family. {They} {doesn’t/don’t} talk about it, or to you.'],
   Jimbo: ['The caretaker', 'Once looked after a very big light. {They} may have pressed something. Best not to ask {them}.'],
@@ -20,14 +23,15 @@ export const say = (t, sex) => t.replace(/\{([^{}.]{1,30})\}/g, (m, k) => word(k
 
 export const NAME = /^[\p{L}\p{N}][\p{L}\p{N} '’-]{0,19}$/u; let roles = {}, out = null, back = null, to = {}, from = {}, sexOf = () => null; const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), any = l => new RegExp(`(?<![\\p{L}\\p{N}])(${[...l].sort((a, b) => b.length - a.length).map(esc).join('|')})(?![\\p{L}\\p{N}${MARK}])`, 'gu');
 export function clean(o, hasArt, plain) { // {part: {name, from: a figure that comes with the game or a saved picture, sex, about}}, or null when nobody has chosen
-  if (!o || typeof o !== 'object' || Array.isArray(o)) return null; const l = {}, seen = new Set(); let odd = 0;
-  for (const s of SLOTS) { const r = Object.hasOwn(o, s) ? o[s] : null, ok = r && typeof r === 'object' && typeof r.name === 'string' && NAME.test(r.name) && !(r.name in {}) && typeof r.from === 'string' && (SLOTS.includes(r.from) || hasArt(r.from)); const q = ok ? {name: r.name, from: r.from, sex: r.sex === 'w' || r.sex === 'm' ? r.sex : SEX[r.from] || null, about: plain(r.about, 400)} : {name: s, from: s, sex: SEX[s], about: ''}; if (seen.has(q.name.toLowerCase())) return {}; seen.add(q.name.toLowerCase()); if (q.name !== s || q.from !== s) { l[s] = q; odd++; } }
+  if (!o || typeof o !== 'object' || Array.isArray(o)) { if (!cart) return null; o = {}; } /* in a cartridge everybody has a name of their own from the start, so the list is always whole */ const l = {}, seen = new Set(); let odd = 0;
+  for (const s of SLOTS) { const r = Object.hasOwn(o, s) ? o[s] : null, ok = r && typeof r === 'object' && typeof r.name === 'string' && NAME.test(r.name) && !(r.name in {}) && typeof r.from === 'string' && (DRAWN.includes(r.from) || hasArt(r.from)); const q = ok ? {name: r.name, from: r.from, sex: r.sex === 'w' || r.sex === 'm' ? r.sex : SEX[r.from] || null, about: plain(r.about, 400)} : {...USUAL[s], about: ''}; if (seen.has(q.name.toLowerCase())) { if (!cart) return {}; q.name = SLOTS.map(s => USUAL[s].name).find(n => !seen.has(n.toLowerCase())); } seen.add(q.name.toLowerCase()); if (q.name !== s || q.from !== s) { l[s] = q; odd++; } }
   return odd ? l : {}; // a part that isn't listed is played by whoever it was written for
 }
 export function cast(r, sex) { // from here on names are translated
   roles = r || {}; sexOf = sex; to = {}; from = {}; out = back = null; for (const s in roles) if (roles[s].name !== s) to[s] = roles[s].name; if (!Object.keys(to).length) return;
   for (const s of SLOTS) from[to[s] || s] = s; out = any(Object.keys(to)); back = any(new Set([...Object.keys(from), ...SLOTS])); guard();
 }
+export const usual = () => SLOTS.every(s => { const r = roles[s], u = USUAL[s]; return !r || r.name === u.name && r.from === u.from && r.sex === u.sex; }); // nobody was cast yet
 export const role = s => Object.hasOwn(roles, s) ? roles[s] : null, look = s => role(s)?.from || s, names = () => Object.values(roles).flatMap(r => [r.name, r.from]).filter(n => !SLOTS.includes(n)), used = art => Object.values(roles).some(r => r.from === art);
 export const raw = n => out && SLOTS.includes(n) ? n + MARK : n, bare = s => s.replaceAll(MARK, ''); // raw: the name of a drawing, not of a person
 export const outward = s => { if (typeof s !== 'string') return s; if (s.includes('{')) s = s.replace(/\{([\p{L}\p{N} '’-]{1,20})\.([\p{L}/’]{3,24})\}/gu, (m, n, k) => word(k, n === 'nobody' ? null : sexOf(n)) ?? m); return out ? s.replace(out, n => SLOTS.includes(to[n]) ? to[n] + MARK : to[n]) : s; };
@@ -53,7 +57,7 @@ export function casting({$, el, start, people, okName}) { // people(): [{key, na
   }
   const usual = () => { $('roles').hidden = true; start(null); };
   $('roleclose').onclick = $('roleusual').onclick = () => { if (!busy) usual(); };
-  $('rolefill').onclick = () => { const free = l.filter(p => !holder(p)); for (const s of SLOTS) if (!got[s]) { const own = free.find(p => p.key === 'here ' + s), w = SLOTS.filter(q => got[q]?.sex === 'w').length, m = SLOTS.filter(q => got[q]?.sex === 'm').length, p = own || free.find(p => p.sex === (w < m ? 'w' : 'm')) || free[0]; if (!p) break; give(s, p); free.splice(free.indexOf(p), 1); } at = null; draw(); };
-  $('rolego').onclick = async () => { if (busy || !full() || trouble()) return; if (SLOTS.every(s => got[s].p.key === 'here ' + s && got[s].name === s && got[s].sex === SEX[s])) return usual(); busy = true; count(); $('rolenow').textContent = 'Everybody is taking their place…'; try { await start(got); } catch (e) { if (!e?.told) console.error(e); busy = false; draw(); err(e?.told ? e.message : 'That didn’t work. Try again.'); } };
+  $('rolefill').onclick = () => { const free = l.filter(p => !holder(p)); for (const s of SLOTS) if (!got[s]) { const own = free.find(p => p.key === 'here ' + USUAL[s].from), w = SLOTS.filter(q => got[q]?.sex === 'w').length, m = SLOTS.filter(q => got[q]?.sex === 'm').length, p = own || free.find(p => p.sex === (w < m ? 'w' : 'm')) || free[0]; if (!p) break; give(s, p); free.splice(free.indexOf(p), 1); } at = null; draw(); };
+  $('rolego').onclick = async () => { if (busy || !full() || trouble()) return; if (SLOTS.every(s => got[s].p.key === 'here ' + USUAL[s].from && got[s].name === USUAL[s].name && got[s].sex === USUAL[s].sex)) return usual(); busy = true; count(); $('rolenow').textContent = 'Everybody is taking their place…'; try { await start(got); } catch (e) { if (!e?.told) console.error(e); busy = false; draw(); err(e?.told ? e.message : 'That didn’t work. Try again.'); } };
   return () => { l = people(); for (const s in got) { const p = l.find(p => p.key === got[s].p.key); if (p) got[s].p = p; else delete got[s]; } at = SLOTS.find(s => !got[s]) || null; busy = false; err(); $('roles').hidden = false; draw(); $('roles').scrollTop = 0; $('roleusual').focus({preventScroll: true}); };
 }

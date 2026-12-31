@@ -1,0 +1,207 @@
+{
+  "format": "bigbangbuilder-cartridge",
+  "version": 1,
+  "id": "shipwreck",
+  "name": "Shipwrecked",
+  "people": "real",
+  "systems": {},
+  "start": [
+    -3,
+    35
+  ],
+  "world": "A small passenger ship was lost in a storm. Eight people reached the beach of an island that is on no chart. They are real people of flesh and blood, wet, tired and glad to be alive. There is no village, no shop and no magic here, only what they can find, make and grow. They look after each other. One day somebody may come for them, and by then they may not want to leave.",
+  "texts": {
+    "rolesTitle": "Who was on board?",
+    "rolesAbout": "Eight people make it to the beach: a captain, a deck hand and six passengers. Each part comes with a past and something they are good at. Give the parts to anybody you like, your own characters too.",
+    "rolesUsual": "Play with the usual eight",
+    "rolesBegin": "Wash ashore with these eight",
+    "pickNote": "You play all of them, not just one. Start with anybody, and switch whenever you like: Options, then “Change character”."
+  },
+  "lines": [
+    "Is everybody here? Count again. Please.",
+    "My shoes are full of sand. I have never been so happy about sand.",
+    "Did you hear that bird? I think it was laughing at us.",
+    "Nobody drink the seawater. I know. I know. Still.",
+    "It’s a beautiful island. I would like that noted, before I start complaining.",
+    "Somebody will come looking for us. Until then, we look after each other.",
+    "The tide brings things in. Let’s see what it brings."
+  ],
+  "roles": [
+    {
+      "id": "Xcaptain",
+      "title": "The captain",
+      "tint": "#9ff08a",
+      "at": [
+        -3,
+        36
+      ],
+      "skill": "Leading. People work faster nearby",
+      "about": "Got everybody off the ship, and was the last to leave it. {They} still {counts/count} heads at night.",
+      "past": "Thirty years at sea and never lost a passenger. Not this time either, but it was close, and it will take a while to stop hearing the hull go.",
+      "secret": "The captain took a shortcut through the storm and hasn’t told anyone.",
+      "lines": [
+        "Eight went into the water and eight came out. Everything else we can fix.",
+        "Water, fire, a roof. In that order."
+      ],
+      "usual": {
+        "name": "Mike",
+        "figure": "Mike",
+        "sex": "m"
+      }
+    },
+    {
+      "id": "Xdeckhand",
+      "title": "The deck hand",
+      "tint": "#ffb84f",
+      "at": [
+        -5.5,
+        37
+      ],
+      "skill": "Rope, rafts and fishing",
+      "about": "Knows every knot there is, and tripped over most of them. {They} {means/mean} well.",
+      "past": "First real voyage. Learned the ropes in a week and was very proud of it, until the week ended.",
+      "secret": "The deck hand tied the last knot on the ship, and is sure it held. Almost sure.",
+      "lines": [
+        "I tied that raft together. It held! Mostly.",
+        "Captain? I may have saved the wrong box."
+      ],
+      "usual": {
+        "name": "Jimbo",
+        "figure": "Jimbo",
+        "sex": "m"
+      }
+    },
+    {
+      "id": "Xdoctor",
+      "title": "The doctor",
+      "tint": "#4fe0d0",
+      "at": [
+        -6,
+        34
+      ],
+      "skill": "Nursing people who collapse",
+      "about": "Has already looked at everybody’s cuts, twice. {They} {doesn’t/don’t} mention {their} own.",
+      "past": "Worked nights in a big hospital, and wanted one quiet week by the sea.",
+      "secret": "The doctor is traveling under another name.",
+      "lines": [
+        "Sit down. Show me the hand. No, the other one.",
+        "Rest is work too. I’ll put it on the list."
+      ],
+      "usual": {
+        "name": "Lysandra",
+        "figure": "Lysandra",
+        "sex": "w"
+      }
+    },
+    {
+      "id": "Xcarpenter",
+      "title": "The carpenter",
+      "tint": "#ffb3c8",
+      "at": [
+        0,
+        37
+      ],
+      "skill": "Shelters and the workbench",
+      "about": "Was on the way to build somebody’s house. {They} can’t look at a tree without measuring it.",
+      "past": "Has built houses all along the coast, and was sailing out to build one more, far away.",
+      "secret": "The house was for someone who stopped writing months ago. The carpenter went anyway.",
+      "lines": [
+        "That trunk is straight. Finally, some good news.",
+        "A roof first. We can argue about the walls."
+      ],
+      "usual": {
+        "name": "Shizuka",
+        "figure": "Shizuka",
+        "sex": "w"
+      }
+    },
+    {
+      "id": "Xbotanist",
+      "title": "The botanist",
+      "tint": "#8fd0ff",
+      "at": [
+        -8,
+        35.5
+      ],
+      "skill": "Safe plants, and later the farm",
+      "about": "Has tasted three leaves already. {They} {says/say} two of them were fine.",
+      "past": "Collected plants on every coast that would let a boat land, and drew them all in a book that is now wet.",
+      "secret": "There are seeds sewn into the botanist’s coat. Nobody was supposed to take them out of the country.",
+      "lines": [
+        "That one is food. That one is not. Learn the difference before lunch.",
+        "The soil here is better than it has any right to be."
+      ],
+      "usual": {
+        "name": "MaryAnn",
+        "figure": "MaryAnn",
+        "sex": "w"
+      }
+    },
+    {
+      "id": "Xcook",
+      "title": "The cook",
+      "tint": "#6f8cff",
+      "at": [
+        4.5,
+        34.5
+      ],
+      "skill": "Meals that feed more people",
+      "about": "Says anything can be soup. {They} {intends/intend} to prove it.",
+      "past": "Kept a small restaurant that was always full and never made any money.",
+      "secret": "The cook won the ticket in a card game, from somebody who seemed glad to lose it.",
+      "lines": [
+        "Seaweed, a shell, hot water. That’s a starter.",
+        "Nobody goes to bed hungry while I’m on this beach."
+      ],
+      "usual": {
+        "name": "Julius",
+        "figure": "Julius",
+        "sex": "m"
+      }
+    },
+    {
+      "id": "Xradio",
+      "title": "The radio engineer",
+      "tint": "#5fb4ff",
+      "at": [
+        2.5,
+        36
+      ],
+      "skill": "Better tools, and one day the rescue signal",
+      "about": "Pulled the ship’s radio out of the water before {their} own bag. It doesn’t work. Yet.",
+      "past": "Travels from harbor to harbor and mends radios that others have given up on.",
+      "secret": "The radio engineer heard a call from this island before the wreck. The voice knew the ship’s name.",
+      "lines": [
+        "Give me something sharp and something heavy. That’s two tools already.",
+        "Shh. … No. I thought I heard something."
+      ],
+      "usual": {
+        "name": "Kira",
+        "figure": "Kira",
+        "sex": "w"
+      }
+    },
+    {
+      "id": "Xsurveyor",
+      "title": "The surveyor",
+      "tint": "#ff9468",
+      "at": [
+        -10.5,
+        34.5
+      ],
+      "skill": "Finding water and new places",
+      "about": "Saved a tube of maps and nothing else. {They} {keeps/keep} it closed.",
+      "past": "Has walked and measured every hill on the mainland, and was on the way to somewhere with new ones.",
+      "secret": "The surveyor owns a map that marks this island, with three words next to it: do not land.",
+      "lines": [
+        "I walked a little way in. It goes further than you’d think.",
+        "There’s always a path. Sometimes you’re the first one on it."
+      ],
+      "usual": {
+        "name": "Steven",
+        "figure": "Steven",
+        "sex": "m"
+      }
+    }
+  ]
+}
