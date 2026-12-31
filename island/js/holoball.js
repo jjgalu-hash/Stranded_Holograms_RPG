@@ -1,17 +1,18 @@
 // Holoball: foosball meets air hockey. Two teams of three, first to five. Only the rules are here, in the court's own directions: x from goal to goal, z across. What it looks like and the keys are in arena.js.
 export const L = 12, W = 7, GOAL = 1.45, TO = 5, BALL = .27, BODY = .6, REACH = 1.45; // metres: the court, half a goal, the ball, a person, how far an arm of light goes
-export const LEVELS = {easy: {name: 'Easy', skill: .1, coins: 20}, even: {name: 'Even', skill: .62, coins: 35}, hard: {name: 'Hard', skill: 1.35, coins: 60}};
+export const LEVELS = {easy: {name: 'Easy', skill: .1, coins: 20}, even: {name: 'Even', skill: .5, coins: 35}, hard: {name: 'Hard', skill: 1.22, coins: 60}};
 export const TRICKS = { // once per match for everybody. arm: it waits for their next shot
   wizard: {name: 'Curveball', does: 'Your next shot bends toward the goal', arm: true}, warrior: {name: 'Smash', does: 'Your next shot goes straight through a blocker', arm: true}, ranger: {name: 'Bank shot', does: 'Your next shot bounces off the wall and into the corner', arm: true},
-  rogue: {name: 'Steal', does: 'The ball jumps over to you from up to 5 meters away'}, paladin: {name: 'Shield', does: 'A wall of light closes your goal for 4 seconds'}, cleric: {name: 'Tailwind', does: 'Your whole team is much faster for 6 seconds'},
+  rogue: {name: 'Steal', does: 'The ball jumps over to you from up to 5 meters away'}, paladin: {name: 'Shield', does: 'A wall of light closes your goal for 3 seconds'}, cleric: {name: 'Tailwind', does: 'Your whole team is much faster for 6 seconds'},
 };
+const HANDY = 6.2, HELP = .5; // a person in the goal: quicker than the others are there, and their two friends do more, because nobody in the goal can score
 export const COINS_AGAIN = 600; // seconds until a win pays coins again
 const own = (o, k) => o && typeof o === 'object' && Object.hasOwn(o, k) ? o[k] : undefined, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), len = (x, z) => Math.hypot(x, z) || 1e-6;
 export const fresh = () => ({won: 0, lost: 0, row: 0, best: 0, paid: null, level: 'even', roam: false, side: false, found: false}); // found: the Holoball and the Manual are out of the Sunken Court, so people can play. roam: the player starts on the court and not in the goal. side: they look on from the side
 export function clean(o, now) { const s = fresh(), int = k => { const v = own(o, k); return Number.isInteger(v) && v > 0 ? Math.min(1e6, v) : 0; }; for (const k of ['won', 'lost', 'row', 'best']) s[k] = int(k); const p = own(o, 'paid'); if (typeof p === 'number' && Number.isFinite(p)) s.paid = Math.min(now, p); const l = own(o, 'level'); if (typeof l === 'string' && Object.hasOwn(LEVELS, l)) s.level = l; for (const k of ['roam', 'side', 'found']) s[k] = own(o, k) === true; return s; }
 export class Match { // people: six of {name, cls}, the first three play to the right. In each team the last one keeps the goal
   constructor(people, skill = .62, you = 0, R = Math.random) {
-    this.R = R; this.skill = [.62, skill]; this.score = [0, 0]; this.t = 0; this.over = false; this.events = []; this.shield = [0, 0]; this.wind = [0, 0]; this.you = you; this.drive = {x: 0, z: 0}; this.ball = {x: 0, z: 0, vx: 0, vz: 0};
+    this.R = R; this.skill = [.62, skill]; this.help = HELP; this.score = [0, 0]; this.t = 0; this.over = false; this.events = []; this.shield = [0, 0]; this.wind = [0, 0]; this.you = you; this.drive = {x: 0, z: 0}; this.ball = {x: 0, z: 0, vx: 0, vz: 0};
     this.l = people.map((p, i) => ({...p, i, team: i < 3 ? 0 : 1, keeper: i % 3 === 2, x: 0, z: 0, vx: 0, vz: 0, face: 0, cool: 0, slow: 0, charge: -1, ready: 0, armed: false, used: !TRICKS[p.cls], down: 0, plan: 0, tz: 0, off: 0})); this.kick(R() < .5 ? 0 : 1);
   }
   say(what, p, more = {}) { this.events.push({what, p, ...more}); }
@@ -36,28 +37,28 @@ export class Match { // people: six of {name, cls}, the first three play to the 
     b.vx = x * v; b.vz = z * v; b.x = clamp(p.x + x * (BODY + BALL + .05), -L / 2 + BALL, L / 2 - BALL); b.z = clamp(p.z + z * (BODY + BALL + .05), -W / 2 + BALL, W / 2 - BALL); p.cool = .35; if (c > .35) p.slow = .55 + .55 * c; p.face = Math.atan2(x, z); this.last = p; this.say('hit', p, {hard: c, pass: a.mate});
   }
   trick(p = this.l[this.you]) { // once per match
-    if (p.used || this.pause > 0 || this.over || p.down > 0) return false; const t = TRICKS[p.cls]; if (p.cls === 'rogue') { if (this.held === p || this.dist(p) > 5) return false; this.take(p); } if (p.cls === 'paladin') this.shield[p.team] = 4; if (p.cls === 'cleric') this.wind[p.team] = 6; if (t.arm) p.armed = true; p.used = true; this.say('trick', p); return true;
+    if (p.used || this.pause > 0 || this.over || p.down > 0) return false; const t = TRICKS[p.cls]; if (p.cls === 'rogue') { if (this.held === p || this.dist(p) > 5) return false; this.take(p); } if (p.cls === 'paladin') { this.shield[p.team] = 3; this.wall = [p, 0]; } if (p.cls === 'cleric') this.wind[p.team] = 6; if (t.arm) p.armed = true; p.used = true; this.say('trick', p); return true;
   }
   take(p) { this.held = p; this.keep = 1.5; this.curve = null; this.through = 0; this.last = p; this.ball.vx = this.ball.vz = 0; }
   // ---- thinking for everybody the player doesn't steer ----
   want(p, dt) {
-    const b = this.ball, s = this.side(p), k = this.skill[p.team], top = this.speed(p); if (p.keeper) return this.guard(p, k, top);
+    const b = this.ball, s = this.side(p), k = this.skill[p.team] + (!p.team && this.l[this.you]?.keeper ? this.help : 0), top = this.speed(p); if (p.keeper) return this.guard(p, k, top, dt);
     const mates = this.l.filter(o => o.team === p.team && !o.keeper && o !== p), lead = clamp(this.dist(p) / 7, 0, .7), bx = clamp(b.x + b.vx * lead * k, -L / 2 + .6, L / 2 - .6), bz = clamp(b.z + b.vz * lead * k, -W / 2 + .6, W / 2 - .6), me = this.dist(p) - (b.x - p.x) * s * .25, chase = this.held ? this.held.team !== p.team && this.near(p) : mates.every(o => me <= this.dist(o) - (b.x - o.x) * s * .25 + (o === this.l[this.you] ? 1.2 : 0)); let x, z;
     if (this.held === p) { x = p.x + s * 1.5; z = p.z + (p.z > 0 ? -1 : 1) * .6; } else if (chase) { const g = Math.abs(b.x - p.x) < .5 && Math.abs(b.z - p.z) < 1; x = bx - s * .55; z = bz; if ((p.x - b.x) * s > .2 && g) z = b.z + (p.z > b.z ? 1.1 : -1.1); } // get behind it, not in front of it
     else { p.off -= dt; if (p.off < 0) { p.off = .8 + this.R(); p.tz = (this.R() - .5) * W * .7; } const at = (b.x * s > 0 ? b.x + s * 1.2 : b.x - s * 2.2); x = clamp(at, -L / 2 + 1.9, L / 2 - 1.6); z = Math.abs(p.tz - b.z) < 1.4 ? p.tz + (b.z > 0 ? -2 : 2) : p.tz; }
     this.go(p, x, z, top); this.think(p, k, dt);
   }
   near(p) { return this.l.filter(o => o.team === p.team && !o.keeper).sort((a, c) => this.dist(a) - this.dist(c))[0] === p; }
-  guard(p, k, top) { // the goalie only slides from post to post
-    const b = this.ball, gx = p.x, coming = b.vx * -this.side(p) > .5; let z = b.z * .45; if (coming) { const t = (gx - b.x) / (b.vx || 1e-6); let q = b.z + b.vz * clamp(t, 0, 1.1) * (.45 + .5 * k); const m = W / 2 - BALL; if (q > m) q = 2 * m - q; if (q < -m) q = -2 * m - q; z = q; } z = clamp(z + p.tz * (1.15 - k), -GOAL + .25, GOAL - .25); this.go(p, gx, z, top * (.5 + .22 * k)); this.think(p, k, 0, true);
+  guard(p, k, top, dt) { // the goalie only slides from post to post
+    const b = this.ball, gx = p.x, coming = b.vx * -this.side(p) > .5; let z = b.z * .45; if (coming) { const t = (gx - b.x) / (b.vx || 1e-6); let q = b.z + b.vz * clamp(t, 0, 1.1) * (.45 + .5 * k); const m = W / 2 - BALL; if (q > m) q = 2 * m - q; if (q < -m) q = -2 * m - q; z = q; } z = clamp(z + p.tz * (1.15 - k), -GOAL + .25, GOAL - .25); this.go(p, gx, z, top * (.5 + .22 * k)); this.think(p, k, dt, true);
   }
-  think(p, k, dt, keeper) { // hit it, sooner or later, better or worse
-    if (p.cool > 0) return; const b = this.ball, s = this.side(p), R = this.R; if (!p.used && R() < .012 * (.4 + k)) { const up = b.x * s > .5, danger = b.x * s < -3 && b.vx * s < -2; if (p.cls === 'rogue' ? this.held?.team !== p.team && this.dist(p) < 4 && danger : p.cls === 'paladin' ? danger : p.cls === 'cleric' ? up : this.dist(p) < 2.5 && up) this.trick(p); }
-    if (this.held === p) { p.plan -= .04; if (p.plan > 0) return; } else if (this.held || this.dist(p) > REACH - .15) { p.plan = 0; return; } else if (!p.plan) { p.plan = .05 + (1 - k) * .16 + R() * .1; return; } else if ((p.plan -= .04) > 0) return; p.plan = 0; p.tz = (R() - .5) * 1.2;
+  think(p, k, dt, keeper) { // hit it, sooner or later, better or worse. Everything here counts in seconds: a fast screen must not make anybody quicker
+    if (p.cool > 0) return; const b = this.ball, s = this.side(p), R = this.R; if (!p.used && R() < .3 * dt * (.4 + k)) { const up = b.x * s > .5, danger = b.x * s < -3 && b.vx * s < -2; if (p.cls === 'rogue' ? this.held?.team !== p.team && this.dist(p) < 4 && danger : p.cls === 'paladin' ? danger && !this.l.some(o => o !== p && o.team === p.team && o.cls === 'paladin' && o.used) : p.cls === 'cleric' ? up : this.dist(p) < 2.5 && up) this.trick(p); }
+    if (this.held === p) { p.plan -= dt; if (p.plan > 0) return; } else if (this.held || this.dist(p) > REACH - .15) { p.plan = 0; return; } else if (!p.plan) { p.plan = .05 + (1 - k) * .16 + R() * .1; return; } else if ((p.plan -= dt) > 0) return; p.plan = 0; p.tz = (R() - .5) * 1.2;
     const free = this.l.filter(o => o.team === p.team && !o.keeper && o !== p), m = free[Math.floor(R() * free.length)], far = (L / 2 - b.x * s) , pass = m && R() < (keeper ? .65 : far > 5 ? .4 : .14), foe = this.l.find(o => o.keeper && o.team !== p.team), err = (R() - .5) * (1.5 - k * 1.0); let tx, tz; if (pass) { tx = m.x + m.vx * .2; tz = m.z + m.vz * .2; } else { tx = s * L / 2; tz = (R() < .35 + .5 * k ? (foe.z > 0 ? -1 : 1) : R() < .5 ? 1 : -1) * GOAL * (.35 + .4 * k); }
     const x = tx - b.x, z = tz - b.z, a = Math.atan2(z, x) + err * .45, c = pass || keeper || far > 6 ? 0 : R() < .22 + .22 * k ? R() * (.5 + .5 * k) : 0; this.hit(p, c, {x: Math.cos(a), z: Math.sin(a), mate: pass ? m : null});
   }
-  speed(p) { return (p.keeper ? 4.6 : 4.5) * (this.wind[p.team] > 0 ? 1.5 : 1) * (p.slow > 0 ? .35 : p.charge > .2 ? .6 : 1) * (this.held === p ? .7 : 1) * (p.i !== this.you && p.team ? .76 + .36 * this.skill[1] : 1); }
+  speed(p) { return (p.keeper ? (p.i === this.you ? HANDY : 4.6) : 4.5) * (this.wind[p.team] > 0 ? 1.5 : 1) * (p.slow > 0 ? .35 : p.charge > .2 ? .6 : 1) * (this.held === p ? .7 : 1) * (p.i !== this.you && p.team ? .76 + .36 * this.skill[1] : 1); }
   go(p, x, z, top) { const dx = x - p.x, dz = z - p.z, d = len(dx, dz); p.wx = dx / d * Math.min(top, d * 5); p.wz = dz / d * Math.min(top, d * 5); }
   // ---- one step ----
   step(dt) {
@@ -74,7 +75,7 @@ export class Match { // people: six of {name, cls}, the first three play to the 
   }
   roll(dt) {
     const b = this.ball; b.x += b.vx * dt; b.z += b.vz * dt; const zw = W / 2 - BALL, xw = L / 2 - BALL; if (Math.abs(b.z) > zw) { b.z = Math.sign(b.z) * zw * 2 - b.z; b.vz *= -1; this.say('wall'); }
-    if (Math.abs(b.x) > xw) { const t = b.x > 0 ? 1 : 0; if (Math.abs(b.z) < GOAL - BALL * .5 && this.shield[t] <= 0) { if (Math.abs(b.x) > L / 2 + BALL) this.goal(1 - t); return; } b.x = Math.sign(b.x) * xw * 2 - b.x; b.vx *= -1; this.say(Math.abs(b.z) < GOAL ? 'shield' : 'wall'); }
+    if (Math.abs(b.x) > xw) { const t = b.x > 0 ? 1 : 0; const mouth = Math.abs(b.z) < GOAL; if (mouth && this.shield[t] <= 0) { if (Math.abs(b.x) > L / 2 + BALL) this.goal(1 - t); return; } b.x = Math.sign(b.x) * xw * 2 - b.x; b.vx *= -1; if (mouth) this.say('shield', this.wall?.[0], {first: this.wall && !this.wall[1]++}); else this.say(Math.abs(b.z) < GOAL + BALL ? 'post' : 'wall'); }
     for (const p of this.l) { const dx = b.x - p.x, dz = b.z - p.z, d = len(dx, dz), m = BODY + BALL; if (d > m || p.down > 0) { if (p.ready > 0 && d < m + .35 && b.vx * dx + b.vz * dz < 0) { p.ready = 0; this.take(p); this.say('catch', p); return; } continue; } if (p.ready > 0) { p.ready = 0; this.take(p); this.say('catch', p); return; }
       if (this.through && p !== this.last) { this.through = 0; p.down = .9; p.vx = b.vx * .35; p.vz = b.vz * .35; this.say('knock', p); continue; } if (p === this.last && p.cool > .15) continue; const nx = dx / d, nz = dz / d, k = (b.vx - p.vx) * nx + (b.vz - p.vz) * nz; b.x = p.x + nx * m; b.z = p.z + nz * m; if (k < 0) { const v = len(b.vx, b.vz); b.vx -= 2 * k * nx; b.vz -= 2 * k * nz; const n = len(b.vx, b.vz), w = clamp(n, 3.5, Math.max(v, this.base())); b.vx *= w / n; b.vz *= w / n; this.curve = null; this.say('bump', p); } }
   }

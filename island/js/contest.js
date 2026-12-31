@@ -50,7 +50,7 @@ export function judge(a, voters, me, ctx) { // everybody votes for the piece the
 }
 export const WHY = {love: 'voted for their other half', like: 'likes them', taste: 'loves this one', work: 'thinks it’s the best work', you: 'your vote'};
 export const praise = (bond, by) => bond >= LIMIT ? 0 : Math.min(by, LIMIT - bond); // prestige warms people up, but it never makes a friendship deep all by itself
-export const titled = t => String(t).replace(/[^\p{L}\p{N}\p{P}\p{Zs}]/gu, '').trim().slice(0, 40) || 'Untitled';
+export const titled = t => String(t).replace(/[^\p{L}\p{N}\p{P}\p{Zs}\u034f]/gu, '').trim().slice(0, 40) || 'Untitled';
 export function clean(o, names) {
   const a = fresh(), own = (o, k) => o && typeof o === 'object' && Object.hasOwn(o, k) ? o[k] : undefined, num = (v, hi, or) => typeof v === 'number' && Number.isFinite(v) ? Math.min(hi, Math.max(0, v)) : or, who = v => typeof v === 'string' && names.includes(v) ? v : null, text = v => typeof v === 'string' ? v.replace(/[^\p{L}\p{N}\p{P}\p{Zs}]/gu, '').slice(0, 40) : '', piece = v => { const c = unpack(own(v, 'art')); return c && count(c) ? {name: text(own(v, 'name')) || 'Untitled', art: v.art} : null; }, entry = v => { const p = piece(v); return p && who(own(v, 'who')) ? {who: v.who, ...p} : null; };
   if (!o || typeof o !== 'object') return a; const seen = new Set(); a.entries = (Array.isArray(own(o, 'entries')) ? o.entries.slice(0, MOST) : []).map(entry).filter(e => e && !seen.has(e.who) && seen.add(e.who)); a.show = entry(own(o, 'show')); a.draft = piece(own(o, 'draft')); a.ahead = entry(own(o, 'ahead')); const ph = own(o, 'phase'); a.phase = ph === 'vote' && a.entries.length > 1 || ph === 'open' ? ph : 'rest'; if (a.phase === 'rest') a.entries = [];
