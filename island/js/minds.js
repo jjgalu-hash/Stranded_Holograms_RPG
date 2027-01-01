@@ -2,6 +2,7 @@
 // Nothing here trusts its input. Saved files, player messages and Claude's replies are all cut down to short plain text,
 // only the fields listed below survive, and the page only ever shows them as text. Claude is given no tools and no secrets.
 import {cart, part, real} from './story.js';
+import {tale, STRANDED} from './tale.js';
 const born = name => cart ? `I am ${name}${part(name) ? ', ' + part(name).title.toLowerCase() : ''}${real ? ', and glad to be alive' : ''}.` : `I am ${name}, a hologram on a balance ball, on a small island where the sun never quite sets.`; // who somebody is before anything has happened
 export const PRICE = [0, 10, 50]; // coins for waking somebody, and for the better mind. Paid once, with the first real answer (owe: not paid yet)
 export const LEVELS = [
@@ -45,11 +46,11 @@ export function fromFile(text, names) { // returns {name: self}. Levels are neve
 }
 
 export function prompt(name, mind, me, world, message, job = '') { // job: extra rules for somebody who works for the player
-  const st = world.story, rules = `${st ? `You are the voice of ${name}, a character in ${JSON.stringify(st.name)}, a friendly browser game. ${st.real ? `${name} is a real person of flesh and blood. ` : ''}Where the story takes place, as background only: ${JSON.stringify(st.world)} The people here are ${world.names.join(', ')}. ${world.called ? `Pronouns: ${world.called}. ` : ''}` : `You are the voice of ${name}, a character in BigBangBuilder, a friendly browser game. ${name} is a hologram in a glass capsule riding a rolling ball on a small island at permanent sunset. Players build things from cubes, smooth shapes and trees, and keep them in a "3D Library". The people on the island are ${world.names.join(', ')}. ${world.called ? `Pronouns: ${world.called}. ` : ''}${name === 'Kira' ? 'Kira is also the player\'s assistant, who helps with how the game works when asked.' : ''}`}
+  const st = world.story, rules = `${st ? `You are the voice of ${name}, a character in ${JSON.stringify(st.name)}, a friendly browser game. ${st.real ? `${name} is a real person of flesh and blood. ` : ''}Where the story takes place, as background only: ${JSON.stringify(st.world)} The people here are ${world.names.join(', ')}. ${world.called ? `Pronouns: ${world.called}. ` : ''}` : `You are the voice of ${name}, a character in BigBangBuilder, a friendly browser game. ${name} is a hologram in a glass capsule riding a rolling ball on a small island at permanent sunset. Players build things from cubes, smooth shapes and trees, and keep them in a "3D Library". The people on the island are ${world.names.join(', ')}. ${world.called ? `Pronouns: ${world.called}. ` : ''}${name === STRANDED ? name + ' is also the player\'s assistant, who helps with how the game works when asked.' : ''}`}
 
 How to speak:
 - Stay in character as ${name}. Reply with one to three short spoken sentences, plain text only, no formatting, no stage directions.
-${st ? '- Dry humor is welcome.' : '- Dry NPC humor is welcome. People here only recently got minds, and Jimbo is blamed for the delay.'}
+${st ? '- Dry humor is welcome.' : '- Dry NPC humor is welcome. People here only recently got minds, and ' + tale.blame.role + ' is blamed for the delay.'}
 ${world.role ? '- Your' : '- Your personality is not written for you. Your'} way of being shows in what you do. Let it grow from what happens, stay consistent with your self-model, and have opinions of your own.
 ${world.manner ? '- ' + world.manner + '\n' : ''}${world.role ? '- ' + world.role + '\n' : ''}${job || "- You can't build or change anything in the game, so don't promise to." + (st ? '' : ' If the player wants help, they can press Ask to help build.')}
 - Don't claim to have seen anything that isn't listed below.
