@@ -1,10 +1,11 @@
-// Kira's ship: small and broken at first, and then as big as people make it. Rules first, then how it looks.
+// The stranded one's ship: small and broken at first, and then as big as people make it. Rules first, then how it looks.
 import * as THREE from 'three';
 import {time, calm, TAU} from './core.js';
 import {S, FLOOR, Tiles, spotOf, tileAt} from './rooms.js';
 import {ringOf} from './cave.js';
 import {pack} from './fight.js';
 import {hatchway} from './breach.js';
+import {STRANDED, BUILDER} from './tale.js';
 export const PITCH = 7, FARK = -300, EDGE = {a: 4, b0: -7, b1: 2}, DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]]; // rooms sit on a grid, seven tiles apart, far away from the cave
 export const KINDS = {
   airlock: ['Airlock', '#ffc48a'], bridge: ['Bridge', '#7fd4ff'], corridor: ['Corridor', '#9fb4c2'], quarters: ['Living quarters', '#ffb0a0'], engine: ['Engine room', '#7dffb8'], dining: ['Café', '#ffd27a'], garden: ['Hydroponics', '#8fe07a'], gym: ['Gym', '#ff9ac4'], workshop: ['Workshop', '#ffa35c'], observatory: ['Observatory', '#b49bff'],
@@ -14,8 +15,8 @@ export const DOES = {corridor: 'Leads on to more rooms. Needs no power', quarter
 // Who works where. at: where they stand, from the middle of the room, and the way they look from there. big: the same in the Cafeteria. good: who is made for it
 export const DUTY = {
   bar: {room: 'dining', name: 'Bartender', does: 'runs the bar in the Cafeteria', at: [[-2.5, -3, 0, 0]], big: [[-10.25, -1.7, 0, -1.7], [-10.25, 0, 0, 0], [-10.25, 1.7, 0, 1.7]], good: ['cleric', 'rogue'], lines: ['What can I get you? We have juice, and we have opinions.', 'Everybody tells the bartender everything. I know things about this ship you wouldn’t believe.', 'I polished this glass twice. The one I live in, I mean.', 'First one’s on the house. The house is a spaceship, so that’s a big deal.']},
-  bridge: {room: 'bridge', name: 'Pilot', does: 'keeps watch in the control room', at: [[-2.4, -2.1, -2.6, -5], [2.4, -2.1, 2.6, -5]], good: ['ranger', 'wizard'], first: 'Kira', lines: ['All steady. If something blinks red, I look serious. That’s most of the job.', 'I’m keeping her pointed the right way. There’s a lot of wrong way out here.', 'See that dot? Neither did the last watch. That’s why I’m on.', 'Please don’t lean on the console. It’s ticklish.']},
-  engine: {room: 'engine', name: 'Engineer', does: 'looks after the engine room', at: [[-2.5, 1.2, 0, 0], [0, 2.7, 0, 0], [2.5, -1.2, 0, 0], [0, -2.7, 0, 0]], good: ['wizard', 'paladin'], first: 'Shizuka', lines: ['Hear that hum? That’s a good hum. Come and get me if it turns into the other hum.', 'She runs warm on the left side. She always has.', 'I tighten one bolt a day. By now I’m on my third time around.', 'Lights, air, soup of the day. It all starts down here.']},
+  bridge: {room: 'bridge', name: 'Pilot', does: 'keeps watch in the control room', at: [[-2.4, -2.1, -2.6, -5], [2.4, -2.1, 2.6, -5]], good: ['ranger', 'wizard'], first: STRANDED, lines: ['All steady. If something blinks red, I look serious. That’s most of the job.', 'I’m keeping her pointed the right way. There’s a lot of wrong way out here.', 'See that dot? Neither did the last watch. That’s why I’m on.', 'Please don’t lean on the console. It’s ticklish.']},
+  engine: {room: 'engine', name: 'Engineer', does: 'looks after the engine room', at: [[-2.5, 1.2, 0, 0], [0, 2.7, 0, 0], [2.5, -1.2, 0, 0], [0, -2.7, 0, 0]], good: ['wizard', 'paladin'], first: BUILDER, lines: ['Hear that hum? That’s a good hum. Come and get me if it turns into the other hum.', 'She runs warm on the left side. She always has.', 'I tighten one bolt a day. By now I’m on my third time around.', 'Lights, air, soup of the day. It all starts down here.']},
   gym: {room: 'gym', name: 'Fitness coach', does: 'is the fitness coach in the gym', at: [[2.7, .8, 0, .8], [-2.5, .4, 0, .8], [0, 3.4, 0, .8]], good: ['warrior', 'paladin'], lines: ['Knees up! You don’t have knees? Then wheel up!', 'Ten more. I’ll count, and I count slowly.', 'No pain, no glass. Wait, that’s not it.', 'You there! Good posture. Stay that way for an hour.']},
 }, SHIFT = 600; // seconds until somebody else takes over, if there is somebody
 export const roomOf = (s, id) => s.rooms.find(r => r.kind === DUTY[id].room && !r.s) || null, placesOf = (s, id) => { const r = roomOf(s, id); if (!r) return []; const [x, z] = middle(r); return (r.big ? DUTY[id].big : DUTY[id].at).map(([a, b, c, d]) => [x + a, z + b, x + c, z + d]); }, dutyOf = (s, n) => Object.keys(DUTY).find(id => s.duty[id]?.n === n) || null;

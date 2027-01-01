@@ -18,7 +18,7 @@ export function chooses(n, {life, like, me, mate, light}) { // once everybody is
 }
 export const swell = s => s.saved ? -.35 : s.got.length / NAMES8.length; // how far the sun has grown, 0 to 1. It follows the story, never the clock
 
-// The main quest: Kira's story from the first question to the end. It's worked out from what has really happened, so every save is in the right place. It never says what comes next
+// The main quest: the stranded one's story from the first question to the end. It's worked out from what has really happened, so every save is in the right place. It never says what comes next
 export const MAIN = M.title, PARTS = M.parts.map(p => p.name);
 export const part = ({done, keys, ship, saga}) => saga.ended ? 6 : saga.saved ? 5 : whole(saga) ? 4 : ship.on ? 3 : ship.seen || keys.open ? 2 : done ? 1 : 0;
 export function tells(i, k, s, again) { // k: what the lead is right now, me, kid, star or here. again: in another life than the first

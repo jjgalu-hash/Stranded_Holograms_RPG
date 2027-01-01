@@ -12,15 +12,13 @@ export function clean(o) { const p = fresh(); if (!o || typeof o !== 'object') r
 export const due = (p, k, n) => !p.have[k] && n >= DUE[k] && (k !== 'diamond' || READY);
 export const count = p => NAMES.filter(k => p.have[k]).length;
 // Once found they are "quest items" with a name and a picture, and not a word about the ones still missing or where to look. They belong to the whole island
-// and Kira looks after them, whoever found them and whoever is being played. They are not in the collection, so nobody can sell, give or show them.
-export const keeper = (kira, you, name) => you === 'Kira' ? 'You keep it safe for everybody' : kira ? `Kept safe by ${name}` : 'Kept safe for everybody';
-export const handed = (kira, you) => you === 'Kira' ? 'You put it away where nobody will trip over it. It belongs to everybody here, so somebody has to look after it. That’s you, apparently.' : kira === 'child' ? 'It belongs to everybody here, so it goes to Kira. “I’ll hide it in the best place there is,” says Kira. “I won’t even tell you.”' : kira ? 'It belongs to everybody here, so it goes to Kira, who holds it for a moment longer than you’d expect. “I’ll look after it,” Kira says. “For all of us.”' : 'It belongs to everybody here. It’s put away safely, where Kira would have kept it.';
+// and the stranded one looks after them, whoever found them and whoever is being played. They are not in the collection, so nobody can sell, give or show them.
 export const quiet = s => s.replace(/ found a (bronze|silver|golden|diamond) key\. Nobody knows what it’s for\.$/, (_, k) => ` found the ${k === 'golden' ? 'gold' : k} portal key.`); // the story as older saves wrote it down
 const RUMORS = tale.others.rumors;
 export const rumor = (name, i) => { let h = i; for (const c of name) h = (h * 31 + c.charCodeAt(0)) >>> 0; return RUMORS[h % RUMORS.length]; };
-export function ringSays(p, me, party) { // what somebody sees when they walk up to it
+export function ringSays(p, last) { // what somebody sees when they walk up to it. The last line depends on who is looking
   const n = count(p), l = ['A ring of old metal, taller than anybody here, standing in the grass as if it grew there. It’s cold, and nothing on it moves.', 'There are four keyholes along its foot. One is the color of bronze, one of silver, one of gold. The last is clear as glass.']; if (n) l.push(`${n === 1 ? 'One keyhole is' : n === 2 ? 'Two keyholes are' : n === 3 ? 'Three keyholes are' : 'All four keyholes are'} filled. A line of light runs ${['', 'a quarter of the way', 'halfway', 'most of the way', 'all the way'][n]} around, and ${n === 4 ? 'the air inside the ring begins to turn' : 'stops'}.`); if (n === 3) l.push(p.have.diamond ? '' : 'The clear keyhole is still empty.'); if (awaits(p)) l.push(p.have.diamond ? 'Behind the ring stands the Gatekeeper. It lets you pass, since you hold all four keys, but it hasn’t taken its eyes off you.' : 'Behind the ring stands the Gatekeeper, and something clear as glass is shining on its chest.');
-  l.push(me === 'Kira' ? 'You know this shape. It’s the way you came in. It didn’t have keyholes then.' : party.includes('Kira') ? 'Kira has gone very quiet.' : party.includes('Shizuka') ? 'Shizuka runs a finger along a seam. “Good work,” {Shizuka.they} says, to nobody. “Whoever it was.”' : 'Somebody has scratched a small ship into the metal, a long time ago.'); return l.filter(Boolean);
+  l.push(last); return l.filter(Boolean);
 }
 const dark = () => new THREE.MeshStandardMaterial({color: '#55606a', metalness: .75, roughness: .42}), lit = (c, k) => new THREE.MeshBasicMaterial({color: new THREE.Color(c).multiplyScalar(k)}), R = 2.7;
 export class Ring {

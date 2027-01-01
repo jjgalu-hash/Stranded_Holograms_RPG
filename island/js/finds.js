@@ -1,5 +1,6 @@
 // Things to find on the island. Plain rules, no Claude. How they look is in treasure.js.
 // Each: name, how rare (1 common, 2 nice, 3 rare, 4 treasure), what the store pays, where it turns up, a line about it, and [model, color, metal].
+import {tale} from './tale.js';
 export const FINDS = {
   shell: ['Pink seashell', 1, 3, 'shine', 'Hold it to your ear and you can hear the frame rate.', ['shell', '#f2a9a0', 0]],
   glass: ['Sea glass', 1, 3, 'shine', 'A bottle once. The sea has been working on it.', ['shard', '#4cc7a6', .1]],
@@ -7,7 +8,7 @@ export const FINDS = {
   button: ['Brass button', 1, 4, 'shine', 'From a very big coat. Nobody has seen the coat.', ['button', '#c9833f', .8]],
   marble: ['Glass marble', 1, 4, 'shine', 'There’s a tiny swirl inside. Or a tiny island.', ['ball', '#5aa7ff', .2]],
   key: ['Rusty key', 1, 5, 'shine', 'Opens something. Nothing on this island has a lock.', ['key', '#a8653f', .5]],
-  spoon: ['Silver spoon', 2, 9, 'shine', 'Slightly bent. Jimbo says it was like that already.', ['spoon', '#d5dde4', .9]],
+  spoon: ['Silver spoon', 2, 9, 'shine', `Slightly bent. ${tale.blame.role} says it was like that already.`, ['spoon', '#d5dde4', .9]],
   bottle: ['Message in a bottle', 2, 10, 'shine', 'It says: “Is this thing on?”', ['bottle', '#8fd9a8', .1]],
   compass: ['Old compass', 2, 14, 'shine', 'It doesn’t point north. It points at lunch.', ['compass', '#e0b45a', .9]],
   pearl: ['Sea pearl', 3, 28, 'shine', 'Made by an oyster with a lot of patience.', ['ball', '#f7ece4', .35]],
