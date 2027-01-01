@@ -38,7 +38,7 @@ export function task(t, n, busy) {
   if (j === 'forester') return chop();
   if (j === 'farmer') { let i = s.eggs < 14 ? first(NESTS, i => laid(t, i) && !(eggOf(i, t.nests[i]) && t.t - t.nests[i] < LAY + 480), 'egg') : -1; if (i >= 0) return {do: 'egg', i, secs: 3}; i = s.crops < 40 ? first(FIELDS, i => fieldAt(t, i) >= 1, 'pick') : -1; return i < 0 ? null : {do: 'pick', i, secs: 7}; }
   if (j === 'cook') return s.meals < 24 && s.crops + s.eggs >= 2 ? {do: 'cook', i: 0, secs: 10} : null;
-  if (j === 'carpenter') return s.tools < 3 && s.wood >= 2 ? {do: 'tool', i: 0, secs: 11} : s.furniture < 6 && s.wood >= 4 ? {do: 'chair', i: 0, secs: 14} : null;
+  if (j === 'carpenter') return s.tools < 3 && s.wood >= 2 && !(s.furniture < 1 && s.tools > 0) ? {do: 'tool', i: 0, secs: 11} : s.furniture < 6 && s.wood >= 4 ? {do: 'chair', i: 0, secs: 14} : null;
   if (j === 'shopkeeper') return {do: 'mind', i: 0, secs: 22};
   if (j === 'builder') return s.wood < 24 ? chop() : null;
   return null;
@@ -60,7 +60,8 @@ export const hungry = (t, n) => !(t.job[n] === 'cook' && t.stock.meals < 1 && t.
 export function eat(t, n) { // a meal if there is one, raw vegetables if not. Returns what they had
   for (const [g, fills] of [['meals', 9], ['eggs', .5], ['crops', .5]]) if (t.stock[g] >= 1) { for (let i = 0; i < (g === 'meals' ? 1 : 4) && t.stock[g] >= 1 && (!i || t.hunger[n] > .3); i++) { const p = Math.min(t.coins[n] || 0, price(t, g)); t.stock[g]--; t.coins[n] = (t.coins[n] || 0) - p; t.chest += p; t.hunger[n] = Math.max(0, (t.hunger[n] || 0) - fills); } return g; } return null; // whoever is broke still gets fed
 }
-export function shop(t, n) { const p = price(t, 'furniture'); if ((t.coins[n] || 0) < p + 12 || t.stock.furniture < 1) return false; t.stock.furniture--; t.coins[n] -= p; t.chest += p; return true; }
+export const SPARE = 2; // the last ones in the store are for the player
+export function shop(t, n) { const p = price(t, 'furniture'); if ((t.coins[n] || 0) < p + 12 || t.stock.furniture <= SPARE) return false; t.stock.furniture--; t.coins[n] -= p; t.chest += p; return true; }
 const FULL = 1.5, WAGES = 60, RICH = 400; // from how many times the usual stock on the boat takes some, what the player can never take out of the chest, and when the town stops selling
 function boat(t) { // once a day the evening boat buys what nobody here needs. That's where new coins come from
   let sum = 0; for (const g in t.stock) { const n = Math.min(14, Math.floor(t.stock[g] - GOODS[g][2] * FULL)); if (n > 0 && t.chest + sum < RICH) { t.stock[g] -= n; sum += Math.ceil(n * GOODS[g][1] * .6); } } t.chest += sum; return sum;
@@ -75,7 +76,7 @@ export function gather(t, k, i) { // chop, pick or egg, into the player's own ba
   if (k === 'pick') { if (fieldAt(t, i) < 1) return null; t.fields[i] = t.t; const n = t.bag.tools ? 4 : 3; t.bag.crops += n; return ['crops', n]; }
   if (!laid(t, i)) return null; t.nests[i] = t.t; t.bag.eggs++; return ['eggs', 1];
 }
-export const RECIPES = [{id: 'tools', name: 'Tools', at: 'workshop', needs: {wood: 2}, about: 'One in your bag means more from every tree and field'}, {id: 'meals', name: 'A meal', at: 'kitchen', needs: {crops: 2}, about: 'Sell it, or give it to somebody'}, {id: 'omelet', name: 'An omelet', at: 'kitchen', needs: {eggs: 2}, about: 'Also counts as a meal'}, {id: 'beer', name: 'Three beers', at: 'kitchen', needs: {crops: 3, wood: 1}, gives: 3, about: 'For a round in the ship’s Cafeteria. Grown-ups only', secret: true},
+export const RECIPES = [{id: 'tools', name: 'Tools', at: 'workshop', needs: {wood: 2}, about: 'One in your bag means more from every tree and field'}, {id: 'furniture', name: 'Furniture', at: 'workshop', needs: {wood: 4}, about: 'For rooms on the ship, or to sell'}, {id: 'meals', name: 'A meal', at: 'kitchen', needs: {crops: 2}, about: 'Sell it, or give it to somebody'}, {id: 'omelet', name: 'An omelet', at: 'kitchen', needs: {eggs: 2}, about: 'Also counts as a meal'}, {id: 'beer', name: 'Three beers', at: 'kitchen', needs: {crops: 3, wood: 1}, gives: 3, about: 'For a round in the ship’s Cafeteria. Grown-ups only', secret: true},
   ...[['sign', 'Home sign', 3, 'Put it next to the door of a building you made, and people can live there'], ['bed', 'Single bed', 5], ['double', 'Double bed', 8], ['table', 'Table and stools', 6], ['sofa', 'Sofa', 6], ['shelf', 'Shelf', 7]].map(([id, name, wood, about]) => ({id, name, at: 'workshop', needs: {wood}, piece: name, about: about || 'Goes in your 3D Library, to place as often as you like'}))];
 export const can = (t, r) => Object.entries(r.needs).every(([g, n]) => t.bag[g] >= n);
 export function craft(t, r) { if (!can(t, r)) return false; for (const g in r.needs) t.bag[g] -= r.needs[g]; if (!r.piece) t.bag[r.id === 'omelet' ? 'meals' : r.id] += r.gives || 1; return true; }
