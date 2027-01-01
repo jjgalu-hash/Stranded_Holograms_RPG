@@ -101,8 +101,8 @@ export function tick(k, dt, ctx) {
     if (free && v < 45 && n >= 45) out.push({what: 'sweet', a, b});
     if (free && n >= sure && R() < .2 && wed(k, a, b)) out.push({what: 'couple', a, b}); }
   for (const a of ctx.roots) { const l = life(k, a); if (l && l.due !== null && k.time >= l.due) { const by = l.by, b = split(by)?.[0]; l.due = l.by = null; if (b) { out.push({what: 'birth', a, b, by}); return out; } } }
-  families(k, ctx, R, out);
-  for (const r of ctx.roots) { const l = life(k, r); if (l && l.end !== null && !l.ageless && r !== ctx.me && l.due === null && k.time >= l.end) { out.push({what: 'star', who: r}); break; } if (l && l.woke !== null && r !== ctx.me && l.due === null && k.time >= l.woke + WARM) { out.push({what: 'laid', who: r}); break; } }
+  families(k, ctx, R, out); aging(k, ctx.roots, R);
+  for (const r of ctx.roots) { const l = life(k, r); if (AGING.on && l && l.end !== null && !l.ageless && r !== ctx.me && l.due === null && k.time >= l.end) { if (k.stars.length >= Math.max(AGING.sky[0], ctx.roots.length * AGING.sky[1])) { l.end = k.time + HOUR * (.1 + .3 * R()); continue; } /* not everybody at once: enough stars are waiting to be born again */ out.push({what: 'star', who: r}); break; } if (l && l.woke !== null && r !== ctx.me && l.due === null && k.time >= l.woke + WARM) { out.push({what: 'laid', who: r}); break; } }
   return out;
 }
 const better = (k, a, b, ctx) => ctx.roots.some(o => o !== b && o !== ctx.me && click(k, a, o) > 0 && mayMarry(k, a, o)), suit = (k, a, b, ctx) => { let c = click(k, a, b); if (widowed(k, a) && widowed(k, b) && Math.min(bond(k, a, b), bond(k, b, a)) >= 10 && mayMarry(k, a, b)) c = Math.max(c, .7); /* two who have both lost somebody and like each other understand one another */ return c > 0 || a === ctx.me || b === ctx.me || !mayMarry(k, a, b) || better(k, a, b, ctx) || better(k, b, a, ctx) ? c : .15; }; // where nobody else is left to choose from, two people learn to get along
@@ -121,15 +121,27 @@ export function waiting(k, ctx) { // what the stars over the island are waiting 
 export function sexNext(k, roots, R = Math.random) { const l = roots.filter(r => { const q = life(k, r); return q?.kid && k.time - q.came < 1200; }), w = l.filter(r => sexOf(k, r) === 'w').length; return l.length === 2 * w ? (R() < .5 ? 'w' : 'm') : l.length > 2 * w ? 'w' : 'm'; } // boys and girls in turn, among those who grow up together
 export const line = (k, root) => new Set([root, ...[...above(k, shown(k, root), 60)].map(s => split(s)[0])]); // somebody and everybody they come from, by root name
 export const children = (k, s) => Object.keys(k.lives).filter(c => k.lives[c].parents.includes(s));
-const clock = (k, l, R) => { if (l && !l.gone && !l.ageless && l.woke === null && l.end === null) l.end = k.time + HOUR * (1 + R()); }; // hidden from everybody
+export const AGING = { // old age, all of it in one table, read anew every time, so that a story can put in its own numbers. Times are in hours of play
+  on: true, // false: nobody dies of old age
+  rings: 2, // a generation grows old once there is one this many after it: 2 is grandchildren
+  late: 2, // whoever is born after that lives at least this long before their own time is drawn
+  odds: [[.7, 1, 2], [.17, 2, 4], [.1, 4, 9], [.03, 9, 13]], // share of people, and between how many hours they still have. The few with a long time may meet their great-grandchildren
+  sky: [4, .2], // while this many stars, or this share of the people, wait to be born again, the next one stays a little longer
+};
+export const span = (R = Math.random) => { let u = R() * AGING.odds.reduce((n, o) => n + o[0], 0); for (const [p, a, b] of AGING.odds) { if (u < p) return HOUR * (a + (b - a) * R()); u -= p; } return HOUR * (AGING.odds.at(-1)?.[2] ?? 2); };
+const clock = (k, l, R) => { if (AGING.on && l && !l.gone && !l.ageless && l.woke === null && l.end === null) l.end = k.time + span(R); }; // hidden from everybody
+function rings(k) { const m = new Map(), of = (s, d = 0) => { if (m.has(s)) return m.get(s); const l = own(k.lives, s); if (!l || d > 400) return 0; m.set(s, 0); const g = l.parents.length ? 1 + Math.max(...l.parents.map(p => of(p, d + 1))) : l.of ? 1 : 0; m.set(s, g); return g; }; for (const s in k.lives) of(s); return m; } // everybody's generation at once
+export function aging(k, roots, R = Math.random) { // once a generation has grandchildren, everybody in it grows old, with or without children. Each draws their own time
+  if (!AGING.on) return; const m = rings(k); let top = 0; for (const g of m.values()) if (g > top) top = g; if (top < AGING.rings) return; for (const n of roots) { const s = shown(k, n), l = life(k, n); if (l && l.end === null && m.get(s) <= top - AGING.rings && !(l.kid && k.time - l.came < AGING.late * HOUR)) clock(k, l, R); }
+}
 export function born(k, root, a, b, R = Math.random) { // a new soul, or a star coming back
   k.stars = k.stars.filter(s => s !== root); for (const q of Object.keys(k.bonds)) if (q.split('>').includes(root)) { delete k.bonds[q]; delete k.why[q]; delete k.kind[q]; } // nothing between people carries over from an earlier life
-  const both = flesh(k, a) && !!own(k.lives, own(k.lives, b) ? b : shown(k, b)) && own(k.lives, own(k.lives, b) ? b : shown(k, b)).woke !== null, l = add(k, root, {woke: both ? k.time : null, kid: true, parents: [shown(k, a), own(k.lives, b) ? b : shown(k, b)]}); l.ageless = false; for (const p of l.parents) for (const g of k.lives[p].parents) if (alive(k, g)) clock(k, k.lives[g], R); return l;
+  const both = flesh(k, a) && !!own(k.lives, own(k.lives, b) ? b : shown(k, b)) && own(k.lives, own(k.lives, b) ? b : shown(k, b)).woke !== null, l = add(k, root, {woke: both ? k.time : null, kid: true, parents: [shown(k, a), own(k.lives, b) ? b : shown(k, b)]}); l.ageless = false; aging(k, Object.keys(k.now), R); return l;
 }
 export function part(k, root, star) { // a life ends (star) or somebody leaves the island
   const l = life(k, root), s = shown(k, root); if (!l) return; l.gone = true; l.end = l.due = l.by = null; const p = own(k.lives, l.partner); if (p && p.partner === s) { p.partner = null; p.late.push(s); p.lost = k.time; } if (l.partner) l.late.push(l.partner); l.partner = null; if (star) k.stars.push(root);
 }
-export function setAgeless(k, root, on, R = Math.random) { const l = life(k, root); if (l.woke !== null) return; l.ageless = on; l.end = null; if (!on && grandchildren(k, shown(k, root)).length) clock(k, l, R); }
+export function setAgeless(k, root, on, R = Math.random) { const l = life(k, root); if (l.woke !== null) return; l.ageless = on; l.end = null; if (!on) aging(k, [root], R); }
 export const grandchildren = (k, s) => children(k, s).flatMap(c => children(k, c)).filter((c, i, l) => l.indexOf(c) === i);
 export function tree(k, root) { const s = shown(k, root), l = life(k, root), v = split(s)[1]; return {parents: l.parents, partner: l.partner ? [l.partner] : [], late: [...new Set(l.late)], children: children(k, s), grandchildren: grandchildren(k, s), elders: [...new Set(l.parents.flatMap(p => own(k.lives, p)?.parents || []))], past: Array.from({length: v}, (_, i) => id(root, i)).filter(x => own(k.lives, x))}; }
 
