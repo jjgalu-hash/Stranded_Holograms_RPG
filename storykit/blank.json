@@ -19,6 +19,7 @@
   },
   "start": [-3, 35],
   "world": "FILL IN: where this is, what has happened, and what people here want. Only Claude reads this, to speak for everybody.",
+  "aging": "same",
   "texts": {
     "rolesTitle": "FILL IN: a question above the eight parts, like “Who was on board?”",
     "rolesAbout": "FILL IN: one or two sentences about the eight parts.",

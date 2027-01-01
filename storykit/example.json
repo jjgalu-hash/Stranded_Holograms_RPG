@@ -19,6 +19,7 @@
   },
   "start": [-3, 35],
   "world": "A lighthouse crew looks after the last lamp on a quiet coast. The ships stopped coming a year ago and nobody has told them why. Xkeeper decides, and Xcook feeds everybody. They are real people who like each other more than they admit.",
+  "aging": "same",
   "texts": {
     "rolesTitle": "Who keeps the light?",
     "rolesAbout": "Eight people look after one lamp. Give each of them a part.",

@@ -9,6 +9,12 @@ export const FIRST = 'island', LIST = [ // every story that comes with the game.
 // The systems of the first story that a cartridge can switch on. Off unless it asks for them
 export const SYSTEMS = ['guide', 'builder', 'town', 'glitches', 'cave', 'ring', 'boat', 'finds', 'quests', 'robots', 'party'];
 
+// Old age. A story without a word about it inherits the first story's rule (AGING in kin.js), "never" switches it off, and a list like this one changes the numbers it names:
+// {"generations": 2, "late": 2, "lifetimes": [[70, 1, 2], [30, 2, 4]]}. What can't be used is inherited. Children are never touched by it, whatever a story says
+export const AGE = {generations: [1, 6], late: [1, 48], rows: 8, share: [.1, 1000], hours: [.25, 200]};
+export function oldAge(v) { if (v === 'never' || v === false) return {on: false}; if (!v || typeof v !== 'object' || Array.isArray(v)) return null; const ok = (n, [lo, hi]) => typeof n === 'number' && n >= lo && n <= hi, o = {}, g = own(v, 'generations'), l = own(v, 'late'), t = own(v, 'lifetimes'); // null: inherited
+  if (ok(g, AGE.generations) && Number.isInteger(g)) o.rings = g; if (ok(l, AGE.late)) o.late = l; if (Array.isArray(t) && t.length && t.length <= AGE.rows && t.every(r => Array.isArray(r) && r.length === 3 && ok(r[0], AGE.share) && ok(r[1], AGE.hours) && ok(r[2], AGE.hours) && r[1] <= r[2])) o.odds = t.map(r => [...r]); return Object.keys(o).length ? o : null; }
+
 const CHOSEN = 'bigbangbuilder-story', BIG = 200000, ID = /^[a-z][a-z0-9-]{1,29}$/, SLOT = /^X[a-z]{2,18}$/, NAME = /^[\p{L}\p{N}][\p{L}\p{N} '’-]{0,19}$/u;
 const own = (o, k) => o && typeof o === 'object' && !Array.isArray(o) && Object.hasOwn(o, k) ? o[k] : undefined, bad = m => { throw new Error('Cartridge: ' + m); };
 const words = (v, n) => typeof v === 'string' ? v.replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]+/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, n) : '', lines = (v, many, n) => Array.isArray(v) ? v.slice(0, many).map(t => words(t, n)).filter(Boolean) : [], number = (v, lo, hi, or) => typeof v === 'number' && Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : or;
@@ -20,7 +26,7 @@ export function read(text, id) { // a cartridge, cleaned field by field. Throws 
   }
   if (roles.length !== 8) bad('it needs exactly eight roles'); // the game counts on eight: the picker, the tree, the families
   const on = own(f, 'systems'), t = own(f, 'texts'), s = own(f, 'start');
-  return {id, name: words(own(f, 'name'), 40) || id, real: own(f, 'people') === 'real', systems: Object.fromEntries(SYSTEMS.map(k => [k, own(on, k) === true])), start: Array.isArray(s) ? [number(s[0], -60, 190, 0), number(s[1], -146, 90, 0)] : [0, 0], world: words(own(f, 'world'), 2000), lines: lines(own(f, 'lines'), 60, 240),
+  return {id, name: words(own(f, 'name'), 40) || id, real: own(f, 'people') === 'real', systems: Object.fromEntries(SYSTEMS.map(k => [k, own(on, k) === true])), start: Array.isArray(s) ? [number(s[0], -60, 190, 0), number(s[1], -146, 90, 0)] : [0, 0], aging: oldAge(own(f, 'aging')), world: words(own(f, 'world'), 2000), lines: lines(own(f, 'lines'), 60, 240),
     texts: Object.fromEntries(['rolesTitle', 'rolesAbout', 'rolesUsual', 'rolesBegin', 'pickNote'].map(k => [k, words(own(t, k), 400)])), roles};
 }
 
