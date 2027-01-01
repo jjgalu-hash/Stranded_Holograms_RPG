@@ -1,0 +1,188 @@
+{
+  "format": "bigbangbuilder-cartridge",
+  "version": 1,
+  "id": "my-story",
+  "name": "FILL IN: the name of your story",
+  "people": "real",
+  "systems": {
+    "guide": false,
+    "builder": false,
+    "town": false,
+    "glitches": false,
+    "cave": false,
+    "ring": false,
+    "boat": false,
+    "finds": false,
+    "quests": false,
+    "robots": false,
+    "party": false
+  },
+  "start": [-3, 35],
+  "world": "FILL IN: where this is, what has happened, and what people here want. Only Claude reads this, to speak for everybody.",
+  "texts": {
+    "rolesTitle": "FILL IN: a question above the eight parts, like “Who was on board?”",
+    "rolesAbout": "FILL IN: one or two sentences about the eight parts.",
+    "rolesUsual": "Play with the usual eight",
+    "rolesBegin": "Begin with these eight",
+    "pickNote": "FILL IN: what a player should know before picking somebody."
+  },
+  "lines": [
+    "FILL IN: something anybody might say",
+    "FILL IN: another one",
+    "FILL IN: and a third"
+  ],
+  "roles": [
+    {
+      "id": "Xfirst",
+      "title": "FILL IN: the part, like “The captain”",
+      "tint": "#9ff08a",
+      "at": [-3, 36],
+      "skill": "FILL IN: what this person is good at",
+      "about": "FILL IN: what others say about this person. {They} {is/are} whoever gets the part.",
+      "past": "FILL IN: their past, in their own words.",
+      "secret": "FILL IN: what they tell only people they trust.",
+      "lines": [
+        "FILL IN: something only this person would say",
+        "FILL IN: another one"
+      ],
+      "usual": {
+        "name": "Kira",
+        "figure": "Kira",
+        "sex": "w"
+      }
+    },
+    {
+      "id": "Xsecond",
+      "title": "FILL IN: the part, like “The captain”",
+      "tint": "#ffb84f",
+      "at": [-5.5, 37],
+      "skill": "FILL IN: what this person is good at",
+      "about": "FILL IN: what others say about this person. {They} {is/are} whoever gets the part.",
+      "past": "FILL IN: their past, in their own words.",
+      "secret": "FILL IN: what they tell only people they trust.",
+      "lines": [
+        "FILL IN: something only this person would say",
+        "FILL IN: another one"
+      ],
+      "usual": {
+        "name": "Lysandra",
+        "figure": "Lysandra",
+        "sex": "w"
+      }
+    },
+    {
+      "id": "Xthird",
+      "title": "FILL IN: the part, like “The captain”",
+      "tint": "#5fb4ff",
+      "at": [-6, 34],
+      "skill": "FILL IN: what this person is good at",
+      "about": "FILL IN: what others say about this person. {They} {is/are} whoever gets the part.",
+      "past": "FILL IN: their past, in their own words.",
+      "secret": "FILL IN: what they tell only people they trust.",
+      "lines": [
+        "FILL IN: something only this person would say",
+        "FILL IN: another one"
+      ],
+      "usual": {
+        "name": "Julius",
+        "figure": "Julius",
+        "sex": "m"
+      }
+    },
+    {
+      "id": "Xfourth",
+      "title": "FILL IN: the part, like “The captain”",
+      "tint": "#ff8fa3",
+      "at": [0, 37],
+      "skill": "FILL IN: what this person is good at",
+      "about": "FILL IN: what others say about this person. {They} {is/are} whoever gets the part.",
+      "past": "FILL IN: their past, in their own words.",
+      "secret": "FILL IN: what they tell only people they trust.",
+      "lines": [
+        "FILL IN: something only this person would say",
+        "FILL IN: another one"
+      ],
+      "usual": {
+        "name": "Shizuka",
+        "figure": "Shizuka",
+        "sex": "w"
+      }
+    },
+    {
+      "id": "Xfifth",
+      "title": "FILL IN: the part, like “The captain”",
+      "tint": "#c7a6ff",
+      "at": [-8, 35.5],
+      "skill": "FILL IN: what this person is good at",
+      "about": "FILL IN: what others say about this person. {They} {is/are} whoever gets the part.",
+      "past": "FILL IN: their past, in their own words.",
+      "secret": "FILL IN: what they tell only people they trust.",
+      "lines": [
+        "FILL IN: something only this person would say",
+        "FILL IN: another one"
+      ],
+      "usual": {
+        "name": "Jimbo",
+        "figure": "Jimbo",
+        "sex": "m"
+      }
+    },
+    {
+      "id": "Xsixth",
+      "title": "FILL IN: the part, like “The captain”",
+      "tint": "#ffe27a",
+      "at": [4.5, 34.5],
+      "skill": "FILL IN: what this person is good at",
+      "about": "FILL IN: what others say about this person. {They} {is/are} whoever gets the part.",
+      "past": "FILL IN: their past, in their own words.",
+      "secret": "FILL IN: what they tell only people they trust.",
+      "lines": [
+        "FILL IN: something only this person would say",
+        "FILL IN: another one"
+      ],
+      "usual": {
+        "name": "MaryAnn",
+        "figure": "MaryAnn",
+        "sex": "w"
+      }
+    },
+    {
+      "id": "Xseventh",
+      "title": "FILL IN: the part, like “The captain”",
+      "tint": "#7fe0d4",
+      "at": [2.5, 36],
+      "skill": "FILL IN: what this person is good at",
+      "about": "FILL IN: what others say about this person. {They} {is/are} whoever gets the part.",
+      "past": "FILL IN: their past, in their own words.",
+      "secret": "FILL IN: what they tell only people they trust.",
+      "lines": [
+        "FILL IN: something only this person would say",
+        "FILL IN: another one"
+      ],
+      "usual": {
+        "name": "Mike",
+        "figure": "Mike",
+        "sex": "m"
+      }
+    },
+    {
+      "id": "Xeighth",
+      "title": "FILL IN: the part, like “The captain”",
+      "tint": "#e0a07f",
+      "at": [-10.5, 34.5],
+      "skill": "FILL IN: what this person is good at",
+      "about": "FILL IN: what others say about this person. {They} {is/are} whoever gets the part.",
+      "past": "FILL IN: their past, in their own words.",
+      "secret": "FILL IN: what they tell only people they trust.",
+      "lines": [
+        "FILL IN: something only this person would say",
+        "FILL IN: another one"
+      ],
+      "usual": {
+        "name": "Steven",
+        "figure": "Steven",
+        "sex": "m"
+      }
+    }
+  ]
+}

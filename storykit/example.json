@@ -1,0 +1,190 @@
+{
+  "format": "bigbangbuilder-cartridge",
+  "version": 1,
+  "id": "lighthouse",
+  "name": "The Last Light",
+  "people": "real",
+  "systems": {
+    "guide": false,
+    "builder": false,
+    "town": false,
+    "glitches": false,
+    "cave": false,
+    "ring": false,
+    "boat": false,
+    "finds": false,
+    "quests": false,
+    "robots": false,
+    "party": false
+  },
+  "start": [-3, 35],
+  "world": "A lighthouse crew looks after the last lamp on a quiet coast. The ships stopped coming a year ago and nobody has told them why. Xkeeper decides, and Xcook feeds everybody. They are real people who like each other more than they admit.",
+  "texts": {
+    "rolesTitle": "Who keeps the light?",
+    "rolesAbout": "Eight people look after one lamp. Give each of them a part.",
+    "rolesUsual": "Play with the usual eight",
+    "rolesBegin": "Light the lamp",
+    "pickNote": "You play all of them, one at a time."
+  },
+  "lines": [
+    "Is the lamp still on? Good.",
+    "No ship today. There’s always tomorrow.",
+    "The gulls took my sandwich again.",
+    "You can hear the sea from every bed in this house.",
+    "Xkeeper counted the stairs again. Still two hundred and six."
+  ],
+  "roles": [
+    {
+      "id": "Xkeeper",
+      "title": "The keeper",
+      "tint": "#9ff08a",
+      "at": [-3, 36],
+      "skill": "Deciding things",
+      "about": "Has kept the light for thirty years. {They} {sleeps/sleep} with one eye open.",
+      "past": "I was born in the lamp room. It was a busy night.",
+      "secret": "The lamp went out once. Nobody noticed but me.",
+      "lines": [
+        "The light goes on at dusk. That’s the whole job.",
+        "Xcook makes the best soup on this coast. It’s the only soup on this coast."
+      ],
+      "usual": {
+        "name": "Kira",
+        "figure": "Kira",
+        "sex": "w"
+      }
+    },
+    {
+      "id": "Xcook",
+      "title": "The cook",
+      "tint": "#ffb84f",
+      "at": [-5.5, 37],
+      "skill": "Soup",
+      "about": "Cooks for eight and hums for free.",
+      "past": "I came for a week, with one pot.",
+      "secret": "The soup is from a book.",
+      "lines": [
+        "Soup?",
+        "More soup?"
+      ],
+      "usual": {
+        "name": "Lysandra",
+        "figure": "Lysandra",
+        "sex": "w"
+      }
+    },
+    {
+      "id": "Xpilot",
+      "title": "The harbor pilot",
+      "tint": "#5fb4ff",
+      "at": [-6, 34],
+      "skill": "Reading the water",
+      "about": "Knows every rock by name.",
+      "past": "I guided four hundred ships in.",
+      "secret": "The last one turned around because of me.",
+      "lines": [
+        "That rock is called Harold.",
+        "The tide is late."
+      ],
+      "usual": {
+        "name": "Julius",
+        "figure": "Julius",
+        "sex": "m"
+      }
+    },
+    {
+      "id": "Xsmith",
+      "title": "The smith",
+      "tint": "#ff8fa3",
+      "at": [0, 37],
+      "skill": "Mending metal",
+      "about": "Mends what the salt eats.",
+      "past": "I made the railing you’re leaning on.",
+      "secret": "The railing is not very good.",
+      "lines": [
+        "Don’t lean on that.",
+        "Rust never sleeps. Nor do I."
+      ],
+      "usual": {
+        "name": "Shizuka",
+        "figure": "Shizuka",
+        "sex": "w"
+      }
+    },
+    {
+      "id": "Xpainter",
+      "title": "The painter",
+      "tint": "#c7a6ff",
+      "at": [-8, 35.5],
+      "skill": "Seeing color",
+      "about": "Paints the same sea every day.",
+      "past": "They sent me to paint the tower. That was nine years ago.",
+      "secret": "I ran out of white in spring.",
+      "lines": [
+        "Xnurse says {Xnurse.they} {Xnurse.is/are} out of plasters. Who paints with their thumbs, {Xnurse.they} {Xnurse.asks/ask}. I do.",
+        "Hold still. No, the sea, not you."
+      ],
+      "usual": {
+        "name": "Jimbo",
+        "figure": "Jimbo",
+        "sex": "m"
+      }
+    },
+    {
+      "id": "Xnurse",
+      "title": "The nurse",
+      "tint": "#ffe27a",
+      "at": [4.5, 34.5],
+      "skill": "Bandages and honesty",
+      "about": "Has a cure for most things, and it’s usually sleep.",
+      "past": "I ran a ward of sixty. Eight is a holiday.",
+      "secret": "I miss the sixty.",
+      "lines": [
+        "Show me that hand.",
+        "Drink some water."
+      ],
+      "usual": {
+        "name": "MaryAnn",
+        "figure": "MaryAnn",
+        "sex": "w"
+      }
+    },
+    {
+      "id": "Xclerk",
+      "title": "The clerk",
+      "tint": "#7fe0d4",
+      "at": [2.5, 36],
+      "skill": "Counting",
+      "about": "Writes everything down.",
+      "past": "I was sent to count the spoons. There are eleven.",
+      "secret": "There were twelve.",
+      "lines": [
+        "I’ll make a note of that.",
+        "Eleven spoons. Still eleven."
+      ],
+      "usual": {
+        "name": "Mike",
+        "figure": "Mike",
+        "sex": "m"
+      }
+    },
+    {
+      "id": "Xdiver",
+      "title": "The diver",
+      "tint": "#e0a07f",
+      "at": [-10.5, 34.5],
+      "skill": "Holding their breath",
+      "about": "Brings up what others lose.",
+      "past": "The sea floor is quieter than any town.",
+      "secret": "I found a letter down there. I haven’t opened it.",
+      "lines": [
+        "Cold today. Lovely.",
+        "I found your spoon."
+      ],
+      "usual": {
+        "name": "Steven",
+        "figure": "Steven",
+        "sex": "m"
+      }
+    }
+  ]
+}
