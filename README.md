@@ -38,6 +38,7 @@ To rebuild the zip, first copy `download/blank-keys.env` to `download/files/keys
 
 `island/js/story.js` decides which story the page plays. The first story (Stranded Holograms) keeps its scenes in the code. Its people and their words are data, in `island/cartridges/island/story.json`: backstories, quests, what each of the eight says, the scenes around the ring and the ship, the old course and the ending. `jobs` in that file says who is the stranded one, the shipbuilder, the courier and the coldest of the eight; the code goes by these jobs (`STRANDED` and `BUILDER`), never by a name. `island/js/tale.js` reads and checks that file, and the game doesn't start without it. Any other story is a cartridge: one data file, `island/cartridges/<id>/cartridge.json`, plus a line in `LIST` in `story.js`.
 
+- To make one, start with the template, the form and the checker in [`storykit/`](storykit/README.md).
 - A cartridge names eight roles, its own words, and which of the first story's systems it wants (`SYSTEMS` in `story.js`). What it doesn't name is off.
 - It is read as data and cleaned field by field. It can't bring code, addresses, keys, spending or a choice of model, and it can't change the child safety rules.
 - Every story has its own save, its own "island from before" and its own pictures. Saved files say which story they belong to.
