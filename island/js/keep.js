@@ -12,7 +12,7 @@ function scrub(v, left, deep = 0) { // plain data only: no odd keys, nothing end
   if (--left.n < 0 || deep > 14) bad('That island file is too tangled to read.');
   if (typeof v === 'string') return v.slice(0, 4000); if (typeof v === 'number') return Number.isFinite(v) ? v : 0; if (typeof v === 'boolean' || v === null) return v;
   if (Array.isArray(v)) return v.slice(0, 3000).map(x => scrub(x, left, deep + 1));
-  const o = {}; for (const k of Object.keys(v).slice(0, 3000)) if (k.length <= 80 && !(k in {}) && k !== 'prototype') o[k] = scrub(v[k], left, deep + 1); return o;
+  const o = {}; for (const k of Object.keys(v).slice(0, 40000) /* how everybody feels about everybody is a long list */) if (k.length <= 80 && !(k in {}) && k !== 'prototype') o[k] = scrub(v[k], left, deep + 1); return o;
 }
 function shape(s) { // one Library shape, or null. Also says how many little cubes it has
   const id = own(s, 'id'), n = own(s, 'n'), kind = own(s, 'kind') ?? 'cube', dims = own(s, 'dims'), bits = own(s, 'bits'); if (!whole(id, 1, 1e9) || !whole(n, 1, 40) || !KIND.includes(kind) || !whole(s.mat, 0, 5)) return null;
@@ -47,7 +47,7 @@ export function fromFile(text, mine = false) { // {game, art, made, things}, or 
   let sum = 0; game.items = []; for (const i of g.items.slice(0, 8000)) { const id = own(i, 'id'), sh = own(i, 'shape'); if (!whole(id, 1, 1e9) || ids.has(id) || !cubes.has(sh) || !whole(own(i, 'x'), -500, 500) || !whole(own(i, 'z'), -500, 500) || !whole(own(i, 'y'), -14, 200) || !whole(own(i, 'r'), 0, 3)) continue; if ((sum += cubes.get(sh)) > 3e6) bad('There is too much on that island for this game to hold.'); ids.add(id); game.items.push({id, shape: sh, x: i.x, y: i.y, z: i.z, r: i.r}); }
   let next = 1; for (const id of ids) next = Math.max(next, id + 1); game.next = Math.max(next, whole(own(g, 'next'), 1, 1e9) ? g.next : 1);
   if (!mine && game.minds) for (const n of Object.keys(game.minds)) { const m = game.minds[n]; if (m && typeof m === 'object' && m.level === 2) { m.level = 1; delete m.owe; } } // a file can't put anyone on the strongest model
-  const art = {}, a = own(f, 'art'); if (a && typeof a === 'object') for (const n of Object.keys(a).slice(0, 80)) { if (!NAME.test(n) || n in {}) continue; const p = picture(a[n], mine); if (p) art[n] = p; }
+  const art = {}, a = own(f, 'art'); if (a && typeof a === 'object') for (const n of Object.keys(a).slice(0, 160)) { if (!NAME.test(n) || n in {}) continue; const p = picture(a[n], mine); if (p) art[n] = p; }
   const waiting = [], w = own(f, 'waiting'); if (Array.isArray(w)) for (const o of w.slice(0, 80)) { const name = own(o, 'name'), p = typeof name === 'string' && NAME.test(name) && !(name in {}) ? picture(own(o, 'art')) : null; if (p) waiting.push({name, sex: ['w', 'm'].includes(own(o, 'sex')) ? o.sex : null, of: Array.isArray(own(o, 'of')) ? o.of.slice(0, 2).map(n => plain(n, 20)) : [], about: plain(own(o, 'about'), 400), art: p}); }
   return {game, art, waiting, made: Array.isArray(game.cast) ? game.cast.length : 0, things: game.items.length};
 }

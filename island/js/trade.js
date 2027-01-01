@@ -15,6 +15,7 @@ export const fresh = () => ({open: false, rule: null, t: 0, chest: 260, coins: {
 // t.rule is the mayor's promise (see mayor.js): meals, pay, green, rest or party
 export const perks = {lamps: false, greenhouse: false}; // village projects that stand, see works.js
 export const working = t => t.t % DAY < DAY * ((t.rule === 'rest' ? .45 : SHIFT) + (perks.lamps ? .1 : 0));
+const folk = t => Math.max(1, (t.folk || 0) / 45); // a big village keeps a bigger pantry and gets more out of every field. Up to 45 grown-ups nothing changes
 const slow = r => (r === 'green' ? .7 : 1) * (perks.greenhouse ? .75 : 1);
 export function govern(t, rule) { if ((t.rule || null) === (rule || null)) return; const k = slow(rule) / slow(t.rule), turn = (l, full) => l.map(v => t.t - Math.min(full * slow(t.rule), t.t - v) * k); t.trees = turn(t.trees, REGROW); t.fields = turn(t.fields, RIPEN); t.rule = rule || null; } // what is half grown stays half grown
 export const treeAt = (t, i) => Math.min(1, (t.t - t.trees[i]) / (REGROW * slow(t.rule))), fieldAt = (t, i) => Math.min(1, (t.t - t.fields[i]) / (RIPEN * slow(t.rule))), laid = (t, i) => t.t - t.nests[i] >= LAY;
@@ -41,14 +42,14 @@ export function cover(t, home, out, about = () => '', before = {}) { // home: gr
   for (const j of ['forester', 'carpenter', 'shopkeeper']) if (gone(j) && !doing(j)) step(j, false);
   const lost = out.filter(n => t.job[n] === 'farmer').length; for (let i = 1; gone('farmer') && i < lost && doing('farmer') < many; i++) if (!step('farmer', false)) break;
 }
-export const urgent = (t, n) => ['farmer', 'cook'].includes(t.job[n]) && t.stock.meals + t.stock.crops + t.stock.eggs < 8; // the pantry is empty: farmers and cooks work late and don't go off hunting
+export const urgent = (t, n) => ['farmer', 'cook'].includes(t.job[n]) && t.stock.meals + t.stock.crops + t.stock.eggs < 8 * folk(t); // the pantry is empty: farmers and cooks work late and don't go off hunting
 // what somebody does next in their job: {do, i, secs}, or null when there is nothing to do. busy: 'chop3' and so on, taken by others
 export function task(t, n, busy) {
   const s = t.stock, j = t.job[n], first = (len, ok, k) => { for (let i = 0, a = Math.floor(pick(n, k) * len); i < len; i++) { const q = (a + i) % len; if (ok(q) && !busy.has(k + q)) return q; } return -1; };
   const chop = () => { const i = s.wood < 40 ? first(TREES, i => treeAt(t, i) >= 1, 'chop') : -1; return i < 0 ? null : {do: 'chop', i, secs: 9}; };
   if (j === 'forester') return chop();
-  if (j === 'farmer') { let i = s.crops < 8 ? first(FIELDS, i => fieldAt(t, i) >= 1, 'pick') : -1; if (i >= 0) return {do: 'pick', i, secs: 7}; /* an armful of vegetables before one egg */ i = s.eggs < 14 ? first(NESTS, i => laid(t, i) && !(eggOf(i, t.nests[i]) && t.t - t.nests[i] < LAY + 480), 'egg') : -1; if (i >= 0) return {do: 'egg', i, secs: 3}; i = s.crops < 40 ? first(FIELDS, i => fieldAt(t, i) >= 1, 'pick') : -1; return i < 0 ? null : {do: 'pick', i, secs: 7}; }
-  if (j === 'cook') return s.meals < 24 && s.crops + s.eggs >= 2 ? {do: 'cook', i: 0, secs: 10} : null;
+  if (j === 'farmer') { let i = s.crops < 8 * folk(t) ? first(FIELDS, i => fieldAt(t, i) >= 1, 'pick') : -1; if (i >= 0) return {do: 'pick', i, secs: 7}; /* an armful of vegetables before one egg */ i = s.eggs < 14 ? first(NESTS, i => laid(t, i) && !(eggOf(i, t.nests[i]) && t.t - t.nests[i] < LAY + 480), 'egg') : -1; if (i >= 0) return {do: 'egg', i, secs: 3}; i = s.crops < 40 * folk(t) ? first(FIELDS, i => fieldAt(t, i) >= 1, 'pick') : -1; return i < 0 ? null : {do: 'pick', i, secs: 7}; }
+  if (j === 'cook') return s.meals < 24 * folk(t) && s.crops + s.eggs >= 2 ? {do: 'cook', i: 0, secs: 10} : null;
   if (j === 'carpenter') return s.tools < 3 && s.wood >= 2 && !(s.furniture < 1 && s.tools > 0) ? {do: 'tool', i: 0, secs: 11} : s.furniture < 6 && s.wood >= 4 ? {do: 'chair', i: 0, secs: 14} : null;
   if (j === 'shopkeeper') return {do: 'mind', i: 0, secs: 22};
   if (j === 'builder') return s.wood < 24 ? chop() : null;
@@ -59,9 +60,9 @@ function pay(t, n, w) { const p = Math.min(t.chest, Math.max(1, Math.round(w * (
 export function finish(t, n, k) { // the work is done: goods go to the town, coins to the worker. False when somebody else was first
   const s = t.stock;
   if (k.do === 'chop') { if (treeAt(t, k.i) < 1) return false; t.trees[k.i] = t.t; s.wood += s.tools > 0 ? 5 : 3; }
-  else if (k.do === 'pick') { if (fieldAt(t, k.i) < 1) return false; t.fields[k.i] = t.t; s.crops += s.tools > 1 ? 4 : 3; }
+  else if (k.do === 'pick') { if (fieldAt(t, k.i) < 1) return false; t.fields[k.i] = t.t; s.crops += Math.round((s.tools > 1 ? 4 : 3) * folk(t)); }
   else if (k.do === 'egg') { if (!laid(t, k.i)) return false; t.nests[k.i] = t.t; s.eggs++; }
-  else if (k.do === 'cook') { if (s.crops + s.eggs < 2) return false; const e = Math.min(1, s.eggs, 1); const c = Math.min(s.crops, 2 - e); s.crops -= c; s.eggs -= 2 - c; s.meals += t.rule === 'meals' ? 6 : 4; }
+  else if (k.do === 'cook') { if (s.crops + s.eggs < 2) return false; const e = Math.min(1, s.eggs, 1); const c = Math.min(s.crops, 2 - e); s.crops -= c; s.eggs -= 2 - c; s.meals += Math.round((t.rule === 'meals' ? 6 : 4) * folk(t)); }
   else if (k.do === 'tool') { if (s.wood < 2) return false; s.wood -= 2; s.tools++; } else if (k.do === 'chair') { if (s.wood < 4) return false; s.wood -= 4; s.furniture++; }
   if ((k.do === 'chop' || k.do === 'pick') && s.tools > 0 && Math.floor(t.t) % 9 === 0) s.tools--; // tools wear out
   pay(t, n, WAGE[k.do] || 3); return true;
@@ -75,10 +76,10 @@ export const SPARE = 2; // the last ones in the store are for the player
 export function shop(t, n) { const p = price(t, 'furniture'); if ((t.coins[n] || 0) < p + 12 || t.stock.furniture <= SPARE) return false; t.stock.furniture--; t.coins[n] -= p; t.chest += p; return true; }
 const FULL = 1.5, WAGES = 60, RICH = 400; // from how many times the usual stock on the boat takes some, what the player can never take out of the chest, and when the town stops selling
 function boat(t) { // once a day the evening boat buys what nobody here needs. That's where new coins come from
-  let sum = 0; for (const g in t.stock) { const n = Math.min(14, Math.floor(t.stock[g] - GOODS[g][2] * FULL)); if (n > 0 && t.chest + sum < RICH) { t.stock[g] -= n; sum += Math.ceil(n * GOODS[g][1] * .6); } } t.chest += sum; return sum;
+  let sum = 0; for (const g in t.stock) { const n = Math.min(14, Math.floor(t.stock[g] - GOODS[g][2] * FULL * (g === 'meals' || g === 'crops' ? folk(t) : 1))); if (n > 0 && t.chest + sum < RICH) { t.stock[g] -= n; sum += Math.ceil(n * GOODS[g][1] * .6); } } t.chest += sum; return sum;
 }
 export const buys = (t, g) => t.chest - offer(t, g) >= WAGES; // the store only spends what the villagers' pay can spare
-export function tick(t, dt, adults) { const day = Math.floor(t.t / DAY); t.t += dt; if (Math.floor(t.t / DAY) > day) boat(t); for (const n of adults) t.hunger[n] = Math.min(2.5, (t.hunger[n] || 0) + dt / DAY); }
+export function tick(t, dt, adults) { const day = Math.floor(t.t / DAY); t.t += dt; if (Math.floor(t.t / DAY) > day) boat(t); t.folk = adults.length; for (const n of adults) t.hunger[n] = Math.min(2.5, (t.hunger[n] || 0) + dt / DAY); }
 export function leave(t, n) { t.chest += t.coins[n] || 0; for (const k of ['coins', 'job', 'kept', 'was', 'hunger']) delete t[k][n]; }
 
 /* ---------- what the player does ---------- */

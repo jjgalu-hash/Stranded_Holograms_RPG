@@ -240,7 +240,7 @@ export class Person {
     this.slip = Math.max(0, (this.slip || 0) - dt); if (this.goal && !steer) { // two people face to face in a doorway would push each other forever: after a while one slips past
       const d = Math.hypot(this.goal.x - this.pos.x, this.goal.z - this.pos.z); if (this.toward !== this.goal || d < this.least - .25) { this.toward = this.goal; this.least = d; this.jam = 0; } else if ((this.jam += dt) > 3) { this.jam = -3; this.least = d; this.slip = 2.5; } }
     if (this.keen && (this.since = (this.since || 0) + dt) > .9) { this.since = 0; const at = this.was ||= this.pos.clone(); if (this.goal && at.distanceTo(this.pos) < .6 && want.length() > 1.5) this.slip = 1.4; at.copy(this.pos); } // companions wedged in a narrow way: their goal keeps moving, so look at whether they do
-    for (const o of people) if (o !== this && !this.busy && !o.busy && !this.asleep && !o.asleep && !this.fainted && !o.fainted && !(this.slip > 0) && !(o.slip > 0)) { // keep the capsules from bumping. busy: placing something, so others pass by
+    for (const o of people) if (Math.abs(this.pos.x - o.pos.x) < 2.3 && Math.abs(this.pos.z - o.pos.z) < 2.3 && o !== this && !this.busy && !o.busy && !this.asleep && !o.asleep && !this.fainted && !o.fainted && !(this.slip > 0) && !(o.slip > 0)) { // keep the capsules from bumping. busy: placing something, so others pass by
       const dx = this.pos.x - o.pos.x, dz = this.pos.z - o.pos.z, d = Math.hypot(dx, dz) || 1;
       if (d < 2.3) { const k = (2.3 - d) * 2.2 / d; want.x += dx * k - dz * k * .5; want.z += dz * k + dx * k * .5; }
     }

@@ -152,6 +152,7 @@ export function mark(id) { const l = live.get(id); glow.visible = !!l; if (l) { 
 const STEP = .56, TALLP = 3.2, WIDE = .68;               // tallest step they climb, headroom, half width
 function each(x, z, r, y0, y1, f) {
   for (let i = Math.floor((x - r) / U); i <= Math.floor((x + r) / U); i++) for (let k = Math.floor((z - r) / U); k <= Math.floor((z + r) / U); k++) {
+    if (!columns.has(key(i, -16, k))) continue; // nothing was ever built here
     if (Math.hypot(clamp(x, i * U, i * U + U) - x, clamp(z, k * U, k * U + U) - z) >= r) continue;
     for (let j = Math.floor(y1 / U + .001); j >= Math.floor(y0 / U + .001); j--) { const id = full.get(key(i, j, k)); if (id && f((j + 1) * U, id, j)) return true; }
   }
@@ -170,7 +171,7 @@ walk.blocked = (x, y, z) => {
   if (!within(x, z)) return true; const f = walk.floor(x, y, z), g = ground(x, z);
   if (f < .28) return true;                              // people stay out of the water unless there is a pier
   if (f === g && g > y + .02 && Math.max(ground(x + .5, z), ground(x - .5, z), ground(x, z + .5), ground(x, z - .5)) - g > .55) return true; // too steep
-  if (rocks.some(([a, b, r]) => Math.hypot(a - x, b - z) < r + .5) && f === g) return true;
+  if (f === g) for (const q of rocks) { const a = q[0] - x, b = q[1] - z, r = q[2] + .5; if (a < r && a > -r && b < r && b > -r && a * a + b * b < r * r) return true; }
   return each(x, z, WIDE, Math.max(f, Math.min(y, f + 40)) + STEP, Math.max(f, y) + TALLP - .02, (top, id) => !isSmooth(live.get(id).shape.kind) || top > Math.max(f, y) + STEP + .6);
 };
 // a way on foot from a to (x, z) around walls and through doors, on a one-meter grid. Returns the points to roll through, or null when there is none

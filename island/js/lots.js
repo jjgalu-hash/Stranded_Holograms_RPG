@@ -4,8 +4,9 @@ export const PITCH = 28; // from the middle of one home to the middle of the nex
 export const STREETS = [
   {side: 'west', line: [[-40, 11], [42, 11]], lots: [[1, 28, 2], [29, 28, 2], [-27, -6, 0], [-27, 40, 2]]},
   {side: 'west', line: [[-18, -52], [8, -52]], lots: [[-5, -35, 2]]},
+  {side: 'west', line: null, lots: [[-56, 56, 2]]},
   {side: 'east', line: null, lots: [[160, 41, 2], [188, 41, 2], [216, 41, 2], [244, 41, 2]]},
-  {side: 'east', line: [[152, -40], [256, -40]], lots: [[162, -23, 2], [190, -23, 2], [218, -23, 2], [246, -23, 2]]},
+  {side: 'east', line: [[152, -40], [256, -40]], lots: [[162, -23, 2], [190, -23, 2], [218, -23, 2], [246, -23, 2], [218, -58, 0], [246, -58, 0]]}, // the last two face the others across the path
   {side: 'east', line: [[196, 110], [244, 110]], lots: [[206, 128, 2], [234, 128, 2]]}, // on the land behind the fields
   {side: 'east', line: [[149, -14], [149, 78]], lots: [[132, 40, 1], [132, -4, 1], [132, 68, 1]]},
 ];
