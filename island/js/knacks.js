@@ -7,7 +7,7 @@ export const KNACKS = { // one for each class. null would mean: not decided yet,
   paladin: {id: 'guard', name: 'Shield of Dawn', does: 'Every hit on the group does 12% less damage', up: .12, color: '#8fc7ff'},
   ranger: {id: 'pace', name: 'Tailwind', does: 'The whole group rolls 25% faster, on top of better balls and paved roads', up: .25, color: '#8fdc7a'},
   rogue: {id: 'haste', name: 'Quick Hands', does: 'The whole group attacks 5% faster, and every spell is ready again 10% sooner, on top of rings and amulets', up: .05, cool: .1, color: '#ffd35c'},
-  druid: null,
+  druid: {id: 'wild', name: 'Breath of the Forest', does: 'The whole group rolls 15% faster, on top of better balls, paved roads and a ranger’s Tailwind, and everybody heals a little all through a fight', up: .15, sap: .004, color: '#7fd6a0'},
   warrior: {id: 'mentor', name: 'Mentor', does: 'All experience from fights goes to the lowest levels in the group. Once everybody has the same level, everybody earns 15% more', up: .15, color: '#ff8a6b'},
 };
 const BOONS = Object.fromEntries(Object.entries(KNACKS).filter(([, k]) => k?.up).map(([c, k]) => [k.id, {...k, cls: c}]));
@@ -16,6 +16,7 @@ const own = (o, k) => o && typeof o === 'object' && Object.hasOwn(o, k) ? o[k] :
 export const cleanBoons = o => { const b = {}; for (const k in BOONS) { const t = own(o, k); if (Number.isFinite(t) && t > 0) b[k] = t; } return b; }, cleanSeen = l => PLACES.filter(k => Array.isArray(l) && l.includes(k));
 export const boost = (h, k) => Object.hasOwn(h.boons, k) ? BOONS[k].up : 0; // what a boost is worth right now
 export const sooner = h => Object.hasOwn(h.boons, 'haste') ? BOONS.haste.cool : 0; // how much earlier every spell in a fight is ready again
+export const sap = h => Object.hasOwn(h.boons, 'wild') ? BOONS.wild.sap : 0; // the part of their health everybody gets back each second of a fight
 export function teach(levels, gains) { // Mentor: what everybody would have learned goes to whoever is lowest, in equal parts, until all are on one level
   const low = Math.min(...levels), n = levels.filter(l => l === low).length; if (n === levels.length) return gains.map(g => g * (1 + BOONS.mentor.up)); const all = gains.reduce((a, b) => a + b, 0); return levels.map(l => l === low ? all / n : 0);
 }

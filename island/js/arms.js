@@ -1,5 +1,5 @@
 // The weapons and armor the big glitches leave behind: which class, how good, and who has them. Armor is marked with mail. Plain rules, no pictures.
-import {IDS, CLASSES} from './heroes.js';
+import {ALL, IDS, CLASSES} from './heroes.js';
 export const TIERS = [ // chance: of every hundred wins over a boss. up: how much harder every blow lands, or for armor, how much of every hit it takes away. pays: coins when sold, 0 for what nobody would sell
   {name: 'Common', chance: 75, up: .05, pays: 15, color: '#b9ccd1'}, {name: 'Rare', chance: 20, up: .12, pays: 60, color: '#6fc3ff'}, {name: 'Legendary', chance: 5, up: .25, pays: 0, color: '#ffc93c'}];
 export const ARMS = { // per class: two common ones, two rare ones, one legendary one
@@ -26,8 +26,12 @@ const names = w => (w.mail ? MAIL : ARMS)[w.cls][w.tier], same = (a, b) => !a.ma
 export const info = w => { const t = TIERS[w.tier]; return {name: names(w)[w.n], kind: w.mail ? 'armor' : 'weapon', does: w.mail ? `takes ${Math.round(t.up * 100)}% off every hit` : `hits ${Math.round(t.up * 100)}% harder`, tier: t.name, color: t.color, pays: t.pays, up: Math.round(t.up * 100), cls: CLASSES[w.cls].name}; };
 export const tierOf = (r, luck = 0) => { let k = TIERS.length - 1, s = 1; for (; k; k--) if ((s -= TIERS[k].chance * (1 + luck) / 100) <= r) break; return k; }; // luck: from a ring, 0 to .4
 export function drop(h, party, mail = false, R = Math.random, luck = 0) { // a boss is beaten. party: the classes that were there. A better one always suits somebody who was
-  const tier = tierOf(R(), luck), cls = of(tier && party.length ? party : IDS, R()), w = {cls, tier, n: Math.floor(R() * ARMS[cls][tier].length), by: null, ...(mail ? {mail: true} : {})}; if (h.arms.length >= MOST) { const i = h.arms.findIndex(o => !o.by && !o.tier); h.arms.splice(i < 0 ? Math.max(0, h.arms.findIndex(o => !o.by && o.tier < 2)) : i, 1); } h.arms.push(w); return w;
+  const tier = tierOf(R(), luck), cls = of(tier && party.length ? party : ALL.filter(c => IDS.includes(c) || party.includes(c)), R()), w = {cls, tier, n: Math.floor(R() * ARMS[cls][tier].length), by: null, ...(mail ? {mail: true} : {})}; return put(h, w);
 }
+function put(h, w) { if (h.arms.length >= MOST) { const i = h.arms.findIndex(o => !o.by && !o.tier); h.arms.splice(i < 0 ? Math.max(0, h.arms.findIndex(o => !o.by && o.tier < 2)) : i, 1); } h.arms.push(w); return w;
+}
+export const first = (h, cls) => [false, true].map(mail => put(h, {cls, tier: 0, n: 0, by: null, ...(mail ? {mail} : {})})); // a common weapon and common armor to begin with
+export const set = (cls, mail) => TIERS.map((t, k) => [t, (mail ? MAIL : ARMS)[cls][k]]); // everything there is for one class
 export const armOf = (h, n, cls) => h.arms.find(w => !w.mail && w.by === n && w.cls === cls) || null; // what somebody fights with. A weapon for another class stays on their back
 export const mailOf = (h, n, cls) => h.arms.find(w => w.mail && w.by === n && w.cls === cls) || null; // and what they wear
 export const soak = (h, n, cls) => { const w = mailOf(h, n, cls); return w ? 1 - TIERS[w.tier].up : 1; }; // how much of every hit is left
@@ -41,7 +45,7 @@ export function forge(h, mail, tier, cls, party = [], R = Math.random) { // the 
   if (!(tier in FORGE) || !Object.hasOwn(ARMS, cls)) return null; const l = spares(h, mail, tier, party).slice(0, NEED); if (l.length < NEED) return null; h.arms = h.arms.filter(w => !l.includes(w));
   const w = {cls, tier: tier + 1, n: Math.floor(R() * ARMS[cls][tier + 1].length), by: null, ...(mail ? {mail: true} : {})}; h.arms.push(w); return w;
 }
-export const best = l => [...l].sort((a, b) => b.tier - a.tier || !!a.mail - !!b.mail || IDS.indexOf(a.cls) - IDS.indexOf(b.cls));
+export const best = l => [...l].sort((a, b) => b.tier - a.tier || !!a.mail - !!b.mail || ALL.indexOf(a.cls) - ALL.indexOf(b.cls));
 export function clean(l, names) { // from a save: only weapons and armor that exist, and only in the hands of somebody who does
   const r = [], held = new Set(); for (const o of Array.isArray(l) ? l.slice(0, MOST) : []) { const cls = own(o, 'cls'), tier = own(o, 'tier'), n = own(o, 'n'); if (typeof cls !== 'string' || !Object.hasOwn(ARMS, cls) || !Number.isInteger(tier) || !own(ARMS[cls], tier) || !Number.isInteger(n) || n < 0 || n >= ARMS[cls][tier].length) continue; const by = own(o, 'by'), mail = own(o, 'mail') === true, k = by + '|' + cls + '|' + mail, ok = typeof by === 'string' && names.includes(by) && !held.has(k); if (ok) held.add(k); r.push({cls, tier, n, by: ok ? by : null, ...(mail ? {mail} : {})}); } return r;
 }
