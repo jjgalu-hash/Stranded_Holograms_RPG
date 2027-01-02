@@ -1,0 +1,71 @@
+{
+ "name": "Faelyn",
+ "description": "A pretty woodelf character in sexy leather armor with a ponytail, she is blonde and has twin braids in her hair",
+ "reference": true,
+ "pictures": "Qwen Image 2.1 Turbo",
+ "walking": "Wan Animate 2 Distilled",
+ "walk": "MaryAnn",
+ "flow": "",
+ "loose": false,
+ "seeds": {
+  "front": 1087326417634,
+  "side": 130459206239,
+  "back": 839391891015,
+  "front34": 697483306178,
+  "back34": 1086943204593,
+  "walk-back": 513509608281,
+  "walk-front": 33137658078,
+  "walk-side": 6483884014
+ },
+ "loops": {
+  "back": {
+   "from": 7,
+   "frames": 22
+  },
+  "front": {
+   "from": 23,
+   "frames": 24
+  },
+  "side": {
+   "from": 27,
+   "frames": 22
+  }
+ },
+ "gestures": {
+  "cheer": {
+   "label": "Cheer",
+   "zoom": 0.72,
+   "round": false
+  },
+  "cry": {
+   "label": "Cry",
+   "zoom": 1,
+   "round": true
+  },
+  "slam": {
+   "label": "Slam",
+   "zoom": 0.72,
+   "round": false
+  },
+  "sleep": {
+   "label": "Sleep",
+   "zoom": 1,
+   "round": true
+  },
+  "strike": {
+   "label": "Sword strike",
+   "zoom": 0.72,
+   "round": false
+  },
+  "wave": {
+   "label": "Wave",
+   "zoom": 0.8,
+   "round": false
+  },
+  "yell": {
+   "label": "Yell",
+   "zoom": 1,
+   "round": false
+  }
+ }
+}

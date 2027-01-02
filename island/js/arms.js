@@ -9,6 +9,7 @@ export const ARMS = { // per class: two common ones, two rare ones, one legendar
   wizard: [['Knotted Wand', 'Glass Rod'], ['Wand of Small Storms', 'The Humming Rod'], ['First Spark, the Old Wand']],
   paladin: [['Gatekeeper’s Mace', 'Plain Longsword'], ['Oathkeeper', 'Mace of the Watch'], ['Dawnkeeper, the Captain’s Sword']],
   rogue: [['Pocket Knife', 'Pair of Daggers'], ['Quickshadow', 'The Polite Knives'], ['Nobody, the Unseen Blade']],
+  druid: [['Crooked Branch', 'Hazel Staff'], ['Staff of Small Wings', 'The Humming Bough'], ['Elderroot, the Staff That Flowers']],
 };
 export const MAIL = { // the same for armor
   ranger: [['Bark Vest', 'Mossy Cloak'], ['Cloak of Long Shadows', 'Fernweave'], ['Evergreen, the Cloak That Grew']],
@@ -17,6 +18,7 @@ export const MAIL = { // the same for armor
   wizard: [['Patched Robe', 'Ink-Stained Coat'], ['Robe of Folded Air', 'Coat of Many Notes'], ['Stillwater, the Robe Between']],
   paladin: [['Watchman’s Mail', 'Village Breastplate'], ['Oathbound Mail', 'Plate of the Kept Gate'], ['Daybreak, the Shining Mail']],
   rogue: [['Dusty Jacket', 'Soft Boots'], ['Jacket of Second Chances', 'The Quiet Coat'], ['Nowhere, the Coat Nobody Saw']],
+  druid: [['Leaf Mantle', 'Bramble Vest'], ['Mantle of Nine Thorns', 'Beekeeper’s Veil'], ['Springtide, the Living Mantle']],
 };
 export const MOST = 90; // as many as the chest holds. The oldest spare common one makes room
 const own = (o, k) => o && typeof o === 'object' && Object.hasOwn(o, k) ? o[k] : undefined, of = (l, r) => l[Math.min(l.length - 1, Math.floor(r * l.length))];

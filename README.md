@@ -10,6 +10,7 @@ A browser game about building an island and living on it with hologram people. A
 | `island/art/originals/` | The original character sheets and walk videos, made with Grok |
 | `island/art/tools/` | Scripts that prepare the character art |
 | `characters/` | JJ's characters from the character creator, each with its pictures, walk videos and recipe |
+| `woodelves/` | JJ's nine woodelves from the character creator, each with pictures, walk and gesture videos and recipe |
 | `character-creator/` | The tool that makes characters with ComfyUI. `CharacterCreator.zip` is the finished download |
 | `download/` | The version players run on their own computer. `BigBangBuilder.zip` is the finished download, `BigBangBuilder-Easy-Ollama.zip` is an easier Windows one that uses the free Ollama, `BigBangBuilder-Website.zip` is for putting the game on an ordinary website, the rest is what makes and tests it |
 | `hologram-demo/` | The first test of the hologram look, with Kira's original art and the tools that turn sheets and videos into characters |

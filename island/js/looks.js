@@ -3,6 +3,7 @@ import {FOLK} from './folk.js';
 import {PART, find, paint, hex, lab, fromLab} from './parts.js';
 // the colors each figure was drawn with (measured by parts.js)
 export const DRAWN = {...Object.fromEntries(Object.entries(FOLK).map(([k, f]) => [k, f.drawn])),
+  '*Prinly': {hair: '#d9c08c',skin: '#e0ab8a',top: '#3c5a34',bottom: '#4b4230',shoes: '#4a3526'},
   Kira: {hair: '#130f10',skin: '#b57a57',top: '#161317',shoes: '#16191c'},
   Lysandra: {hair: '#928d8c',skin: '#b17a56',top: '#1e3c47',bottom: '#0d1920',shoes: '#263335'},
   Julius: {hair: '#603e2c',skin: '#b16f4c',top: '#0044af',bottom: '#334761',shoes: '#775f45'},

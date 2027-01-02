@@ -1,0 +1,79 @@
+{
+ "name": "Mindartis",
+ "kind": "person",
+ "description": "A male woodelf character with a platinum blonde hair and a strict demeanor",
+ "reference": false,
+ "pictures": "Qwen Image 2.1 Turbo",
+ "walking": "Wan Animate 2 Distilled",
+ "walk": "Steven",
+ "flow": "",
+ "loose": false,
+ "seeds": {
+  "front": 408634907149,
+  "side": 1082340632536,
+  "back": 605193337078,
+  "front34": 133063276856,
+  "back34": 548581199624,
+  "walk-front": 329942364228,
+  "walk-back": 974301675897,
+  "walk-side": 351519440282,
+  "gesture-cheer-front": 832285684005,
+  "gesture-cry-front": 124881029869,
+  "gesture-slam-front": 501101072248,
+  "gesture-sleep-front": 537891570104,
+  "gesture-strike-front": 968995703134,
+  "gesture-wave-front": 635721954120,
+  "gesture-yell-front": 540555466491
+ },
+ "loops": {
+  "front": {
+   "from": 8,
+   "frames": 27
+  },
+  "back": {
+   "from": 16,
+   "frames": 27
+  },
+  "side": {
+   "from": 7,
+   "frames": 35
+  }
+ },
+ "gestures": {
+  "cheer": {
+   "label": "Cheer",
+   "zoom": 0.72,
+   "round": false
+  },
+  "cry": {
+   "label": "Cry",
+   "zoom": 1,
+   "round": true
+  },
+  "slam": {
+   "label": "Slam",
+   "zoom": 0.72,
+   "round": false
+  },
+  "sleep": {
+   "label": "Sleep",
+   "zoom": 1,
+   "round": true
+  },
+  "strike": {
+   "label": "Sword strike",
+   "zoom": 0.72,
+   "round": false
+  },
+  "wave": {
+   "label": "Wave",
+   "zoom": 0.8,
+   "round": false
+  },
+  "yell": {
+   "label": "Yell",
+   "zoom": 1,
+   "round": false
+  }
+ }
+}

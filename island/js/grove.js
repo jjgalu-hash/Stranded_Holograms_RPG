@@ -3,11 +3,11 @@
 const TAU = Math.PI * 2, lerp = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), WIDE = 1.38, SIZE = 84;
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), css = (h, k, a) => { const c = rgb(h).map(v => Math.round(lerp(v, 255, k))); return `rgba(${c},${a})`; };
 
-/* ---------- layout ---------- */
+/* ---------- layout ---------- */ // beside: somebody without parents here who married into the family, and stands in the same ring as the one they married
 // list: [{s: "Jimbo v01", parents: [s, s], of: s of a distant cousin or null, mates: [s], tint, came, ...}], eight: their first lives, in order
 export function plan(list, eight) {
   const all = new Map(list.map(n => [n.s, {...n, parents: n.parents.filter(p => list.some(o => o.s === p))}])), first = new Set(eight.filter(s => all.has(s)));
-  const gen = (n, seen = new Set()) => { if (n.gen !== undefined) return n.gen; if (seen.has(n.s)) return 0; seen.add(n.s); return n.gen = first.has(n.s) ? 0 : n.parents.length ? 1 + Math.max(...n.parents.map(p => gen(all.get(p), seen))) : n.of && all.has(n.of) ? 1 : 0; };
+  const gen = (n, seen = new Set()) => { if (n.gen !== undefined) return n.gen; if (seen.has(n.s)) return 0; seen.add(n.s); return n.gen = n.beside && all.has(n.beside) ? gen(all.get(n.beside), seen) : first.has(n.s) ? 0 : n.parents.length ? 1 + Math.max(...n.parents.map(p => gen(all.get(p), seen))) : n.of && all.has(n.of) ? 1 : 0; };
   const share = (n, seen = new Set()) => { if (n.share) return n.share; if (seen.has(n.s)) return {}; seen.add(n.s); const from = n.parents.length ? n.parents : n.of && all.has(n.of) ? [n.of] : []; if (first.has(n.s) || !from.length) return n.share = {[n.s]: 1}; const o = {}; for (const p of from) for (const [k, v] of Object.entries(share(all.get(p), seen))) o[k] = (o[k] || 0) + v / from.length; return n.share = o; };
   for (const n of all.values()) { gen(n); share(n); }
   // the eight stand next to whoever they had children with
@@ -18,7 +18,7 @@ export function plan(list, eight) {
   for (let g = 0; g < G.length; g++) {
     const l = G[g] || []; const each = g ? 124 : 158; R = Math.max(g ? R + 200 : 430, l.length * each / (2 * WIDE)); const gap = each / R;
     if (!g) { l.sort((a, b) => order.indexOf(a.s) - order.indexOf(b.s)); const step = Math.min(gap, 2 * WIDE / Math.max(1, l.length - 1)); l.forEach((n, i) => { n.a = (i - (l.length - 1) / 2) * step; }); }
-    else { for (const n of l) { const p = (n.parents.length ? n.parents : [n.of]).map(s => all.get(s)); n.a = p.reduce((t, q) => t + q.a, 0) / p.length + (n.of ? .06 : 0); }
+    else { for (const n of l) { const p = (n.parents.length ? n.parents : n.of ? [n.of] : (q => q.parents.length ? q.parents : [q.of || [...first][0]])(all.get(n.beside))).map(s => all.get(s)); n.a = p.reduce((t, q) => t + q.a, 0) / p.length + (n.of ? .06 : 0); }
       l.sort((a, b) => a.a - b.a || a.came - b.came); const want = l.map(n => n.a); for (let k = 0; k < 200; k++) { for (let i = 1; i < l.length; i++) { const d = gap - (l[i].a - l[i - 1].a); if (d > 0) { l[i].a += d / 2; l[i - 1].a -= d / 2; } } l.forEach((n, i) => { n.a = clamp(lerp(n.a, want[i], .02), -WIDE - .1, WIDE + .1); }); } for (let i = 1; i < l.length; i++) l[i].a = Math.max(l[i].a, l[i - 1].a + gap * .96); }
     for (const n of l) { n.r = R + (l.length > 5 && g ? (l.indexOf(n) % 2 ? 22 : -12) : 0); n.x = Math.sin(n.a) * n.r; n.y = -Math.cos(n.a) * n.r; }
   }
@@ -53,9 +53,9 @@ export function grove({$, el, calm, look, open, past, sing}) { // look(): {list,
     groups = [...g.values()].sort((a, b) => a.on - b.on); dirty = true;
   }
   function build(first) {
-    const {list, eight} = look(); P = plan(list, eight); world.replaceChildren(...[...P.all.values()].sort((a, b) => a.gen - b.gen || a.a - b.a).map(n => { const b = el('button', {className: ['leaf', n.gen ? '' : 'root', n.star ? 'star' : '', n.grave ? 'grave' : '', n.left ? 'left' : '', n.kid ? 'kid' : '', n.flesh ? 'warm' : ''].filter(Boolean).join(' '), onclick: () => choose(n.s)}, el('i', {}, el('img', {src: n.face, alt: '', draggable: false})), el('span', {textContent: n.label}));
+    const {list, eight, title, note} = look(); P = plan(list, eight); $('oakname').textContent = title || 'The family tree'; bar.hidden = !!note; world.replaceChildren(...[...P.all.values()].sort((a, b) => a.gen - b.gen || a.a - b.a).map(n => { const b = el('button', {className: ['leaf', n.gen ? '' : 'root', n.star ? 'star' : '', n.grave ? 'grave' : '', n.left ? 'left' : '', n.kid ? 'kid' : '', n.flesh ? 'warm' : ''].filter(Boolean).join(' '), onclick: () => choose(n.s)}, el('i', {}, el('img', {src: n.face, alt: '', draggable: false})), el('span', {textContent: n.label}));
       let at = 0; const ring = mix(n.share).map(([s, v]) => { const c = tintOf(s), a = at; at += v * 100; return `${c} ${a.toFixed(1)}% ${at.toFixed(1)}%`; }); b.firstChild.style.background = ring.length > 1 ? `conic-gradient(${ring.join()})` : tintOf(mix(n.share)[0][0]); b.style.cssText = `left:${n.x.toFixed(1)}px;top:${n.y.toFixed(1)}px;--glow:${n.tint};--late:${first && !calm ? (.35 + Math.hypot(n.x, n.y - 575) / reach() * 2.1).toFixed(2) : 0}s`; n.b = b; return b; }));
-    for (const n of P.all.values()) n.b.setAttribute('aria-pressed', false); const born = [...P.all.values()].filter(n => n.gen).length; $('oaksum').textContent = born ? `${eight.length} originals, ${born} more since then, ${P.gens} ${P.gens === 1 ? 'generation' : 'generations'}` : 'The eight, before their first children';
+    for (const n of P.all.values()) n.b.setAttribute('aria-pressed', false); const born = [...P.all.values()].filter(n => n.gen).length; $('oaksum').textContent = note || (born ? `${eight.length} originals, ${born} more since then, ${P.gens} ${P.gens === 1 ? 'generation' : 'generations'}` : 'The eight, before their first children');
     if (chosen && !P.all.has(chosen)) chosen = near = null; if (chosen) choose(chosen, true); else weave(); motes = Array.from({length: calm ? 0 : Math.min(60, 14 + P.edges.length)}, () => ({e: P.edges[Math.floor(Math.random() * P.edges.length)], t: Math.random(), v: .12 + Math.random() * .16}));
   }
   const reach = () => Math.hypot(Math.max(-P.box[0], P.box[2]), 575 - P.box[1]);
@@ -89,7 +89,7 @@ export function grove({$, el, calm, look, open, past, sing}) { // look(): {list,
     c.drawImage(still, 0, 0); if (H8) sprout(c); if (!motes.length) return; c.setTransform(D * view.k, 0, 0, D * view.k, D * view.x, D * view.y); c.globalCompositeOperation = 'lighter';
     for (const m of motes) { m.t += dt * m.v; if (m.t >= 1) { m.t = 0; m.e = P.edges[Math.floor(Math.random() * P.edges.length)]; } if (near && !m.e.own.every(s => near.has(s)) || !shown(m.e)) continue; const l = m.e.pts, f = m.t * (l.length - 1), i = Math.floor(f), a = l[i], b = l[Math.min(i + 1, l.length - 1)], x = lerp(a[0], b[0], f - i), y = lerp(a[1], b[1], f - i), r = 3.2 + m.e.w * .35, o = Math.sin(m.t * Math.PI); c.fillStyle = `rgba(255,250,225,${.85 * o})`; c.beginPath(); c.arc(x, y, r * .5, 0, TAU); c.fill(); c.fillStyle = `rgba(255,220,160,${.2 * o})`; c.beginPath(); c.arc(x, y, r * 1.9, 0, TAU); c.fill(); }
   }
-  const signature = () => look().list.map(n => [n.s, n.star, n.grave, n.kid, n.here, n.flesh, n.now, n.mates.join('+')].join()).join('|');
+  const signature = () => look().list.map(n => [n.s, n.star, n.grave, n.kid, n.here, n.flesh, n.now, n.pic, n.mates.join('+')].join()).join('|');
 
   /* ---------- the history, from the eight to today ---------- */
   // H8: {steps, i, u: how far the step is (0 to 1), pace, speed, still: paused, free: the player moved the picture, edges, pairs, gone: what there is so far, rings: flashes}

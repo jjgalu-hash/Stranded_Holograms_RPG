@@ -147,7 +147,28 @@ function shelf(dir) { // a fixed list made at the start. Anything not on it does
 const headers = inline => ({'content-security-policy': "default-src 'none'; script-src 'self' " + inline + "; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob:; connect-src 'self' data: blob:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'", 'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY', 'referrer-policy': 'no-referrer', 'cross-origin-resource-policy': 'same-origin', 'cross-origin-opener-policy': 'same-origin', 'cache-control': 'no-cache'});
 const kindOf = b => b.length > 1000 && (b.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])) ? 'image/png' : b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff ? 'image/jpeg' : b.toString('latin1', 0, 4) === 'RIFF' && b.toString('latin1', 8, 12) === 'WEBP' ? 'image/webp' : null);
 
-export function makeServer({values, again = null, dir = HERE, money, log = say, at = {}}) { // at: only for the tests, to stand in for the companies
+/* ---------- the character creator, an optional program of its own ---------- */
+// It runs at 127.0.0.1:4848. The page never talks to it: this program asks, and whatever comes back is checked like something from a stranger, since any program could sit at that address
+const CREATOR = 'http://127.0.0.1:4848', PART = /^(?:sheet|walk-(?:front|back|side)|gesture-[a-z0-9]{2,20}-(?:front|side|back))$/, CALLED = /^[\p{L}\p{N}][\p{L}\p{N} ,'’()+&_-]{0,79}$/u;
+function creator(dir, at = CREATOR, run = () => spawn(process.execPath, ['start.mjs'], {cwd: join(dir, 'CharacterCreator'), stdio: 'ignore'})) {
+  const here = () => lstatSync(join(dir, 'CharacterCreator', 'start.mjs'), {throwIfNoEntry: false})?.isFile() === true;
+  const get = async (path, most, wait, signal) => {
+    let r, text; try { r = await fetch(at + path, {redirect: 'error', signal: AbortSignal.any([AbortSignal.timeout(wait), ...(signal ? [signal] : [])])}); const l = []; let n = 0; for await (const p of r.body || []) { if ((n += p.length) > most) throw oops('creator_big'); l.push(p); } text = Buffer.concat(l).toString('utf8'); } catch (e) { throw e.code === 'creator_big' ? e : oops(signal?.aborted ? 'cancelled' : 'no_creator'); }
+    if (!r.ok) throw oops(r.status === 404 ? 'creator_gone' : 'creator_odd'); try { return JSON.parse(text); } catch (e) { throw oops('creator_odd'); }
+  };
+  const look = async () => { let l = null; try { l = await get('/kept', 1e6, 1500); } catch (e) { } const running = Array.isArray(l); return {running, here: here(), names: running ? [...new Set(l.filter(n => typeof n === 'string' && CALLED.test(n)))].slice(0, 300) : []}; };
+  let waking = null; const start = async () => { const s = await look(); if (s.running) return s; if (!s.here) throw oops('no_creator_here');
+    return waking ||= (async () => { let dead = false; const p = run(); p.on?.('error', () => { dead = true; }); p.on?.('exit', () => { dead = true; }); p.unref?.(); for (let i = 0; i < 40; i++) { await new Promise(r => setTimeout(r, 300)); const s = await look(); if (s.running) return s; if (dead) break; } throw oops('creator_stuck'); })().finally(() => { waking = null; }); };
+  const hand = async (o, signal) => { // one saved character: pictures and films only, each checked by what is in it and not by what it says it is
+    if (typeof o.name !== 'string') throw oops('bad_request'); const s = await look(); if (!s.running) throw oops('no_creator'); if (!s.names.includes(o.name)) throw oops('creator_gone');
+    const r = await get('/open?name=' + encodeURIComponent(o.name), 115e6, 60000, signal), files = {}; let sum = 0; if (!r || typeof r.files !== 'object' || !r.files) throw oops('creator_odd');
+    for (const [k, v] of Object.entries(r.files)) { if (!PART.test(k)) continue; const m = typeof v === 'string' && /^data:(image\/png|video\/mp4|video\/webm);base64,/.exec(v); if (!m || Object.keys(files).length >= 40) throw oops('creator_odd'); const b = Buffer.from(v.slice(m[0].length), 'base64'); if (b.length < 1000) throw oops('creator_odd'); if (b.length > 40e6 || (sum += b.length) > 80e6) throw oops('creator_big');
+      const is = b.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])) ? 'image/png' : b.toString('latin1', 4, 8) === 'ftyp' ? 'video/mp4' : b.readUInt32BE(0) === 0x1a45dfa3 ? 'video/webm' : ''; if (is !== m[1] || (k === 'sheet') !== (is === 'image/png')) throw oops('creator_odd'); files[k] = {type: is, data: b.toString('base64')}; }
+    if (!files.sheet) throw oops('creator_old'); const recipe = r.recipe && typeof r.recipe === 'object' && !Array.isArray(r.recipe) ? JSON.stringify(r.recipe) : ''; const name = typeof r.name === 'string' && CALLED.test(r.name) ? r.name : o.name; return {files, name, recipe: recipe.length <= 50000 ? recipe : ''}; }; // name: the sheet's own, so that the folder "Rosa, try 2" is still Rosa
+  return {look, start, hand};
+}
+
+export function makeServer({values, again = null, dir = HERE, money, log = say, at = {}, run}) { // at: only for the tests, to stand in for the companies
   const files = shelf(join(dir, 'game')), page = files.has('/index.html') ? readFileSync(files.get('/index.html'), 'utf8').replace(/\r\n?/g, '\n') : '', SAFE = headers([...page.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].map(m => `'sha256-${createHash('sha256').update(m[1]).digest('base64')}'`).join(' ')); // the only inline script allowed is the one shipped in the page
   const has = id => !!values[COMPANIES[id].key], busy = new Set();
   let ids, villagers, why = ''; const settle = () => { ids = ['claude', 'gemini', 'grok', 'gpt'].filter(has); const wish = (values.VILLAGERS || '').toLowerCase(); villagers = wish === 'nobody' ? null : wish === 'ollama' || ids.includes(wish) ? wish : ids[0] === 'claude' ? 'claude' : values.OLLAMA_MODEL ? 'ollama' : ids[0] || null; }; settle(); // how a new player starts: Claude, unless keys.env says otherwise. In the game they can choose
@@ -172,6 +193,7 @@ export function makeServer({values, again = null, dir = HERE, money, log = say, 
       try { const d = join(dir, 'pictures'); mkdirSync(d, {recursive: true}); writeFileSync(join(d, `${c.name} ${new Date().toISOString().replace(/[:.]/g, '-')}.${type.slice(6).replace('jpeg', 'jpg')}`), data, {flag: 'wx'}); } catch (e) { log('The picture could not be kept in the pictures folder.'); } return {data, type, cost: r.cost}; /* paid for, so a copy is kept */ })); line(c.name + ' drew a picture', r.cost); return r;
   }
   let told = 0; const jot = async o => { if (typeof o.text === 'string' && told++ < 60) note('Page: ' + o.text.slice(0, 400)); return {}; }; // the easy start's page reports its errors, for the run log
+  const maker = creator(dir, at.creator, run), draws = {'/api/creator': maker.look, '/api/creator-start': maker.start, '/api/creator-get': (o, signal) => once('creator', () => maker.hand(o, signal))};
   const server = createServer(async (q, a) => {
     const out = (code, body, head = {}) => { if (a.destroyed) return; a.writeHead(code, {...SAFE, ...head}); a.end(q.method === 'HEAD' ? undefined : body); }, json = (code, o) => out(code, JSON.stringify(o), {'content-type': 'application/json'});
     try {
@@ -183,11 +205,11 @@ export function makeServer({values, again = null, dir = HERE, money, log = say, 
       }
       // Only the game's own page may ask for anything: its address must match, and other sites can't send this kind of request without permission that is never given
       if (q.method !== 'POST' || q.headers.origin !== 'http://' + q.headers.host || q.headers['sec-fetch-site'] && q.headers['sec-fetch-site'] !== 'same-origin' || q.headers['content-type'] !== 'application/json' || q.headers['x-bigbangbuilder'] !== '1') { q.resume(); return out(403, 'No'); }
-      const doing = own({'/api/status': status, '/api/talk': talk, '/api/draw': draw, ...(notes.write ? {'/api/note': jot} : {})}, path); if (!doing) return out(404, 'Not here');
+      const doing = own({'/api/status': status, '/api/talk': talk, '/api/draw': draw, ...draws, ...(notes.write ? {'/api/note': jot} : {})}, path); if (!doing) return out(404, 'Not here');
       const most = path === '/api/draw' ? 12e6 : 2e5, parts = []; let size = 0; for await (const p of q) { size += p.length; if (size > most) { out(413, 'Too big', {connection: 'close'}); q.destroy(); return; } parts.push(p); }
       let o; try { o = JSON.parse(Buffer.concat(parts).toString('utf8')); if (!o || typeof o !== 'object' || Array.isArray(o)) throw 0; } catch (e) { return json(400, {code: 'bad_request'}); }
       const gone = new AbortController(); a.on('close', () => { if (!a.writableFinished) gone.abort(); });
-      const r = await doing(o, gone.signal); return r.type ? out(200, r.data, {'content-type': r.type}) : json(200, r);
+      const r = await doing(o, gone.signal); return r.type && r.data ? out(200, r.data, {'content-type': r.type}) : json(200, r);
     } catch (e) { const code = typeof e?.code === 'string' && /^[a-z_]{3,20}$/.test(e.code) ? e.code : 'broken'; if (code !== 'cancelled') log(`${new Date().toLocaleTimeString()}  Didn’t work: ${code.replaceAll('_', ' ')}`); if (!a.headersSent) json(502, {code}); else a.destroy(); }
   });
   server.requestTimeout = 60000; server.headersTimeout = 15000; server.maxConnections = 60; return {server, status};

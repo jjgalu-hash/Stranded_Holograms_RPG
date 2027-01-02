@@ -1,0 +1,79 @@
+{
+ "name": "Rowan",
+ "kind": "person",
+ "description": "A male woodelf character with short brown hair and leather armor",
+ "reference": false,
+ "pictures": "Qwen Image 2.1 Turbo",
+ "walking": "Wan Animate 2 Distilled",
+ "walk": "Steven",
+ "flow": "",
+ "loose": false,
+ "seeds": {
+  "front": 296793410431,
+  "side": 167958504645,
+  "back": 932951049228,
+  "front34": 319161746867,
+  "back34": 856295330976,
+  "walk-front": 565287157356,
+  "walk-back": 939653679808,
+  "walk-side": 85365452744,
+  "gesture-cheer-front": 952312375970,
+  "gesture-cry-front": 655919618756,
+  "gesture-slam-front": 317768416500,
+  "gesture-sleep-front": 730151146814,
+  "gesture-strike-front": 916399286883,
+  "gesture-wave-front": 193187680164,
+  "gesture-yell-front": 919992357295
+ },
+ "loops": {
+  "front": {
+   "from": 16,
+   "frames": 24
+  },
+  "back": {
+   "from": 20,
+   "frames": 21
+  },
+  "side": {
+   "from": 14,
+   "frames": 23
+  }
+ },
+ "gestures": {
+  "cheer": {
+   "label": "Cheer",
+   "zoom": 0.72,
+   "round": false
+  },
+  "cry": {
+   "label": "Cry",
+   "zoom": 1,
+   "round": true
+  },
+  "slam": {
+   "label": "Slam",
+   "zoom": 0.72,
+   "round": false
+  },
+  "sleep": {
+   "label": "Sleep",
+   "zoom": 1,
+   "round": true
+  },
+  "strike": {
+   "label": "Sword strike",
+   "zoom": 0.72,
+   "round": false
+  },
+  "wave": {
+   "label": "Wave",
+   "zoom": 0.8,
+   "round": false
+  },
+  "yell": {
+   "label": "Yell",
+   "zoom": 1,
+   "round": false
+  }
+ }
+}

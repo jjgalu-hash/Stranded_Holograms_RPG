@@ -7,22 +7,29 @@
   <label class="button">Add my own workflow<input id="own" type="file" accept=".json,application/json"></label> <button id="again">Check again</button></section>
 <main>
   <form id="ask">
-    <label for="about">Who is it?</label>
+    <label for="kind">What are you making?</label><select id="kind"><option value="person">A person</option><option value="enemy">An enemy</option><option value="boss">A boss</option><option value="thing">A thing (barrel, lamp, treasure…)</option></select>
+    <label for="about" id="wholabel">Who is it?</label>
     <textarea id="about" rows="6" maxlength="3000" placeholder="A cheerful baker in her 40s with short curly gray hair, a cream apron over a rust sweater, dark trousers and brown boots"></textarea>
     <span class="lab" id="reflab">Reference picture <i>optional</i></span>
     <div id="drop"><label id="ref" tabindex="-1"><input id="file" type="file" accept="image/png,image/jpeg,image/webp" aria-labelledby="reflab"><img id="refimg" alt="Your reference picture" hidden><span id="reftext">Choose a picture, or drop or paste one here</span></label><button type="button" id="refno" class="quiet" hidden>Remove</button></div>
-    <label for="move">Walk</label><select id="move"></select>
-    <label for="flow">What should flow? <i>optional</i></label><textarea id="flow" rows="2" maxlength="400" placeholder="Her hair of fire flows upward and flickers"></textarea>
-    <label class="tick" id="freebox"><input type="checkbox" id="free"> Follow the walk more loosely, so hair and cloth move more</label>
+    <label for="move" class="moving">Walk</label><select id="move" class="moving"></select>
+    <label for="flow" class="moving">What should flow? <i>optional</i></label><textarea id="flow" class="moving" rows="2" maxlength="400" placeholder="Her hair of fire flows upward and flickers"></textarea>
+    <label class="tick moving" id="freebox"><input type="checkbox" id="free"> Follow the walk more loosely, so hair and cloth move more</label>
     <label for="pics">Pictures made with</label><select id="pics"></select>
-    <label for="walks">Walking made with</label><select id="walks"></select>
-    <label class="tick"><input type="checkbox" id="wait"> Stop after the pictures, so I can check them</label>
+    <label for="walks" class="moving">Walking and gestures made with</label><select id="walks" class="moving"></select>
+    <label class="tick moving"><input type="checkbox" id="wait"> Stop after the pictures, so I can check them</label>
     <button id="go" class="main">Create character</button><button type="button" id="halt" hidden>Stop</button>
     <p id="msg" role="status"></p>
   </form>
   <div id="out">
+    <section id="cast" hidden><h2>The people of your game</h2><p class="small">One button gives everybody who is in the game already all six gestures, one after another. Each film is saved as soon as it is finished, so you can stop, close this and carry on later. Keep this page and ComfyUI open, and the computer awake.</p>
+      <div class="row"><button type="button" id="castgo" class="main">Animate everybody</button><button type="button" id="casthalt" hidden>Stop</button></div><div class="bar"><b id="castbar"></b></div><p id="castsay" role="status"></p><p id="castwoe" class="small"></p><details><summary>Show the people</summary><div id="castwho"></div></details></section>
     <div id="three"></div>
-    <h2 class="strip">Pictures it walks from</h2><div id="five"></div>
-    <div id="keep"><label for="name">Name</label><input id="name" maxlength="60" placeholder="Rosa (Kira + Steven)" autocomplete="off"><button id="save" disabled>Save character</button><p id="kept" role="status" class="small">Add the parents in brackets if it is a child for the island.</p></div>
+    <section id="gestpart"><div class="strip bar2"><h2>Gestures</h2><button type="button" id="allgest" class="main" hidden>Make all that are missing</button></div>
+      <p class="small">Each one copies the movement shown here onto your character. Finish or open a character first. “Make all that are missing” then makes everything that is still missing, the walks too.</p><div id="gest"></div>
+      <div class="gopts"><label for="weapon">Weapon for the strike</label><input id="weapon" maxlength="120" placeholder="a plain steel longsword"><label class="tick"><input type="checkbox" id="sides"> Also from the side and from behind (takes three times as long)</label>
+      <div id="clipbox" hidden><label for="clipname">Your own movement</label><input id="clipname" maxlength="24" placeholder="Its name, such as Bow"><label class="button">Choose a video<input id="clip" type="file" accept="video/mp4,video/webm,video/quicktime"></label><p class="small">One person from head to shoes, upright video, camera still. The first 2 seconds are used. Best at 24 frames a second and on plain green.</p></div></div></section>
+    <h2 class="strip" id="picshead">Pictures it walks from</h2><div id="five"></div>
+    <div id="keep"><label for="name">Name</label><input id="name" maxlength="60" placeholder="Rosa (Kira + Steven)" autocomplete="off"><button id="save" disabled>Save</button><p id="kept" role="status" class="small">Add the parents in brackets if it is a child for the island.</p></div>
   </div>
 </main><script type="module" src="app.js"></script></body></html>

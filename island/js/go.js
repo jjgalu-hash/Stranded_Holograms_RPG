@@ -46,4 +46,4 @@ export function judge(g, R = Math.random, times = 240) { // who owns what, with 
   return {own: ALL.map(p => own[p] / times), black, white, dead};
 }
 export function settled(j) { return j.own.every(o => Math.abs(o) > .72); } // nothing left to fight about
-export const SKILL = {wizard: [2600, 'Plays to win'], cleric: [900, 'Plays well'], paladin: [700, 'Plays a solid game'], ranger: [900, 'Plays well'], rogue: [350, 'Plays tricks, not plans'], warrior: [160, 'Plays with enthusiasm']}, CHILD = [60, 'Has just learned the rules'];
+export const SKILL = {wizard: [2600, 'Plays to win'], cleric: [900, 'Plays well'], paladin: [700, 'Plays a solid game'], ranger: [900, 'Plays well'], druid: [800, 'Plays like water'], rogue: [350, 'Plays tricks, not plans'], warrior: [160, 'Plays with enthusiasm']}, CHILD = [60, 'Has just learned the rules'];

@@ -1,0 +1,71 @@
+{
+ "name": "Zuma",
+ "description": "A pretty woodelf character in sexy leather armor with a ponytail.",
+ "reference": false,
+ "pictures": "Qwen Image 2.1 Turbo",
+ "walking": "Wan Animate 2 Distilled",
+ "walk": "MaryAnn",
+ "flow": "",
+ "loose": false,
+ "seeds": {
+  "front": 528353316341,
+  "side": 547473060661,
+  "back": 736076141408,
+  "front34": 68212976740,
+  "back34": 89561813648,
+  "walk-front": 616467928653,
+  "walk-side": 335488385882,
+  "walk-back": 897284691166
+ },
+ "loops": {
+  "front": {
+   "from": 21,
+   "frames": 24
+  },
+  "side": {
+   "from": 4,
+   "frames": 45
+  },
+  "back": {
+   "from": 23,
+   "frames": 21
+  }
+ },
+ "gestures": {
+  "cheer": {
+   "label": "Cheer",
+   "zoom": 0.72,
+   "round": false
+  },
+  "cry": {
+   "label": "Cry",
+   "zoom": 1,
+   "round": true
+  },
+  "slam": {
+   "label": "Slam",
+   "zoom": 0.72,
+   "round": false
+  },
+  "sleep": {
+   "label": "Sleep",
+   "zoom": 1,
+   "round": true
+  },
+  "strike": {
+   "label": "Sword strike",
+   "zoom": 0.72,
+   "round": false
+  },
+  "wave": {
+   "label": "Wave",
+   "zoom": 0.8,
+   "round": false
+  },
+  "yell": {
+   "label": "Yell",
+   "zoom": 1,
+   "round": false
+  }
+ }
+}

@@ -1,0 +1,76 @@
+{
+ "name": "Moonshade",
+ "kind": "person",
+ "description": "A pretty woodelf character in sexy leather armor with a ponytail, she has raven black hair with a hime cut to her eye brows.",
+ "reference": true,
+ "pictures": "Qwen Image 2.1 Turbo",
+ "walking": "Wan Animate 2 Distilled",
+ "walk": "MaryAnn",
+ "flow": "",
+ "loose": false,
+ "seeds": {
+  "front": 72355609174,
+  "side": 397886544179,
+  "back": 460883075832,
+  "front34": 292073357221,
+  "back34": 640530953777,
+  "gesture-cheer-front": 416216117469,
+  "gesture-cry-front": 594738411472,
+  "gesture-slam-front": 767861813393,
+  "gesture-sleep-front": 850915190520,
+  "gesture-strike-front": 952748466310,
+  "gesture-wave-front": 13678709945,
+  "gesture-yell-front": 3862501496
+ },
+ "loops": {
+  "front": {
+   "from": 9,
+   "frames": 24
+  },
+  "back": {
+   "from": 20,
+   "frames": 21
+  },
+  "side": {
+   "from": 27,
+   "frames": 22
+  }
+ },
+ "gestures": {
+  "cheer": {
+   "label": "Cheer",
+   "zoom": 0.72,
+   "round": false
+  },
+  "cry": {
+   "label": "Cry",
+   "zoom": 1,
+   "round": true
+  },
+  "slam": {
+   "label": "Slam",
+   "zoom": 0.72,
+   "round": false
+  },
+  "sleep": {
+   "label": "Sleep",
+   "zoom": 1,
+   "round": true
+  },
+  "strike": {
+   "label": "Sword strike",
+   "zoom": 0.72,
+   "round": false
+  },
+  "wave": {
+   "label": "Wave",
+   "zoom": 0.8,
+   "round": false
+  },
+  "yell": {
+   "label": "Yell",
+   "zoom": 1,
+   "round": false
+  }
+ }
+}

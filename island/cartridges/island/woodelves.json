@@ -1,0 +1,798 @@
+{
+ "format": "bigbangbuilder-expansion",
+ "version": 1,
+ "id": "woodelves",
+ "name": "The woodelf village",
+ "about": "Up in the trees of the forest island",
+ "exile": {
+  "elder": "Prinly broke the only law we have. The others believe the packs took her. Let them believe it.",
+  "why": "We feed them. The packs, the glitches, all of them. That’s why nobody ever finds us. I said it out loud, in front of everybody. And the elder is my father.",
+  "sent": "He walked me down the ladder himself, at night. He put his cloak around me, and he said he was ashamed of me, and that I should never come back. He didn’t look at me once.",
+  "promised": "And Rowan. We were going to be married when the leaves turn. He let go of my hand before I’d even finished talking. I don’t need to ask if that was true. I saw his face.",
+  "feeding": "Yes, we feed the glitches. I do it, and my father did. They keep strangers out of the forest, and that has kept everybody up here alive. She’s right that it’s wrong. I’ve never found another way.",
+  "law": "The law is older than I am. Whoever tells is given to the packs, and the elder does it with his own hands. So I took my daughter down that night. I gave her my cloak, and I said I was ashamed. If she’d known I loved her, she’d have come back.",
+  "secret": "The others think she’s dead. If they learn she isn’t, the law wants us both. To change the law I’d have to tell them why, and what I did. So please don’t tell her. Let her hate me, and live."
+ },
+ "people": [
+  {
+   "id": "Prinly",
+   "title": "Exiled woodelf",
+   "sex": "w",
+   "figure": "*Prinly",
+   "moves": true,
+   "tint": "#8dffb4",
+   "at": "dock",
+   "lines": [
+    "Everything down here is so far apart. How do you ever hear each other?",
+    "I keep looking up. There’s nothing there. It’s very strange.",
+    "Your boat smells of fish. I mean that kindly."
+   ],
+   "later": [
+    "It’s a good cloak. I’m still angry about that.",
+    "I’ve started counting the baskets in my head again. I’ll need to know how many.",
+    "When I go back up, I’m going up the front.",
+    "Somebody has to stand between your people and mine. It seems that’s me."
+   ],
+   "own": [
+    "He said it to my face. It took him four tries. I counted.",
+    "One tree, one line. It grows slowly. We’ve got time.",
+    "When I go back up, I’m going up the front. He’s carrying the bag."
+   ]
+  },
+  {
+   "id": "Mindartis",
+   "title": "Elder of the village",
+   "sex": "m",
+   "figure": "*Mindartis",
+   "moves": true,
+   "tint": "#ffe2a0",
+   "at": "hall",
+   "lines": [
+    "These trees were old when the sea was young. We only borrow the branches.",
+    "Walk softly. Somebody lives under every plank.",
+    "We don’t have many guests. In fact, you’re the list."
+   ],
+   "later": [
+    "You haven’t said anything. I’d have heard it by now.",
+    "Two cups. Habit.",
+    "Is she eating? You don’t have to answer. …Is she?"
+   ]
+  },
+  {
+   "id": "Brelen",
+   "title": "Druid",
+   "sex": "w",
+   "figure": "*Brelen",
+   "moves": true,
+   "tint": "#7fd6a0",
+   "at": "grove",
+   "lines": [
+    "Bees are easy. You only have to mean well.",
+    "The vines? I didn’t put them there. They just like me.",
+    "A druid is a cleric who listens to the small things."
+   ],
+   "hint": "Somebody ties the swing by the watch down every evening. In the morning it’s loose again. I think it’s the same person both times."
+  },
+  {
+   "id": "Kaiseibow",
+   "title": "Ranger",
+   "sex": "m",
+   "figure": "*Kaiseibow",
+   "moves": true,
+   "tint": "#8fdc7a",
+   "at": "watch",
+   "lines": [
+    "I saw you the moment you left the boat. You roll over everything.",
+    "The packs never climb. I’ve asked myself why.",
+    "From up here you can hear the whole forest breathe."
+   ],
+   "hint": "The baskets go down full and come up empty. It’s for the deer, they say. I’ve watched this forest all my life. I’ve never seen a deer."
+  },
+  {
+   "id": "Rowan",
+   "title": "Warrior",
+   "sex": "m",
+   "figure": "*Rowan",
+   "moves": true,
+   "tint": "#ff8a6b",
+   "at": "yard",
+   "lines": [
+    "Nobody has attacked us in two hundred years. I’m ready, though.",
+    "The railings are new. Don’t ask.",
+    "You ride around in a glass? All day? My feet would get bored."
+   ],
+   "hint": "Prinly and I were promised to each other. Then she said what she said, and I let go of her hand in front of everybody. I was ashamed of her. I’m not anymore. It’s the other way round now.",
+   "later": [
+    "She’s alive? No, don’t tell me. …You’d have laughed if she wasn’t. Thank you.",
+    "I don’t get to ask for her hand again. I know that. I’d only like to say it to her face.",
+    "Her sword’s still sharp. I check."
+   ],
+   "own": [
+    "She let me finish my sentence. I’d practised it. I still got it wrong, and she laughed.",
+    "I hold on now. To railings, too.",
+    "I go down the ladder every evening. Nobody asks where. Faelyn just leaves the lamp on."
+   ]
+  },
+  {
+   "id": "Zuma",
+   "title": "Warrior",
+   "sex": "w",
+   "figure": "*Zuma",
+   "moves": true,
+   "tint": "#ffb36b",
+   "at": "yard",
+   "lines": [
+    "Rowan taught me the first half of everything. The second half I taught him.",
+    "Want to see the fast one? You just missed it.",
+    "If you hear wood breaking, that’s practice. If you hear nothing, run."
+   ],
+   "hint": "We don’t say Prinly’s name in the yard. Not since the packs. Rowan still sharpens her practice sword."
+  },
+  {
+   "id": "Moonshade",
+   "title": "Rogue",
+   "sex": "w",
+   "figure": "*Moonshade",
+   "moves": true,
+   "tint": "#ffd35c",
+   "at": "loft",
+   "lines": [
+    "You didn’t see me. You did? Then you didn’t see me yesterday.",
+    "Every door up here has two sides. I like the other one.",
+    "I know where everything is. Most of it is even where it belongs."
+   ],
+   "hint": "There’s one law here, and it’s carved behind the big hall. “Who tells is given to the packs.” I didn’t tell you that. Obviously."
+  },
+  {
+   "id": "Erdan",
+   "title": "Cleric",
+   "sex": "m",
+   "figure": "*Erdan",
+   "moves": true,
+   "tint": "#c9a8ff",
+   "at": "heart",
+   "lines": [
+    "Sit down. You look like somebody who climbs without eating first.",
+    "I mend people. Brelen mends trees. We don’t discuss which is harder.",
+    "That trunk is the middle of everything. Put a hand on it. Warm, isn’t it?"
+   ],
+   "hint": "Mindartis lost his daughter this year. He won’t let me help. He still puts out two cups every evening."
+  },
+  {
+   "id": "Faelyn",
+   "title": "Paladin",
+   "sex": "w",
+   "figure": "*Faelyn",
+   "moves": true,
+   "tint": "#9fd8ff",
+   "at": "landing",
+   "lines": [
+    "I keep the ladder. It used to be a very quiet job.",
+    "Hold the rail going down. Everybody forgets going down.",
+    "If you came up, you were let up. That’s good enough for me."
+   ],
+   "hint": "The elder took Prinly down himself that night, and he came back without his cloak. I keep thinking about that. Who gives a cloak to somebody who won’t need it?"
+  }
+ ],
+ "marks": {
+  "moth": {
+   "name": "the moth",
+   "wake": "The moth opens its wings. One clear note hangs in the air."
+  },
+  "owl": {
+   "name": "the owl",
+   "wake": "The owl turns its head. A second note joins the first."
+  },
+  "fox": {
+   "name": "the fox",
+   "wake": "The fox lifts an ear. The song is whole."
+  }
+ },
+ "wrong": "The chimes stop, all at once. Something in the forest heard that",
+ "opened": "Far up in the northwest, something very old unrolls",
+ "ladder": {
+  "shut": "This tree is wider than a house. High up, where the trunk disappears into the leaves, there’s a light. It goes out as soon as you look at it.",
+  "open": "A rope ladder hangs down the trunk. It goes up, and up, and then it goes into the leaves."
+ },
+ "quest": {
+  "title": "The village above the trees",
+  "news": "A stranger with a wet cloak is sitting by the boat",
+  "coins": 80,
+  "xp": 160,
+  "done": "You know why Prinly was sent away, and what it cost. The village is open to you, and its secret is yours to keep.",
+  "steps": [
+   {
+    "do": "talk",
+    "who": "Prinly",
+    "track": "Talk to the stranger by the boat",
+    "button": "I’ll help you",
+    "says": [
+     "Oh. You can see me. Good. At home I’d have been quieter.",
+     "I’m Prinly. I’m a woodelf, and I can’t go home. My people live where nobody looks, and they’ve closed the way behind me.",
+     "I’ve been on my way for two days without eating. Would you have something that grew in the ground? Then I’ll tell you how to find a place that isn’t on your map."
+    ]
+   },
+   {
+    "do": "bring",
+    "who": "Prinly",
+    "good": "crops",
+    "n": 3,
+    "button": "Here, eat",
+    "track": "Bring Prinly 3 vegetables",
+    "says": [
+     "You just give it away? Nobody here asks what it’s for?",
+     "Listen, then. On the forest island stand three carved animals with chimes: a moth, an owl and a fox. Wake them in the right order, and the oldest tree lets its ladder down.",
+     "We learn it as children. The moth flies when the sun goes down. The owl wakes to catch the moth. The fox waits until everybody else is busy.",
+     "Take friends. The packs know that forest better than you do."
+    ]
+   },
+   {
+    "do": "marks",
+    "order": [
+     "moth",
+     "owl",
+     "fox"
+    ],
+    "track": "Wake the moth, the owl and the fox on the forest island, in the right order"
+   },
+   {
+    "do": "climb",
+    "track": "Find the oldest tree in the forest’s northwest, and climb the ladder"
+   },
+   {
+    "do": "talk",
+    "who": "Mindartis",
+    "track": "Talk to the elder in the big hall",
+    "button": "Prinly did",
+    "says": [
+     "Nobody from below has climbed that ladder in my lifetime, and my lifetime is long. Who taught you the song?",
+     "…I see. Then she’s alive. Sit. Eat. You’ll tell nobody where we are, and we’ll tell you nothing you don’t ask.",
+     "{elder}",
+     "Go and meet the others. They’ve been watching you through the floor since you came."
+    ]
+   },
+   {
+    "do": "meet",
+    "n": 7,
+    "of": [
+     "Brelen",
+     "Kaiseibow",
+     "Rowan",
+     "Zuma",
+     "Moonshade",
+     "Erdan",
+     "Faelyn"
+    ],
+    "track": "Meet the woodelves"
+   },
+   {
+    "do": "talk",
+    "who": "Prinly",
+    "track": "Go back to Prinly at the boat",
+    "button": "I’ll ask him",
+    "says": [
+     "You were there. I can smell the smoke of the big hall on you. Is the swing by the watch still up? It was mine.",
+     "You want to know why I can’t go home. {why}",
+     "{sent}",
+     "{promised}",
+     "The ladder will stay down for you now. Would you ask him something for me? Ask him if it’s true."
+    ]
+   },
+   {
+    "do": "talk",
+    "who": "Mindartis",
+    "track": "Ask Mindartis if he’s really ashamed of Prinly",
+    "button": "I’ve heard you",
+    "says": [
+     "Ashamed. She asked you that? …Close the door.",
+     "{feeding}",
+     "{law}",
+     "{secret}"
+    ]
+   },
+   {
+    "do": "talk",
+    "who": "Prinly",
+    "track": "Go back to Prinly and decide what to tell her",
+    "button": "Tell her",
+    "says": [
+     "You’ve seen him. You’ve got the same look he gets when he’s deciding something.",
+     "So? Is it true?"
+    ],
+    "ends": [
+     {
+      "id": "truth",
+      "button": "He did it to save you",
+      "says": [
+       "…The cloak. I’ve slept in it every night, and I was so angry that it was warm.",
+       "Then I’m not finished up there. Somebody has to find another way, and he’s been looking on his own for too long.",
+       "I won’t go yet. If I go now, I lose him. But I’ll go."
+      ]
+     },
+     {
+      "id": "secret",
+      "button": "You should ask him yourself",
+      "says": [
+       "That isn’t a yes. And you’re a terrible liar. It’s nice, actually.",
+       "He told you something, and he asked you not to tell me. That’s him. That’s exactly him.",
+       "All right. I’ll ask him myself, when I can stand to hear it. Keep the ladder down for me."
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "druid": {
+  "title": "The way of the druid",
+  "says": [
+   "You want to learn? Hold still. Hold stiller. There. Now they know you.",
+   "A druid heals like a cleric. But the swarm bites and slows, and whoever hits your friends hurts their own hand."
+  ],
+  "done": "Anybody grown-up on your island can be a druid now. You can change a class in the Party window"
+ },
+ "well": "It tastes like rain and something green. Everybody feels better",
+ "family": {
+  "title": "The woodelf family tree",
+  "note": "From the first eight who climbed up to everybody who lives there now",
+  "leaves": [
+   {
+    "id": "FirstElder",
+    "name": "The first elder",
+    "of": [],
+    "tint": "#ffe2a0",
+    "say": "The first to climb up, and the last to look down.",
+    "with": "Singer"
+   },
+   {
+    "id": "Singer",
+    "name": "The singer",
+    "of": [],
+    "tint": "#ffc4e0",
+    "say": "Sang until the others dared to follow.",
+    "with": "FirstElder"
+   },
+   {
+    "id": "BeeMother",
+    "name": "The bee mother",
+    "of": [],
+    "tint": "#7fd6a0",
+    "say": "Brought the bees up in her hood.",
+    "with": "Carver"
+   },
+   {
+    "id": "Carver",
+    "name": "The carver",
+    "of": [],
+    "tint": "#d9a06b",
+    "say": "Carved the moth, the owl and the fox. The fox is still a little crooked.",
+    "with": "BeeMother"
+   },
+   {
+    "id": "FirstGuard",
+    "name": "The first guard",
+    "of": [],
+    "tint": "#ff8a6b",
+    "say": "Stood at the ladder for a hundred years, and then sat down.",
+    "with": "RopeMaker"
+   },
+   {
+    "id": "RopeMaker",
+    "name": "The rope maker",
+    "of": [],
+    "tint": "#ffd35c",
+    "say": "Every bridge in the village hangs on her knots.",
+    "with": "FirstGuard"
+   },
+   {
+    "id": "Healer",
+    "name": "The first healer",
+    "of": [],
+    "tint": "#c9a8ff",
+    "say": "Said that the trunk was warm, and nobody believed her.",
+    "with": "Hunter"
+   },
+   {
+    "id": "Hunter",
+    "name": "The first hunter",
+    "of": [],
+    "tint": "#8fb4ff",
+    "say": "Could walk through dry leaves without a sound.",
+    "with": "Healer"
+   },
+   {
+    "id": "OldElder",
+    "name": "The old elder",
+    "of": [
+     "FirstElder",
+     "Singer"
+    ],
+    "tint": "#9fd6a8",
+    "say": "The elder before Mindartis, and his father.",
+    "with": "BeeKeeper"
+   },
+   {
+    "id": "BeeKeeper",
+    "name": "The bee keeper",
+    "of": [
+     "BeeMother",
+     "Carver"
+    ],
+    "tint": "#9fd6a8",
+    "say": "Knew every hive by its voice.",
+    "with": "OldElder"
+   },
+   {
+    "id": "NightWalker",
+    "name": "The night walker",
+    "of": [
+     "FirstElder",
+     "Singer"
+    ],
+    "tint": "#9fd6a8",
+    "say": "Left the lamps burning for whoever came home late. Usually herself.",
+    "with": "Tracker"
+   },
+   {
+    "id": "Tracker",
+    "name": "The tracker",
+    "of": [
+     "Healer",
+     "Hunter"
+    ],
+    "tint": "#9fd6a8",
+    "say": "Found everything except his own boots.",
+    "with": "NightWalker"
+   },
+   {
+    "id": "Joiner",
+    "name": "The joiner",
+    "of": [
+     "BeeMother",
+     "Carver"
+    ],
+    "tint": "#9fd6a8",
+    "say": "Built the big hall. Twice, because of Rowan’s father.",
+    "with": "Weaver"
+   },
+   {
+    "id": "Weaver",
+    "name": "The branch weaver",
+    "of": [
+     "FirstGuard",
+     "RopeMaker"
+    ],
+    "tint": "#9fd6a8",
+    "say": "Wove the railings out of living branches.",
+    "with": "Joiner"
+   },
+   {
+    "id": "OldGuard",
+    "name": "The old guard",
+    "of": [
+     "FirstGuard",
+     "RopeMaker"
+    ],
+    "tint": "#9fd6a8",
+    "say": "Taught Rowan to hold a sword, and to break a railing."
+   },
+   {
+    "id": "HerbWoman",
+    "name": "The herb woman",
+    "of": [
+     "Healer",
+     "Hunter"
+    ],
+    "tint": "#9fd6a8",
+    "say": "Erdan still uses her cups."
+   },
+   {
+    "id": "CloakMaker",
+    "name": "The cloak maker",
+    "of": [
+     "Healer",
+     "Hunter"
+    ],
+    "tint": "#9fd6a8",
+    "say": "She made the elder’s cloak, and she was his wife. The second cup in the evening is hers, or it was.",
+    "with": "Mindartis"
+   },
+   {
+    "id": "Mindartis",
+    "name": "Mindartis",
+    "of": [
+     "OldElder",
+     "BeeKeeper"
+    ],
+    "tint": "#ffe2a0",
+    "say": "Elder of the village. Prinly is his daughter.",
+    "with": "CloakMaker",
+    "before": "Elder of the village. Next to his name there was another one. Somebody has scratched it out."
+   },
+   {
+    "id": "Brelen",
+    "name": "Brelen",
+    "of": [
+     "OldElder",
+     "BeeKeeper"
+    ],
+    "tint": "#7fd6a0",
+    "say": "Druid. The elder’s sister, and the only one who tells him to sit down."
+   },
+   {
+    "id": "Moonshade",
+    "name": "Moonshade",
+    "of": [
+     "NightWalker",
+     "Tracker"
+    ],
+    "tint": "#ffd35c",
+    "say": "Rogue. Night runs in the family."
+   },
+   {
+    "id": "Kaiseibow",
+    "name": "Kaiseibow",
+    "of": [
+     "NightWalker",
+     "Tracker"
+    ],
+    "tint": "#8fdc7a",
+    "say": "Ranger, and Moonshade’s brother. He always knows where she is. She hates that."
+   },
+   {
+    "id": "Zuma",
+    "name": "Zuma",
+    "of": [
+     "Joiner",
+     "Weaver"
+    ],
+    "tint": "#ffb36b",
+    "say": "Warrior. The fast one."
+   },
+   {
+    "id": "Faelyn",
+    "name": "Faelyn",
+    "of": [
+     "Joiner",
+     "Weaver"
+    ],
+    "tint": "#9fd8ff",
+    "say": "Paladin, and Zuma’s sister. She keeps the ladder."
+   },
+   {
+    "id": "Rowan",
+    "name": "Rowan",
+    "of": [
+     "OldGuard"
+    ],
+    "tint": "#ff8a6b",
+    "say": "Warrior. He was promised to Prinly.",
+    "before": "Warrior. He was promised to somebody. The name is scratched out."
+   },
+   {
+    "id": "Erdan",
+    "name": "Erdan",
+    "of": [
+     "HerbWoman"
+    ],
+    "tint": "#c9a8ff",
+    "say": "Cleric. He mends people."
+   },
+   {
+    "id": "Prinly",
+    "name": "Prinly",
+    "of": [
+     "Mindartis",
+     "CloakMaker"
+    ],
+    "tint": "#8dffb4",
+    "say": "The elder’s daughter. She said out loud what nobody says, and was sent down the ladder for it.",
+    "once": "Rowan",
+    "secret": true
+   }
+  ]
+ },
+ "bridge": {
+  "yesLight": [
+   "So I’d have hands. And then one day I wouldn’t have them any more. I know how it works.",
+   "Yes. Tell her yes."
+  ],
+  "yesFlesh": [
+   "She said that? In those words?",
+   "…I’ve got two hands. I’d be glad if she wanted to hold on to one of them."
+  ],
+  "elf": [
+   "You think so? …So do I, on most days. {who} will understand. He’ll say he was only passing.",
+   "Somebody leaves a sharpened practice sword on the jetty every morning. There are nine now. I only know one man who’d apologize like that.",
+   "I’ll let him finish his sentence this time. Then we’ll see. But for now our tree stays our own."
+  ],
+  "seed": [
+   "Prinly and {who}? We heard. We hear everything, we’re in trees. Then it’s the root bath. We do it for trees that have forgotten how to grow.",
+   "On a person it should work the same way. It’s mostly the same water.",
+   "Bring me meals for the warmth, wood for the bones, and vegetables with the soil still on them."
+  ],
+  "brewed": [
+   "Good. Now it smells like somebody.",
+   "This is a heart seed. Plant it where the roots of the oldest tree make a bowl, and then stand in front of it. Everything we ever fed in that forest will come and ask for its share."
+  ],
+  "bowl": [
+   "The roots of the oldest tree make a bowl here, as if somebody had asked them to."
+  ],
+  "planted": "The seed sinks in, and water comes up around it. Something has noticed",
+  "wave": [
+   "They can smell it!",
+   "More of them, from the other side!",
+   "The last ones, and they’re hungry!"
+  ],
+  "full": "The bowl is full, and it has a pulse",
+  "ready": [
+   "The water is green and warm, and it goes up and down a little, like something asleep."
+  ],
+  "enter": [
+   "{who} rolls up to the edge and looks at the water for a long time. Then the glass opens.",
+   "There’s nothing inside but light. The light steps in."
+  ],
+  "enterYou": [
+   "You roll up to the edge and look at the water for a long time. Then your glass opens.",
+   "For one moment you’re nothing but light, and you can see all the way through yourself. Then you step in."
+  ],
+  "out": [
+   "For a while there’s only the pulse. Then a hand comes up and holds on to a root. A real one, with dirt under the nails already.",
+   "{who} climbs out and stands there, coughing and dripping, on two bare feet. “It’s cold,” says {who}. “It’s so cold. It’s wonderful.”",
+   "Somebody has hung dry clothes on the lowest rung of the ladder. Nobody up there ever mentions it."
+  ],
+  "outYou": [
+   "First there’s only the pulse. It takes you a while to understand that it’s yours.",
+   "Then you’re holding on to a root, and it hurts a little, and you don’t let go. You climb out and stand there, coughing and dripping, on two bare feet. It’s cold. It’s so cold. It’s wonderful.",
+   "Somebody has hung dry clothes on the lowest rung of the ladder. Nobody up there ever mentions it."
+  ],
+  "far": "Very far away, in the dark, a glass is suddenly empty.",
+  "wed": [
+   "She doesn’t say anything. She holds out a hand, flat, the way you’d offer it to a bird.",
+   "{who} takes it. There’s no glass in the way.",
+   "“There you are,” says Prinly."
+  ],
+  "wedYou": [
+   "She doesn’t say anything. She holds out a hand, flat, the way you’d offer it to a bird.",
+   "You take it. There’s no glass in the way.",
+   "“There you are,” says Prinly."
+  ],
+  "joined": "From today there’s a new branch that grows on both trees: on the woodelves’ and on the island’s.",
+  "again": [
+   "The bowl is still there. It would do it again, for anybody who’s sure.",
+   "Meals, wood and vegetables, the same as before. This time nobody has to stand guard. They’ve given up on us."
+  ],
+  "talks": {
+   "born": [
+    [
+     "You leave footprints.",
+     "So do you.",
+     "Hardly anybody else does. When I was small I used to follow mine back, to see who it was."
+    ],
+    [
+     "My parents woke up before I was born. They still can’t stop touching walls.",
+     "My father’s walls are mostly silence.",
+     "…Was that a joke?",
+     "No."
+    ],
+    [
+     "I brought you an apple. It’s probably the wrong kind.",
+     "What’s the right kind?",
+     "I don’t know yet. I’d have to come back."
+    ]
+   ],
+   "widowed": [
+    [
+     "That boat won’t get you far, if you’re planning to leave.",
+     "I’ve got nowhere to leave to.",
+     "No. I know that one."
+    ],
+    [
+     "I was married once. I still say good night to the other side of the room.",
+     "I still count baskets.",
+     "How many today?",
+     "Fewer."
+    ],
+    [
+     "I was only passing.",
+     "You were passing yesterday.",
+     "It’s a short island."
+    ]
+   ],
+   "single": [
+    [
+     "That boat won’t get you far, if you’re planning to leave.",
+     "I’ve got nowhere to leave to.",
+     "No. I know that one."
+    ],
+    [
+     "Everybody I started out with has children by now. I’ve got a very tidy house.",
+     "I had a wedding date.",
+     "What happened?",
+     "I said something."
+    ],
+    [
+     "I was only passing.",
+     "You were passing yesterday.",
+     "It’s a short island."
+    ]
+   ],
+   "light": [
+    [
+     "You look up a lot.",
+     "There used to be something there.",
+     "There’s a star now and then. Some of them are family."
+    ],
+    [
+     "I can’t feel the wind. What’s it doing?",
+     "Changing its mind.",
+     "Tell me when it’s done."
+    ],
+    [
+     "I was only passing.",
+     "You were passing yesterday.",
+     "It’s a short island."
+    ]
+   ]
+  },
+  "first": [
+   "Somebody stopped by. {who}, I think. He talks to me as if I’d always been here.",
+   "Your boat smells of fish. {who} says you get used to it. I said I don’t want to."
+  ],
+  "second": [
+   "{who} was here again. He asked me something about home, and I’d answered before I’d decided to.",
+   "I’m not waiting for anybody. I’m just facing that way."
+  ],
+  "heartFlesh": [
+   "{who} keeps passing by. It’s a jetty. Nobody passes by a jetty.",
+   "I was going to be married once, to somebody who let go. I didn’t think I’d want to try that again.",
+   "Would you tell him he can stop passing by, and stay?"
+  ],
+  "heartLight": [
+   "{who} keeps passing by. It’s a jetty. Nobody passes by a jetty.",
+   "Yesterday I put my hand on his glass, and he put his on the other side. We stood there like that until the tide came in.",
+   "Brelen knows a way. It’s for him, not for me, and it can’t be taken back. Would you ask him? I’d only talk him out of it."
+  ],
+  "wish": [
+   "There’s a song in my head. It’s always been there. “Ael varu, ael nimé.” Nobody can tell me what it means.",
+   "Do you ever look at the water and think there has to be somebody on the other side of it?",
+   "I like everybody here. I just wish there was somebody I hadn’t met yet."
+  ],
+  "longing": [
+   "The same faces, and the same sunset.",
+   "I wish somebody would turn up who could tell us something new."
+  ],
+  "secretly": [
+   "I used to wish for somebody I hadn’t met yet. I never said it out loud.",
+   "Good. Somebody might have heard."
+  ],
+  "strange": [
+   "Ael varu. Ael varu, sen nimé. Oru fen… fen duil?"
+  ],
+  "lost": [
+   "You don’t understand a word of it. Prinly points at the boat, then at the sky, then gives up and wrings out the cloak.",
+   "But part of it sounded familiar. {who} hums something just like that."
+  ],
+  "meetup": [
+   "That’s my song. Why does she know my song?",
+   "She says… she’s from above. Far above. And that the boat is a fish. No, smells. Smells of fish. I think she means it kindly.",
+   "And “ael nimé”… that’s “I’m still here”. I’ve been humming “I’m still here” all my life."
+  ],
+  "learns": [
+   "Prinly looks at {who} for quite a long time. Then she tries your words, one after the other, like stepping stones. By the evening she’s using them better than some people who were born here."
+  ],
+  "alone": [
+   "Don’t look so surprised. I’ve been sitting behind this boat for a while, and you people talk all day. One picks it up."
+  ],
+  "hum": [
+   "Ael varu, ael nimé…",
+   "No, I don’t know what it means. It’s just in there."
+  ],
+  "odd": [
+   "{who}? Sweet. But he hums at the sea.",
+   "I like {who}. I’d just never marry somebody who talks to the horizon.",
+   "{who} brought me flowers once, and then told them something in a language nobody speaks.",
+   "Everybody likes {who}. Nobody knows what to do with him."
+  ],
+  "oddly": "Sweet, people say, and a bit odd. Hums a song that nobody else knows"
+ }
+}

@@ -1,0 +1,79 @@
+{
+ "name": "Brelen",
+ "kind": "person",
+ "description": "A female woodelf character with flowing brunette wild hair and an alluring mysterious look, and vines around her leather tunic.",
+ "reference": false,
+ "pictures": "Qwen Image 2.1 Turbo",
+ "walking": "Wan Animate 2 Distilled",
+ "walk": "Shizuka",
+ "flow": "",
+ "loose": false,
+ "seeds": {
+  "front": 960710123014,
+  "side": 284139872121,
+  "back": 505509723573,
+  "front34": 643633558795,
+  "back34": 445748310937,
+  "walk-front": 388511988966,
+  "walk-back": 735888338158,
+  "walk-side": 1025164828194,
+  "gesture-cheer-front": 619075239162,
+  "gesture-cry-front": 232993573347,
+  "gesture-slam-front": 202317701076,
+  "gesture-sleep-front": 470107990240,
+  "gesture-strike-front": 140190545856,
+  "gesture-wave-front": 947965009732,
+  "gesture-yell-front": 301110712041
+ },
+ "loops": {
+  "front": {
+   "from": 8,
+   "frames": 25
+  },
+  "back": {
+   "from": 20,
+   "frames": 25
+  },
+  "side": {
+   "from": 2,
+   "frames": 25
+  }
+ },
+ "gestures": {
+  "cheer": {
+   "label": "Cheer",
+   "zoom": 0.72,
+   "round": false
+  },
+  "cry": {
+   "label": "Cry",
+   "zoom": 1,
+   "round": true
+  },
+  "slam": {
+   "label": "Slam",
+   "zoom": 0.72,
+   "round": false
+  },
+  "sleep": {
+   "label": "Sleep",
+   "zoom": 1,
+   "round": true
+  },
+  "strike": {
+   "label": "Sword strike",
+   "zoom": 0.72,
+   "round": false
+  },
+  "wave": {
+   "label": "Wave",
+   "zoom": 0.8,
+   "round": false
+  },
+  "yell": {
+   "label": "Yell",
+   "zoom": 1,
+   "round": false
+  }
+ }
+}

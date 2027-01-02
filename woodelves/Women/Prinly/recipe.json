@@ -1,0 +1,79 @@
+{
+ "name": "Prinly",
+ "kind": "person",
+ "description": "A female woodelf character with flowing platinum blonde hair and an alluring mysterious look",
+ "reference": false,
+ "pictures": "Qwen Image 2.1 Turbo",
+ "walking": "Wan Animate 2 Distilled",
+ "walk": "Shizuka",
+ "flow": "",
+ "loose": false,
+ "seeds": {
+  "front": 710798221555,
+  "side": 594604593480,
+  "back": 149314009626,
+  "front34": 308255105519,
+  "back34": 183041249128,
+  "walk-front": 393795437015,
+  "walk-back": 329602031225,
+  "walk-side": 833239350767,
+  "gesture-cheer-front": 140340878742,
+  "gesture-cry-front": 950437862794,
+  "gesture-slam-front": 1028978439015,
+  "gesture-sleep-front": 962528758210,
+  "gesture-strike-front": 345218113142,
+  "gesture-wave-front": 458089416998,
+  "gesture-yell-front": 1032452331933
+ },
+ "loops": {
+  "front": {
+   "from": 17,
+   "frames": 25
+  },
+  "back": {
+   "from": 20,
+   "frames": 25
+  },
+  "side": {
+   "from": 24,
+   "frames": 25
+  }
+ },
+ "gestures": {
+  "cheer": {
+   "label": "Cheer",
+   "zoom": 0.72,
+   "round": false
+  },
+  "cry": {
+   "label": "Cry",
+   "zoom": 1,
+   "round": true
+  },
+  "slam": {
+   "label": "Slam",
+   "zoom": 0.72,
+   "round": false
+  },
+  "sleep": {
+   "label": "Sleep",
+   "zoom": 1,
+   "round": true
+  },
+  "strike": {
+   "label": "Sword strike",
+   "zoom": 0.72,
+   "round": false
+  },
+  "wave": {
+   "label": "Wave",
+   "zoom": 0.8,
+   "round": false
+  },
+  "yell": {
+   "label": "Yell",
+   "zoom": 1,
+   "round": false
+  }
+ }
+}

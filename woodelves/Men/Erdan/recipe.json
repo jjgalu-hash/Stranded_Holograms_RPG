@@ -1,0 +1,79 @@
+{
+ "name": "Erdan",
+ "kind": "person",
+ "description": "A male woodelf character with a dark pony tail",
+ "reference": false,
+ "pictures": "Qwen Image 2.1 Turbo",
+ "walking": "Wan Animate 2 Distilled",
+ "walk": "Steven",
+ "flow": "",
+ "loose": false,
+ "seeds": {
+  "front": 588925463899,
+  "side": 669523610561,
+  "back": 1085209534719,
+  "front34": 650565639273,
+  "back34": 575878936872,
+  "walk-front": 756444767196,
+  "walk-back": 781265170874,
+  "walk-side": 330507794258,
+  "gesture-cheer-front": 262751583451,
+  "gesture-cry-front": 731366153512,
+  "gesture-slam-front": 1013158467428,
+  "gesture-sleep-front": 10083541668,
+  "gesture-strike-front": 345382906386,
+  "gesture-wave-front": 698128748415,
+  "gesture-yell-front": 215178984050
+ },
+ "loops": {
+  "front": {
+   "from": 5,
+   "frames": 26
+  },
+  "back": {
+   "from": 21,
+   "frames": 27
+  },
+  "side": {
+   "from": 14,
+   "frames": 33
+  }
+ },
+ "gestures": {
+  "cheer": {
+   "label": "Cheer",
+   "zoom": 0.72,
+   "round": false
+  },
+  "cry": {
+   "label": "Cry",
+   "zoom": 1,
+   "round": true
+  },
+  "slam": {
+   "label": "Slam",
+   "zoom": 0.72,
+   "round": false
+  },
+  "sleep": {
+   "label": "Sleep",
+   "zoom": 1,
+   "round": true
+  },
+  "strike": {
+   "label": "Sword strike",
+   "zoom": 0.72,
+   "round": false
+  },
+  "wave": {
+   "label": "Wave",
+   "zoom": 0.8,
+   "round": false
+  },
+  "yell": {
+   "label": "Yell",
+   "zoom": 1,
+   "round": false
+  }
+ }
+}

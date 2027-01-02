@@ -1,0 +1,79 @@
+{
+ "name": "Kaiseibow",
+ "kind": "person",
+ "description": "A male woodelf character with short light brown wild hair and leather armor",
+ "reference": false,
+ "pictures": "Qwen Image 2.1 Turbo",
+ "walking": "Wan Animate 2 Distilled",
+ "walk": "Steven",
+ "flow": "",
+ "loose": false,
+ "seeds": {
+  "front": 111442918146,
+  "side": 978409985218,
+  "back": 108987763101,
+  "front34": 116727495505,
+  "back34": 284622888589,
+  "walk-front": 943938360241,
+  "walk-back": 956341224540,
+  "walk-side": 446506337596,
+  "gesture-cheer-front": 724952768961,
+  "gesture-cry-front": 279675382083,
+  "gesture-slam-front": 538619350795,
+  "gesture-sleep-front": 791058912386,
+  "gesture-strike-front": 47638607124,
+  "gesture-wave-front": 837760330007,
+  "gesture-yell-front": 990329650927
+ },
+ "loops": {
+  "front": {
+   "from": 9,
+   "frames": 26
+  },
+  "back": {
+   "from": 3,
+   "frames": 27
+  },
+  "side": {
+   "from": 14,
+   "frames": 33
+  }
+ },
+ "gestures": {
+  "cheer": {
+   "label": "Cheer",
+   "zoom": 0.72,
+   "round": false
+  },
+  "cry": {
+   "label": "Cry",
+   "zoom": 1,
+   "round": true
+  },
+  "slam": {
+   "label": "Slam",
+   "zoom": 0.72,
+   "round": false
+  },
+  "sleep": {
+   "label": "Sleep",
+   "zoom": 1,
+   "round": true
+  },
+  "strike": {
+   "label": "Sword strike",
+   "zoom": 0.72,
+   "round": false
+  },
+  "wave": {
+   "label": "Wave",
+   "zoom": 0.8,
+   "round": false
+  },
+  "yell": {
+   "label": "Yell",
+   "zoom": 1,
+   "round": false
+  }
+ }
+}

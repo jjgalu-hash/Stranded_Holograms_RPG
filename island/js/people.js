@@ -3,6 +3,7 @@ import {PART, hex} from './parts.js';
 import * as THREE from 'three';
 import {scene, camera, renderer, time, V3, TAU, calm, phone, clamp, wrap, SKY, SUN} from './core.js';
 import {ratio} from './island.js';
+import * as G from './walks.js';
 const BALL = .46, DECK = 1.02, TUBE = .64, TALL = 2.12; // ball radius, platform height, capsule radius and height
 const COLS = 16, ROWS = 8, WALK = 12;                    // sprite sheet layout
 export const people = [];
@@ -61,8 +62,11 @@ const add = {transparent: true, depthWrite: false, blending: THREE.AdditiveBlend
 
 /* ---------- the hologram itself ---------- */
 // somebody with walk videos has two sheets: the standing views, and twelve steps from the front, the side and the back
-const STEP = `uniform sampler2D wT,wR,wL;uniform float walks,right;
-vec2 stepAt(vec2 u,float v,float f){u=clamp(u,vec2(.012,.006),vec2(.988,.994));float r=v<1.5||v>6.5?0.:v<2.5||v>5.5?1.:2.;if(r==1.&&abs(step(4.,v)-right)>.5){u.x=1.-u.x;f=mod(f+6.,12.);}return vec2((f+u.x)/12.,1.-(r+1.-u.y)/3.);}`;
+// act: a gesture takes the place of the steps for a moment. x: which of its 24 pictures, y: how many views it has, or 0 for none
+const STEP = `uniform sampler2D wT,wR,wL;uniform float walks,right;uniform vec2 act;
+vec2 stepAt(vec2 u,float v,float f){u=clamp(u,vec2(.012,.006),vec2(.988,.994));float r=v<1.5||v>6.5?0.:v<2.5||v>5.5?1.:2.;
+if(act.y>.5){if(act.y<1.5)r=0.;if(r==1.&&abs(step(4.,v)-right)>.5)u.x=1.-u.x;return vec2((mod(act.x,6.)+u.x)/6.,1.-(r*4.+floor(act.x/6.)+1.-u.y)/(4.*act.y));}
+if(r==1.&&abs(step(4.,v)-right)>.5){u.x=1.-u.x;f=mod(f+6.,12.);}return vec2((f+u.x)/12.,1.-(r+1.-u.y)/3.);}`;
 const SPRITE_FS = `
 uniform sampler2D cT,rT;uniform float glassy,flesh,cols,frame,view,prev,mixv,mind,time,seed,grow,calm,hue,dim;uniform vec3 tint;uniform vec4 dye;varying vec2 vUv;uniform sampler2D lT;uniform float coated;uniform vec3 cf[6];uniform vec4 ct[6];
 ${STEP}
@@ -83,7 +87,7 @@ vec2 at(vec2 u,float v){u=clamp(u,vec2(.006,.004),vec2(.994,.996));return vec2((
 vec4 col4(vec2 u,float v,vec2 dx,vec2 dy,bool go){return go?textureGrad(wT,stepAt(u,v,frame),dx,dy):textureGrad(cT,at(u,v),dx,dy);}
 float glow4(vec2 u,float v,vec2 dx,vec2 dy,bool go){return go?textureGrad(wR,stepAt(u,v,frame),dx,dy).r:textureGrad(rT,at(u,v),dx,dy).r;}
 void main(){
-  bool go=walks>.5&&frame<11.5;vec2 tiles=go?vec2(12.,3.):vec2(cols,${ROWS}.),gx=dFdx(vUv)/tiles,gy=dFdy(vUv)/tiles;
+  bool go=walks>.5&&(frame<11.5||act.y>.5);vec2 tiles=go?act.y>.5?vec2(6.,4.*act.y):vec2(12.,3.):vec2(cols,${ROWS}.),gx=dFdx(vUv)/tiles,gy=dFdy(vUv)/tiles;
   float low=1.-mind, y=vUv.y, edge=grow*1.12;
   // tearing: a basic mind can't hold its picture still, and every view change glitches for a moment
   float beat=floor(time*mix(9.,14.,mind)), band=floor(y*22.), g=step(1.-(.09*low*low)*(1.-calm),hash2(vec2(band,beat+seed)));
@@ -118,7 +122,7 @@ void main(){
 }`;
 const SHADE_FS = `#include <packing>
 uniform sampler2D cT;uniform float cols,frame,view;varying vec2 vUv;${STEP}
-void main(){if(walks>.5&&frame<11.5){if(texture2D(wT,stepAt(vUv,view,frame)).a<.5)discard;gl_FragColor=packDepthToRGBA(gl_FragCoord.z);return;}vec2 u=clamp(vUv,vec2(.006,.004),vec2(.994,.996));if(texture2D(cT,vec2((mod(frame,cols)+u.x)/cols,1.-(view+1.-u.y)/${ROWS}.)).a<.5)discard;gl_FragColor=packDepthToRGBA(gl_FragCoord.z);}`;
+void main(){if(walks>.5&&(frame<11.5||act.y>.5)){if(texture2D(wT,stepAt(vUv,view,frame)).a<.5)discard;gl_FragColor=packDepthToRGBA(gl_FragCoord.z);return;}vec2 u=clamp(vUv,vec2(.006,.004),vec2(.994,.996));if(texture2D(cT,vec2((mod(frame,cols)+u.x)/cols,1.-(view+1.-u.y)/${ROWS}.)).a<.5)discard;gl_FragColor=packDepthToRGBA(gl_FragCoord.z);}`;
 const UV = `varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
 const SURF = `varying vec3 p,n,e;void main(){p=position;vec4 w=modelMatrix*vec4(position,1.);n=normalize(mat3(modelMatrix)*normal);e=w.xyz-cameraPosition;gl_Position=projectionMatrix*viewMatrix*w;}`;
 const BEAM_FS = `uniform float glassy,time,seed,grow,mind,calm;uniform vec3 tint;varying vec3 p,n,e;${NOISE}
@@ -166,6 +170,12 @@ export async function sheet(name, made) { // made: pictures drawn in this browse
 
 const map = ({m, w, h}) => { const t = new THREE.DataTexture(m, w, h, THREE.RedFormat); t.unpackAlignment = 1; t.needsUpdate = true; return t; }, blank = map({m: new Uint8Array(1), w: 1, h: 1});
 
+/* ---------- gestures on the graphics card: only the last few stay there ---------- */
+const shown = []; async function onStage(g) {
+  const s = g.stage ||= (async () => { const a = await G.stage(g), t = await sheet('', a); for (const c of [a.c, a.r]) c.width = c.height = 1; return {...t, parts: a.parts, views: a.views, big: a.big}; })().catch(e => { g.stage = null; throw e; }); const at = shown.indexOf(g); if (at >= 0) shown.splice(at, 1); shown.push(g);
+  for (const o of shown.slice(0, Math.max(0, shown.length - (phone ? 3 : 8)))) if (!(o.on > 0)) { shown.splice(shown.indexOf(o), 1); const was = o.stage; o.stage = null; was?.then(a => { a.c.dispose(); a.r.dispose(); a.parts?.map?.dispose(); }).catch(() => { }); } return s;
+}
+
 /* ---------- a person on a ball ---------- */
 const drop = a => { if (--a.uses) return; a.c.dispose(); a.r.dispose(); a.parts?.map?.dispose(); a.walk?.c.dispose(); a.walk?.r.dispose(); a.walk?.parts?.map?.dispose(); a.lost?.(); }; // pictures nobody wears any more leave the graphics card
 export class Person {
@@ -187,7 +197,7 @@ export class Person {
       const a = mesh(GEO.arm, pale, g, -.27); a.position.z = .55; a.rotation.x = .1;
       const w = mesh(GEO.wheel, rubber, g, -.44); w.position.z = .53;
     }
-    const U = this.u = {cT: {value: art.c}, rT: {value: art.r}, cols: {value: art.cols}, frame: {value: 0}, dim: {value: 1}, flesh: {value: 0}, hue: {value: look.hue || 0}, dye: {value: new THREE.Vector4(1, 1, 1, 0)}, lT: {value: blank}, wT: {value: art.walk?.c || blank}, wR: {value: art.walk?.r || blank}, wL: {value: blank}, walks: {value: art.walk ? 1 : 0}, right: {value: art.walk?.right ? 1 : 0}, coated: {value: 0}, cf: {value: Array.from({length: 6}, () => new V3())}, ct: {value: Array.from({length: 6}, () => new THREE.Vector4())}, view: {value: 0}, prev: {value: 0}, mixv: {value: 1}, mind: {value: mind}, time, seed: {value: i * .37 + .1}, grow: {value: 0}, calm: {value: +calm}, tint: {value: this.tint}, ratio};
+    const U = this.u = {cT: {value: art.c}, rT: {value: art.r}, cols: {value: art.cols}, frame: {value: 0}, dim: {value: 1}, flesh: {value: 0}, hue: {value: look.hue || 0}, dye: {value: new THREE.Vector4(1, 1, 1, 0)}, lT: {value: blank}, wT: {value: art.walk?.c || blank}, wR: {value: art.walk?.r || blank}, wL: {value: blank}, walks: {value: art.walk ? 1 : 0}, act: {value: new THREE.Vector2()}, right: {value: art.walk?.right ? 1 : 0}, coated: {value: 0}, cf: {value: Array.from({length: 6}, () => new V3())}, ct: {value: Array.from({length: 6}, () => new THREE.Vector4())}, view: {value: 0}, prev: {value: 0}, mixv: {value: 1}, mind: {value: mind}, time, seed: {value: i * .37 + .1}, grow: {value: 0}, calm: {value: +calm}, tint: {value: this.tint}, ratio};
     const sm = (vs, fs, o, extra = {}) => new THREE.ShaderMaterial({uniforms: {...U, glassy, ...extra}, vertexShader: vs, fragmentShader: fs, ...o});
     this.layers = [
       mesh(GEO.glass, sm(SURF, GLASS_FS, {...premult, side: THREE.BackSide}, {back: {value: 1}}), top, .05),
@@ -199,7 +209,13 @@ export class Person {
     if (look.dye) { const c = new THREE.Color(look.dye); U.dye.value.set(c.r, c.g, c.b, 1); } this.art = art; art.uses = (art.uses || 0) + 1; this.size(look.tall || 1);
     top.add(this.layers[4]); this.layers[4].frustumCulled = false;
   }
-  wear(coat, parts, drawn) { // new colors. parts: where everything is in the sheet, drawn: the colors it was drawn with
+  moves() { const g = G.acts.get(this.art.walk?.id); return g ? Object.keys(g).map(id => [id, g[id].label]) : []; } // the gestures they have. Only people from the character creator have any
+  act(id, secs = 5) { // play one. false when they don't have it, and then nothing changes. secs: how long those that go round and round last
+    const g = this.art.walk && G.acts.get(this.art.walk.id)?.[id]; if (!g || this.fainted) return false; if (this.acting?.id === id && (g.round || this.acting.t < .5)) { this.acting.secs = Math.max(this.acting.secs, this.acting.t + secs); return true; } const a = {id, g, t: 0, secs: g.round ? secs : G.SHOTS / 11.75, art: this.art, slow: id === 'sleep' ? .45 : 1, dozing: this.asleep > 0}; this.endAct(); this.acting = a; g.on = (g.on || 0) + 1;
+    onStage(g).then(s => { if (this.acting !== a || this.art !== a.art) return; const u = this.u; a.s = s; u.wT.value = s.c; u.wR.value = s.r; u.wL.value = s.parts && this.coat ? s.parts.map ||= map(s.parts) : blank; u.act.value.set(0, s.views); this.size(this.tall); }).catch(e => { console.info('No gesture:', e?.message); if (this.acting === a) this.endAct(); }); return true;
+  }
+  endAct() { const a = this.acting, w = this.art.walk, u = this.u; if (!a) return; this.acting = null; a.g.on--; u.act.value.set(0, 0); u.wT.value = w?.c || blank; u.wR.value = w?.r || blank; u.wL.value = this.coat && w?.parts ? w.parts.map ||= map(w.parts) : blank; this.size(this.tall); }
+  wear(coat, parts, drawn) { this.endAct(); this.coat = !!(coat && parts); // new colors. parts: where everything is in the sheet, drawn: the colors it was drawn with
     const u = this.u; u.coated.value = coat && parts ? 1 : 0; if (!u.coated.value) return; u.lT.value = parts.map ||= map(parts); const q = this.art.walk?.parts; if (q) u.wL.value = q.map ||= map(q); for (const k in PART) { const on = !!(coat[k] && drawn[k]); if (on) { u.cf.value[PART[k]].fromArray(hex(drawn[k])); u.ct.value[PART[k]].fromArray([...hex(coat[k]), 1]); } else u.ct.value[PART[k]].w = 0; }
   }
   simple(d) { // from far away the small parts can't be seen, so they aren't drawn. The gap between the two distances keeps it from flickering
@@ -207,7 +223,7 @@ export class Person {
   }
   zip = 1; // how much faster than usual their ball rolls
   polish(color) { if (this.shine === color) return; this.shine = color; this.ball.material.emissive.copy(color ? new THREE.Color(color) : this.tint); this.ball.material.emissiveIntensity = color ? 3.2 : 2.2; } // an upgraded ball glows in a color of its own
-  size(k) { this.tall = k; this.sprite.scale.set(k, k, 1); }
+  size(k) { this.tall = k; if (this.acting?.s) k *= this.acting.s.big; this.sprite.scale.set(k, k, 1); this.cast?.scale.set(k, k, 1); }
   warm(on) { // out of the glass: no ball, no capsule, no glow, and a shadow of their own
     if (!!on === !!this.u.flesh.value) return; this.u.flesh.value = on ? 1 : 0; this.ball.visible = this.base.visible = !on; this.layers.forEach((l, i) => { if (i !== 2) l.visible = !on; }); this.far = undefined; this.top.position.y = on ? .03 - BALL : DECK - BALL; this.growT = -.1;
     if (on) { const m = this.cast = new THREE.Mesh(GEO.sprite, new THREE.MeshBasicMaterial({colorWrite: false, depthWrite: false})); m.customDepthMaterial = new THREE.ShaderMaterial({uniforms: this.u, vertexShader: UV, fragmentShader: SHADE_FS, side: THREE.DoubleSide}); m.castShadow = true; m.scale.copy(this.sprite.scale); m.rotation.y = Math.atan2(SUN.x, SUN.z); this.top.add(m); } else if (this.cast) { this.top.remove(this.cast); this.cast.material.dispose(); this.cast.customDepthMaterial.dispose(); this.cast = null; }
@@ -221,7 +237,7 @@ export class Person {
   }
   play(on) { this.still = on; this.goal = null; this.sent = false; this.wait = 2; } // steered by the player, or wandering
   meet(at) { this.goal = this.trip = null; this.sent = false; this.wait = Math.max(this.wait, 1.5); this.facing = at; this.greeting = .5; } // stop for somebody who came close
-  greet() { this.facing = null; this.goal = this.trip = null; this.sent = false; this.wait = 6; this.greeting = 5; } // stop and turn to the camera
+  greet() { this.facing = null; this.goal = this.trip = null; this.sent = false; this.wait = 6; this.greeting = 5; this.act('wave'); } // stop and turn to the camera
   think(dt) { // plain wandering: pick a spot, roll there, pause
     if (this.goal) { const near = Math.hypot(this.goal.x - this.pos.x, this.goal.z - this.pos.z) < .35; if (this.stuck > .8) { const end = this.trip?.at(-1), way = end && !this.again ? walk.path(this.pos, end.x, end.z) : null; this.trip = null; if (way) { this.again = true; this.stuck = 0; this.trip = [...way, end]; this.goal = this.trip.shift(); return; } } /* pushed off course: look for the way once more */ else if (near && this.trip?.length) { this.goal = this.trip.shift(); return; }
       if (Math.hypot(this.goal.x - this.pos.x, this.goal.z - this.pos.z) < .35 || this.stuck > .8) { this.goal = null; this.sent = false; this.stuck = 0; this.wait = 2.5 + Math.random() * 5; } return; }
@@ -278,12 +294,14 @@ export class Person {
     if (speed > .15) { this.phase = (this.phase + Math.min(speed, run || this.hurry ? 4 : 2.4) * dt / 1.5 * WALK) % WALK; U.frame.value = Math.floor(this.phase / step) * step; }
     else { this.idle += dt * 1.6; const k = Math.floor(this.idle) % 6; U.frame.value = WALK + (k < 4 ? k : 6 - k); }
     if (U.cols.value === 1 && !this.art.walk) this.sprite.position.y = .045 + (calm ? 0 : Math.abs(Math.sin(this.phase / WALK * TAU)) * .035 * Math.min(1, speed)); // no walk pictures: bob along instead
+    if (this.asleep > 0 && !this.acting && speed < .1 && !this.goal) this.act('sleep', 9); const A = this.acting; if (A) { // walking off ends it, and so does waking up. A strike goes on while moving
+      if (!this.art.walk || this.fainted || speed > .6 && A.id !== 'strike' && A.id !== 'slam' || A.id === 'sleep' && A.dozing && !this.asleep) this.endAct(); else if (A.s) { A.t += dt; if (A.t > A.secs) this.endAct(); else { const k = Math.floor(A.t * 11.75 * A.slow); U.act.value.x = calm ? A.g.round ? 0 : 11 : Math.floor(k % G.SHOTS / step) * step; } } }
     U.mind.value = this.mind; this.growT += dt; const g = clamp(this.growT / 2.2, 0, 1); U.grow.value = g >= 1 ? 1 : g * g * (3 - 2 * g) * .999;
   }
   change(art, coat) { // another figure for the same person, right where they are
-    const u = this.u, w = art.walk, was = this.art; art.uses = (art.uses || 0) + 1; this.art = art; u.cT.value = art.c; u.rT.value = art.r; u.cols.value = art.cols; u.frame.value = 0; u.wT.value = w?.c || blank; u.wR.value = w?.r || blank; u.lT.value = u.wL.value = blank; u.walks.value = w ? 1 : 0; u.right.value = w?.right ? 1 : 0; this.wear(coat, art.parts, art.drawn); drop(was);
+    this.endAct();    const u = this.u, w = art.walk, was = this.art; art.uses = (art.uses || 0) + 1; this.art = art; u.cT.value = art.c; u.rT.value = art.r; u.cols.value = art.cols; u.frame.value = 0; u.wT.value = w?.c || blank; u.wR.value = w?.r || blank; u.lT.value = u.wL.value = blank; u.walks.value = w ? 1 : 0; u.right.value = w?.right ? 1 : 0; this.wear(coat, art.parts, art.drawn); drop(was);
   }
-  gone() { scene.remove(this.root); this.cast?.customDepthMaterial.dispose(); drop(this.art); this.root.traverse(o => { if (o.isMesh || o.isPoints) { if (o.material.uniforms || o.material.type === 'MeshBasicMaterial') o.material.dispose(); } }); this.ball.material.dispose(); people.splice(people.indexOf(this), 1); for (const l of [this.box, this.label]) l?.remove(); }
+  gone() { this.endAct(); scene.remove(this.root); this.cast?.customDepthMaterial.dispose(); drop(this.art); this.root.traverse(o => { if (o.isMesh || o.isPoints) { if (o.material.uniforms || o.material.type === 'MeshBasicMaterial') o.material.dispose(); } }); this.ball.material.dispose(); { const i = people.indexOf(this); if (i >= 0) people.splice(i, 1); } /* woodelves aren't on the list */ for (const l of [this.box, this.label]) l?.remove(); }
   face() { // choose which drawing to show from where the camera stands
     const yaw = Math.atan2(camera.position.x - this.pos.x, camera.position.z - this.pos.z); this.sprite.rotation.y = yaw;
     const size = TAU / ROWS, rel = wrap(yaw - this.heading) / size, now = this.view;

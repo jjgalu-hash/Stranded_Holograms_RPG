@@ -1,6 +1,8 @@
 CHARACTER CREATOR FOR BIGBANGBUILDER
 
-It makes a person who walks toward you, away from you and to the side, using ComfyUI.
+It makes people, enemies and bosses who walk and gesture, and single things, using ComfyUI.
+
+UPDATING: unpack over your old folder and let it replace files. Your folders characters and my-workflows stay as they are.
 
 
 START
@@ -26,12 +28,40 @@ MAKE A CHARACTER
 4. For flowing hair, flames or a cape, say so under "What should flow?", and pick Shizuka's walk, because her own long
    hair blows in it. For a long braid or ponytail, pick the walk with the swinging braid. Still too stiff? Tick "Follow the walk more loosely".
 5. "Open a saved character" at the top brings one back, so you can redo only the walks. Saving makes a new folder.
+   "Use a video" under a walk takes one that ComfyUI has made already (ComfyUI's folder output), on flat green.
 6. Give a name and save. Everything goes into the folder "characters":
      Rosa.png           five views, ready for the island: Create a character, or "Add many at once"
      walk-*.mp4         the three walks on green
      views              the five pictures one by one
      recipe.json        what was asked, so you can look it up later
    For a child on the island, put the parents in the name: Rosa (Kira + Steven)
+
+7. "What are you making?" also offers enemies, bosses and things. A thing is one picture, saved in the folder "things",
+   on green and also cut out with a clear background. Enemies and bosses need two legs, because they copy a person's walk.
+
+
+ANIMATE EVERYBODY WHO IS IN THE GAME ALREADY
+Press "Animate everybody" in the box at the top. It makes six gestures for each of the 23 people in the folder
+"game people", and saves each film at once in the folder "finished gestures". You can leave it alone for hours: keep the
+page, ComfyUI and this program open, and stop the computer from going to sleep. Stop it whenever you like. The button
+goes on where it was. Click a name to look at somebody and redo a film.
+To put them in the game, make a zip of the folder "finished gestures" and send it in the chat.
+
+
+WITH THE DOWNLOADED GAME (optional)
+Unzip CharacterCreator.zip into the game's folder, so that the folder CharacterCreator sits next to start.mjs. Then
+"Create a character", "Add many at once" can start this program and bring in the people you saved here, without zips.
+It needs the newest download of the game. Enemies, bosses and things stay here for now.
+
+
+GESTURES
+Wave, sword strike, sleep, cheer, yell, cry and slam. They need a finished or opened character, and Wan Animate 2.
+1. Open a saved character at the top, or finish a new one.
+2. Press "Make" under a gesture, or "Make all that are missing". Each is one video, about as long as one walk takes.
+3. The strike first draws the weapon into the hand. Type another weapon if you like, such as "a flaming axe".
+4. Press Save. New gestures join the character's own folder, as gesture-wave-front.mp4 and so on.
+Your own movement: give it a name and choose a video of about 2 seconds, with one person from head to shoes, filmed
+upright with the camera still.
 
 
 YOUR OWN WORKFLOWS
