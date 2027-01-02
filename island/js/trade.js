@@ -10,7 +10,7 @@ const ORDER = ['farmer', 'cook', 'forester', 'shopkeeper', 'carpenter', 'builder
 const LIKES = {farmer: /pebble|crop|garden|bread|patient|early|animal|chicken|earth/i, cook: /bak|cook|food|bread|hungry|toast|soup/i, forester: /tree|pine|wood|quiet|strong|map/i, shopkeeper: /talk|stor|count|list|joke|pun|chat|coin/i, carpenter: /careful|precise|build|corner|craft|tidy/i, builder: /tower|build|cube|corner|home|strong/i};
 const own = (o, k) => o && typeof o === 'object' && Object.hasOwn(o, k) ? o[k] : undefined, num = (v, lo, hi, or) => typeof v === 'number' && Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : or, whole = (v, hi, or = 0) => Math.floor(num(v, 0, hi, or));
 export const TREES = 22, FIELDS = 12, NESTS = 5;
-export const fresh = () => ({open: false, rule: null, t: 0, chest: 260, coins: {}, job: {}, kept: {}, was: {}, hunger: {}, stock: {wood: 8, crops: 8, eggs: 2, meals: 8, tools: 1, furniture: 1, beer: 0}, bag: {coins: 10, wood: 0, crops: 0, eggs: 0, meals: 0, tools: 0, furniture: 0, beer: 0}, trees: Array(TREES).fill(-9999), fields: Array.from({length: FIELDS}, (_, i) => -i * 40), nests: Array.from({length: NESTS}, (_, i) => -i * 40), did: {}});
+export const fresh = () => ({open: false, rule: null, t: 0, chest: 260, coins: {}, job: {}, kept: {}, was: {}, hunger: {}, stock: {wood: 8, crops: 8, eggs: 2, meals: 8, tools: 1, furniture: 1, beer: 0}, bag: {coins: 10, wood: 0, crops: 0, eggs: 0, meals: 0, tools: 0, furniture: 0, beer: 0}, trees: Array(TREES).fill(-9999), fields: Array.from({length: FIELDS}, (_, i) => -i * 40), nests: Array.from({length: NESTS}, (_, i) => -i * 40), rare: Array(NESTS).fill(null), due: {silver: wait7('silver'), golden: wait7('golden')}, did: {}});
 
 // t.rule is the mayor's promise (see mayor.js): meals, pay, green, rest or party
 export const perks = {lamps: false, greenhouse: false}; // village projects that stand, see works.js
@@ -48,7 +48,7 @@ export function task(t, n, busy) {
   const s = t.stock, j = t.job[n], first = (len, ok, k) => { for (let i = 0, a = Math.floor(pick(n, k) * len); i < len; i++) { const q = (a + i) % len; if (ok(q) && !busy.has(k + q)) return q; } return -1; };
   const chop = () => { const i = s.wood < 40 ? first(TREES, i => treeAt(t, i) >= 1, 'chop') : -1; return i < 0 ? null : {do: 'chop', i, secs: 9}; };
   if (j === 'forester') return chop();
-  if (j === 'farmer') { let i = s.crops < 8 * folk(t) ? first(FIELDS, i => fieldAt(t, i) >= 1, 'pick') : -1; if (i >= 0) return {do: 'pick', i, secs: 7}; /* an armful of vegetables before one egg */ i = s.eggs < 14 ? first(NESTS, i => laid(t, i) && !(eggOf(i, t.nests[i]) && t.t - t.nests[i] < LAY + 480), 'egg') : -1; if (i >= 0) return {do: 'egg', i, secs: 3}; i = s.crops < 40 * folk(t) ? first(FIELDS, i => fieldAt(t, i) >= 1, 'pick') : -1; return i < 0 ? null : {do: 'pick', i, secs: 7}; }
+  if (j === 'farmer') { let i = s.crops < 8 * folk(t) ? first(FIELDS, i => fieldAt(t, i) >= 1, 'pick') : -1; if (i >= 0) return {do: 'pick', i, secs: 7}; /* an armful of vegetables before one egg */ i = s.eggs < 14 ? first(NESTS, i => laid(t, i) && !kept7(t, i), 'egg') : -1; if (i >= 0) return {do: 'egg', i, secs: 3}; i = s.crops < 40 * folk(t) ? first(FIELDS, i => fieldAt(t, i) >= 1, 'pick') : -1; return i < 0 ? null : {do: 'pick', i, secs: 7}; }
   if (j === 'cook') return s.meals < 24 * folk(t) && s.crops + s.eggs >= 2 ? {do: 'cook', i: 0, secs: 10} : null;
   if (j === 'carpenter') return s.tools < 3 && s.wood >= 2 && !(s.furniture < 1 && s.tools > 0) ? {do: 'tool', i: 0, secs: 11} : s.furniture < 6 && s.wood >= 4 ? {do: 'chair', i: 0, secs: 14} : null;
   if (j === 'shopkeeper') return {do: 'mind', i: 0, secs: 22};
@@ -61,7 +61,7 @@ export function finish(t, n, k) { // the work is done: goods go to the town, coi
   const s = t.stock;
   if (k.do === 'chop') { if (treeAt(t, k.i) < 1) return false; t.trees[k.i] = t.t; s.wood += s.tools > 0 ? 5 : 3; }
   else if (k.do === 'pick') { if (fieldAt(t, k.i) < 1) return false; t.fields[k.i] = t.t; s.crops += Math.round((s.tools > 1 ? 4 : 3) * folk(t)); }
-  else if (k.do === 'egg') { if (!laid(t, k.i)) return false; t.nests[k.i] = t.t; s.eggs++; }
+  else if (k.do === 'egg') { if (!laid(t, k.i)) return false; emptied(t, k.i); s.eggs++; }
   else if (k.do === 'cook') { if (s.crops + s.eggs < 2) return false; const e = Math.min(1, s.eggs, 1); const c = Math.min(s.crops, 2 - e); s.crops -= c; s.eggs -= 2 - c; s.meals += Math.round((t.rule === 'meals' ? 6 : 4) * folk(t)); }
   else if (k.do === 'tool') { if (s.wood < 2) return false; s.wood -= 2; s.tools++; } else if (k.do === 'chair') { if (s.wood < 4) return false; s.wood -= 4; s.furniture++; }
   if ((k.do === 'chop' || k.do === 'pick') && s.tools > 0 && Math.floor(t.t) % 9 === 0) s.tools--; // tools wear out
@@ -79,14 +79,23 @@ function boat(t) { // once a day the evening boat buys what nobody here needs. T
   let sum = 0; for (const g in t.stock) { const n = Math.min(14, Math.floor(t.stock[g] - GOODS[g][2] * FULL * (g === 'meals' || g === 'crops' ? folk(t) : 1))); if (n > 0 && t.chest + sum < RICH) { t.stock[g] -= n; sum += Math.ceil(n * GOODS[g][1] * .6); } } t.chest += sum; return sum;
 }
 export const buys = (t, g) => t.chest - offer(t, g) >= WAGES; // the store only spends what the villagers' pay can spare
-export function tick(t, dt, adults) { const day = Math.floor(t.t / DAY); t.t += dt; if (Math.floor(t.t / DAY) > day) boat(t); t.folk = adults.length; for (const n of adults) t.hunger[n] = Math.min(2.5, (t.hunger[n] || 0) + dt / DAY); }
+/* Silver and golden eggs run on a clock of their own, counted in play time. They used to depend on how often somebody emptied a nest, and with a full pantry nobody did, so golden ones all but stopped.
+   A golden one waits in the nest until the player takes it. A silver one waits eight minutes, then a farmer may have it. */
+export const RARE = {silver: [1200, 3000], golden: [7200, 14400]}; // seconds of play until the next one: silver 20 to 50 minutes, golden 2 to 4 hours
+const wait7 = (k, r = Math.random) => RARE[k][0] + r() * (RARE[k][1] - RARE[k][0]);
+const kept7 = (t, i) => { const e = eggOf(t, i); return e === 'golden' || e === 'silver' && t.t - t.nests[i] < LAY + 480; };
+function emptied(t, i) { const e = t.rare[i]; t.nests[i] = t.t; t.rare[i] = null; if (e) t.due[e] = t.t + wait7(e); } // the clock starts again once it's taken, so they never pile up
+function special(t) {
+  for (const k of ['golden', 'silver']) { if (t.t < t.due[k] || t.rare.includes(k)) continue; const free = t.nests.map((v, i) => i).filter(i => !t.rare[i]), i = free.find(i => !laid(t, i)) ?? free.sort((a, b) => t.nests[a] - t.nests[b])[0]; if (i === undefined) continue; if (laid(t, i)) t.nests[i] = t.t; t.rare[i] = k; } // a hen with an old plain egg lays again
+}
+export function tick(t, dt, adults) { const day = Math.floor(t.t / DAY); t.t += dt; if (Math.floor(t.t / DAY) > day) boat(t); special(t); t.folk = adults.length; for (const n of adults) t.hunger[n] = Math.min(2.5, (t.hunger[n] || 0) + dt / DAY); }
 export function leave(t, n) { t.chest += t.coins[n] || 0; for (const k of ['coins', 'job', 'kept', 'was', 'hunger']) delete t[k][n]; }
 
 /* ---------- what the player does ---------- */
 export function gather(t, k, i) { // chop, pick or egg, into the player's own bag
   if (k === 'chop') { if (treeAt(t, i) < 1) return null; t.trees[i] = t.t; const n = t.bag.tools ? 5 : 3; t.bag.wood += n; return ['wood', n]; }
   if (k === 'pick') { if (fieldAt(t, i) < 1) return null; t.fields[i] = t.t; const n = t.bag.tools ? 4 : 3; t.bag.crops += n; return ['crops', n]; }
-  if (!laid(t, i)) return null; t.nests[i] = t.t; t.bag.eggs++; return ['eggs', 1];
+  if (!laid(t, i)) return null; emptied(t, i); t.bag.eggs++; return ['eggs', 1];
 }
 export const RECIPES = [{id: 'tools', name: 'Tools', at: 'workshop', needs: {wood: 2}, about: 'One in your bag means more from every tree and field'}, {id: 'furniture', name: 'Furniture', at: 'workshop', needs: {wood: 4}, about: 'For rooms on the ship, or to sell'}, {id: 'meals', name: 'A meal', at: 'kitchen', needs: {crops: 2}, about: 'Sell it, or give it to somebody'}, {id: 'omelet', name: 'An omelet', at: 'kitchen', needs: {eggs: 2}, about: 'Also counts as a meal'}, {id: 'beer', name: 'Three beers', at: 'kitchen', needs: {crops: 3, wood: 1}, gives: 3, about: 'For a round in the ship’s Cafeteria. Grown-ups only', secret: true},
   ...[['sign', 'Home sign', 3, 'Put it next to the door of a building you made, and people can live there'], ['bed', 'Single bed', 5], ['double', 'Double bed', 8], ['table', 'Table and stools', 6], ['sofa', 'Sofa', 6], ['shelf', 'Shelf', 7]].map(([id, name, wood, about]) => ({id, name, at: 'workshop', needs: {wood}, piece: name, about: about || 'Goes in your 3D Library, to place as often as you like'}))];
@@ -100,5 +109,5 @@ export function clean(o, names) {
   const t = fresh(); if (!o || typeof o !== 'object') return t; t.open = own(o, 'open') === true; t.t = num(own(o, 't'), 0, 1e9, 0); t.chest = whole(own(o, 'chest'), 1e5, 260);
   for (const n of names) { t.coins[n] = whole(own(own(o, 'coins'), n), 1e5); const j = own(own(o, 'job'), n); if (typeof j === 'string' && Object.hasOwn(JOBS, j)) { t.job[n] = j; if (own(own(o, 'kept'), n) === true) t.kept[n] = true; else { const w = own(own(o, 'was'), n); if (typeof w === 'string' && Object.hasOwn(JOBS, w)) t.was[n] = w; } } t.hunger[n] = num(own(own(o, 'hunger'), n), 0, 2.5, 0); }
   for (const g in t.stock) t.stock[g] = whole(own(own(o, 'stock'), g), 9999, t.stock[g]); for (const g in t.bag) t.bag[g] = whole(own(own(o, 'bag'), g), 99999, t.bag[g]);
-  for (const k of ['trees', 'fields', 'nests']) t[k] = t[k].map((v, i) => num(own(own(o, k), i), -9999, t.t, v)); for (const k of ['chop', 'pick', 'craft', 'sell']) if (own(own(o, 'did'), k) === true) t.did[k] = true; return t;
+  for (const k of ['trees', 'fields', 'nests']) t[k] = t[k].map((v, i) => num(own(own(o, k), i), -9999, t.t, v)); t.rare = t.rare.map((_, i) => ['silver', 'golden'].find(k => own(own(o, 'rare'), i) === k) || null); for (const k in RARE) t.due[k] = num(own(own(o, 'due'), k), 0, t.t + RARE[k][1], t.t + (t.t > 3600 ? .15 : 1) * wait7(k)); /* an island from before this clock has waited long enough */ for (const k of ['chop', 'pick', 'craft', 'sell']) if (own(own(o, 'did'), k) === true) t.did[k] = true; return t;
 }

@@ -61,7 +61,7 @@ export const luck = {tree: .08, crop: .08}; // how often a tree or a field has s
 export function take(f, id) { const first = !own(f.seen, id); f.have[id] = (own(f.have, id) || 0) + 1; f.seen[id] = true; return first; }
 export function lose(f, id) { if (!(own(f.have, id) > 0)) return false; if (!--f.have[id]) delete f.have[id]; return true; }
 const hash = s => { let h = 77; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h ^= h >>> 15; h = Math.imul(h, 2246822519); h ^= h >>> 13; return (h >>> 0) % 10000 / 10000; };
-export const eggOf = (i, since) => { const h = hash(i + ':' + Math.floor(since)); return since <= 0 ? null : h < .0012 ? 'golden' : h < .021 ? 'silver' : null; }; // five nests lay about 110 eggs an hour: silver about twice an hour, golden about once in 8 hours. which egg a hen is laying this time
+export const eggOf = (t, i) => t.rare[i] || null; // silver or golden, decided in trade.js when the hen sits down
 export const adores = (n, id) => hash(n + '/' + id) < .22; // everybody has a few things they're mad about
 export const delight = (n, id) => ({1: 8, 2: 14, 3: 24, 4: 40})[FINDS[id][1]] * (adores(n, id) ? 1.6 : 1); // how much a present is liked
 export function clean(o) { // from the save, with nothing taken on trust
