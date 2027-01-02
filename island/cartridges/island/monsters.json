@@ -1,0 +1,6 @@
+{
+ "format": "bigbangbuilder-monsters",
+ "version": 1,
+ "about": "Monsters from the character creator. figure: the name of their files in art/. as: the glitches they stand for, with all their numbers (stalker: quick, close up. thorn: shoots from afar. antler: big and strong. lump, shard, flicker, or a boss of the ruin: warden, choir, horned). where: forest or ruin. tall: 1 is as tall as a person.",
+ "monsters": []
+}

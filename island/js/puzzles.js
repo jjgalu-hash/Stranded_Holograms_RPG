@@ -6,7 +6,7 @@ export const W = 3, H = 2, SIZE = W * H, SWAP = 3, MANY = 99; // the shape of a 
 export const SETS = {
   ring: {name: 'Tide ring', makes: 'ring', does: 'Makes a rare ring, and you pick what it does', look: ['ring', '#1c5f6b', '#ffb27a']},
   necklace: {name: 'Sun necklace', makes: 'amulet', does: 'Makes a rare amulet, and you pick what it does', look: ['amber', '#5a3a6e', '#ffd36b']},
-  lantern: {name: 'Glint lantern', does: 'Every glint on the island sends up a beam of light, so you see it from far away', look: ['lamp', '#17405a', '#8fe0c0']},
+  lantern: {name: 'Glint lantern', does: 'Every glint on the island glows a little wider, so it’s easier to spot', look: ['lamp', '#17405a', '#8fe0c0']},
   kettle: {name: 'Bottomless kettle', does: 'Your group recovers its health much faster between fights', look: ['bell', '#6b3030', '#ffc48a']},
   magnet: {name: 'Junk magnet', does: 'Glitches drop finds, rings and amulets more often', look: ['gear', '#2f4a2f', '#cfe07a']},
 };

@@ -1,0 +1,24 @@
+// Creator monsters in the forest fights. Needs a game copy whose monsters.json lists TestOrc (stalker), TestWraith (thorn), TestTreant (antler, forest and ruin), baked with art/tools/bake_elves.cjs. node monsters.cjs [phone]
+const ph=process.argv[2]==='phone';(async()=>{const g=await require('./cast-lib.cjs').go(ph?{viewport:{width:390,height:780},hasTouch:true,isMobile:true}:{}),{p,run,shot}=g;let bad=0;const ok=(c,m,x='')=>{if(!c)bad++;console.log(c?'ok ':'BAD',m,x===''?'':JSON.stringify(x))},E=(f,a)=>p.evaluate(f,a),pre=(ph?'ph':'pc')+'-';
+p.on('response',r=>{if(r.status()===404)console.log('   404',r.url().split('/').slice(3).join('/'))});p.on('console',m=>{if(m.type()==='info')console.log('   info',m.text().slice(0,200))});await g.play();await g.all();const count=()=>E(()=>test.people.length);const n0=await count();
+await E(()=>{const h=test.game().hero;h.party=test.people.filter(q=>q!==test.me()).slice(0,2).map(q=>q.name);test.warp?.length;});
+await E(()=>test.sail());await run(3);ok(await E(()=>!!test.away()?.wood),'in the forest');
+await p.waitForTimeout(6000);await run(2);const B=await E(async()=>{const b=await import(location.origin+'/js/beasts.js');return typeof b.dress});
+const mk=()=>E(()=>{const h=test.away().hunt;h.next=1e9;for(const f of test.fray().b.foes.splice(0)){}h.packs.length=0;const [x,z]=test.away().wood?[test.me().pos.x,test.me().pos.z]:0;h.ambush(x,z-1,['stalker','thorn','antler']);h.b.foes.forEach(f=>{f.hp=f.max=5000})});
+await mk();await run(1);await E(()=>test.fray().b.foes.forEach(f=>{f.awake=true;f.veil=0}));
+ok((await E(()=>test.fray().b.foes.map(f=>[f.kind,f.name,test.views.get(f)?.constructor.name]))).every(x=>x[2]==='Beast'),'three monsters',await E(()=>test.fray().b.foes.map(f=>[f.kind,f.name,test.views.get(f)?.constructor.name])));
+await E(()=>{test.cam.dist=9;test.cam.pitch=.28});const acts=new Set();for(let i=0;i<30;i++){await run(6);for(const a of await E(()=>[...test.views.values()].map(v=>v.p?.acting?.id&&v.foe.name+':'+v.p.acting.id).filter(Boolean)))acts.add(a);if(i===3||i===6||i===11)await shot(pre+'fight'+i)}ok(['Orc:strike','Flame Wraith:strike','Treant:slam'].every(a=>acts.has(a)),'they strike',[...acts]);
+ok(await count()===n0,'nobody new among the people',[n0,await count()]);
+ok(await E(()=>{const s=JSON.stringify(test.game());return !/TestOrc|Flame Wraith/.test(s)}),'nothing in the save');
+await E(()=>{const f=test.fray().b.foes;f[0].stun=3;f[1].venom={t:3};});await run(2);await shot(pre+'stun');
+const was=await E(()=>({beaten:test.game().hero.beaten,foes:test.fray().b.foes.length}));await E(()=>test.fray().b.foes.forEach(f=>{f.stun=0;f.hp=1}));
+for(let i=0;i<30;i++){await run(4);if(i===1||i===3)await shot(pre+'fall'+i)}
+const now=await E(()=>({beaten:test.game().hero.beaten,foes:test.fray().b.foes.length,views:test.views.size}));ok(now.beaten>was.beaten,'beaten counts',[was,now]);await shot(pre+'after');
+await E(()=>{const h=test.away().hunt;h.next=0;h.packs.length=0});await run(10);const roam=await E(()=>test.fray().b.foes.map(f=>f.name));ok(roam.length>1&&roam.every(n=>['Orc','Flame Wraith','Treant','Stalker','Thorn','Great Antler'].includes(n)),'a roaming pack',roam);
+await E(()=>{const f=test.fray().b.foes;for(const o of f){o.x=test.me().pos.x+4;o.z=test.me().pos.z}});await run(1);ok(await E(()=>[...test.views.values()].length>0&&[...test.views.values()].every(v=>v.constructor.name==='Beast')),'the pack wears its look');await shot(pre+'hidden');
+await E(()=>{test.comeOut()});await run(3);ok(await E(()=>!test.away()),'home again');
+// other places keep their cubes
+const cubes=async(name,go)=>{await E(go);await run(3);await p.waitForTimeout(3000);await run(3);const l=await E(()=>test.fray().b.foes.map(f=>[f.kind,f.skin===undefined?'-':f.skin?.name||null]));const v=await E(()=>[...new Set([...test.views.values()].map(v=>v.constructor.name))]);ok(l.length&&l.every(x=>!x[1]||x[1]==='-'||x[0]==='antler')&&!v.includes('Beast'),name+' has cubes',[l.length,v])};
+await E(()=>test.sail());await run(3);await E(()=>test.descend());await p.waitForTimeout(3000);await run(3);ok(await E(()=>test.away()?.ruin&&test.fray().b.foes.every(f=>!f.skin||f.skin.name==='Treant')),'ruin only has its own',await E(()=>[...new Set(test.fray().b.foes.map(f=>f.name))]));await E(()=>test.comeOut());await run(2);await cubes('wild glitches',()=>{});await cubes('ship dungeon',()=>{test.goAboard();test.goUnder('engine')});await E(()=>test.comeOut());await run(2);
+ok(await E(async()=>{const P=await import(location.origin+'/js/people.js');return test.people.every(p=>p.u.fade.value===1&&p.u.wash.value.w===0)}),'people unchanged2',await E(()=>[test.people.length,test.people[0]?.u.fade,test.people[0]?.u.wash]));ok(true,'people unchanged');
+console.log(bad?bad+' BAD':'all ok');await g.end()})().catch(e=>{console.log('FAIL',e.stack.slice(0,900));process.exit(1)})

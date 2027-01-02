@@ -68,7 +68,7 @@ vec2 stepAt(vec2 u,float v,float f){u=clamp(u,vec2(.012,.006),vec2(.988,.994));f
 if(act.y>.5){if(act.y<1.5)r=0.;if(r==1.&&abs(step(4.,v)-right)>.5)u.x=1.-u.x;return vec2((mod(act.x,6.)+u.x)/6.,1.-(r*4.+floor(act.x/6.)+1.-u.y)/(4.*act.y));}
 if(r==1.&&abs(step(4.,v)-right)>.5){u.x=1.-u.x;f=mod(f+6.,12.);}return vec2((f+u.x)/12.,1.-(r+1.-u.y)/3.);}`;
 const SPRITE_FS = `
-uniform sampler2D cT,rT;uniform float glassy,flesh,cols,frame,view,prev,mixv,mind,time,seed,grow,calm,hue,dim;uniform vec3 tint;uniform vec4 dye;varying vec2 vUv;uniform sampler2D lT;uniform float coated;uniform vec3 cf[6];uniform vec4 ct[6];
+uniform sampler2D cT,rT;uniform float glassy,flesh,cols,frame,view,prev,mixv,mind,time,seed,grow,calm,hue,dim;uniform vec3 tint;uniform vec4 dye,wash;uniform float fade;varying vec2 vUv;uniform sampler2D lT;uniform float coated;uniform vec3 cf[6];uniform vec4 ct[6];
 ${STEP}
 ${NOISE}
 // a variation on somebody: other colors for clothes and lights, while skin and brown hair keep theirs
@@ -100,7 +100,7 @@ void main(){
   vec4 c=col4(q,view,gx,gy,go);float r=glow4(q,view,gx,gy,go);
   float seen=view;if(mixv<1.){float k=step(hash2(vec2(floor(y*60.),seed)),mixv);seen=mix(prev,view,k);c=mix(col4(q,prev,gx,gy,go),c,k);r=mix(glow4(q,prev,gx,gy,go),r,k);}
   if(coated>.5){if(c.a>.01)c.rgb=coat(c.rgb/c.a,go?stepAt(q,seen,frame):at(q,seen),gx,gy,go)*c.a;}else c.rgb=other(c.rgb,vUv.y,c.a);
-  if(flesh>.5){float k=smoothstep(edge+.002,edge-.03,y);gl_FragColor=vec4(c.rgb*1.2*dim*k,c.a*k);return;} // no light needed: somebody who is really there
+  if(flesh>.5){float k=smoothstep(edge+.002,edge-.03,y);vec3 q=mix(c.rgb*1.2*dim,wash.rgb*c.a,wash.a);gl_FragColor=vec4(q*k*fade,c.a*k*fade);return;} // no light needed: somebody who is really there
   float a=c.a, l=dot(c.rgb,vec3(.3,.59,.11));
   vec3 mono=tint*(.1+1.5*sqrt(max(l,0.)))*a, full=c.rgb*1.5+tint*a*.03;
   vec3 col=mix(mono,full,smoothstep(.25,.85,mind));
@@ -177,7 +177,7 @@ const shown = []; async function onStage(g) {
 }
 
 /* ---------- a person on a ball ---------- */
-const drop = a => { if (--a.uses) return; a.c.dispose(); a.r.dispose(); a.parts?.map?.dispose(); a.walk?.c.dispose(); a.walk?.r.dispose(); a.walk?.parts?.map?.dispose(); a.lost?.(); }; // pictures nobody wears any more leave the graphics card
+export const drop = a => { if (--a.uses) return; a.c.dispose(); a.r.dispose(); a.parts?.map?.dispose(); a.walk?.c.dispose(); a.walk?.r.dispose(); a.walk?.parts?.map?.dispose(); a.lost?.(); }; // pictures nobody wears any more leave the graphics card
 export class Person {
   constructor(i, name, art, tint, mind, x, z, heading, look = {}) { // look: {hue, dye, tall}
     Object.assign(this, {i, name, mind, heading, phase: Math.random() * 12, idle: 0, view: 0, wait: 0, goal: null, growT: -.4 - i * .35});
@@ -197,7 +197,7 @@ export class Person {
       const a = mesh(GEO.arm, pale, g, -.27); a.position.z = .55; a.rotation.x = .1;
       const w = mesh(GEO.wheel, rubber, g, -.44); w.position.z = .53;
     }
-    const U = this.u = {cT: {value: art.c}, rT: {value: art.r}, cols: {value: art.cols}, frame: {value: 0}, dim: {value: 1}, flesh: {value: 0}, hue: {value: look.hue || 0}, dye: {value: new THREE.Vector4(1, 1, 1, 0)}, lT: {value: blank}, wT: {value: art.walk?.c || blank}, wR: {value: art.walk?.r || blank}, wL: {value: blank}, walks: {value: art.walk ? 1 : 0}, act: {value: new THREE.Vector2()}, right: {value: art.walk?.right ? 1 : 0}, coated: {value: 0}, cf: {value: Array.from({length: 6}, () => new V3())}, ct: {value: Array.from({length: 6}, () => new THREE.Vector4())}, view: {value: 0}, prev: {value: 0}, mixv: {value: 1}, mind: {value: mind}, time, seed: {value: i * .37 + .1}, grow: {value: 0}, calm: {value: +calm}, tint: {value: this.tint}, ratio};
+    const U = this.u = {cT: {value: art.c}, rT: {value: art.r}, cols: {value: art.cols}, frame: {value: 0}, dim: {value: 1}, fade: {value: 1}, wash: {value: new THREE.Vector4(0, 0, 0, 0)}, flesh: {value: 0}, hue: {value: look.hue || 0}, dye: {value: new THREE.Vector4(1, 1, 1, 0)}, lT: {value: blank}, wT: {value: art.walk?.c || blank}, wR: {value: art.walk?.r || blank}, wL: {value: blank}, walks: {value: art.walk ? 1 : 0}, act: {value: new THREE.Vector2()}, right: {value: art.walk?.right ? 1 : 0}, coated: {value: 0}, cf: {value: Array.from({length: 6}, () => new V3())}, ct: {value: Array.from({length: 6}, () => new THREE.Vector4())}, view: {value: 0}, prev: {value: 0}, mixv: {value: 1}, mind: {value: mind}, time, seed: {value: i * .37 + .1}, grow: {value: 0}, calm: {value: +calm}, tint: {value: this.tint}, ratio};
     const sm = (vs, fs, o, extra = {}) => new THREE.ShaderMaterial({uniforms: {...U, glassy, ...extra}, vertexShader: vs, fragmentShader: fs, ...o});
     this.layers = [
       mesh(GEO.glass, sm(SURF, GLASS_FS, {...premult, side: THREE.BackSide}, {back: {value: 1}}), top, .05),
@@ -289,9 +289,11 @@ export class Person {
     const sway = calm ? 0 : .012; const bow = creep && speed > .2 ? .15 / speed : run && speed > 4.5 ? .07 / speed : 0; this.lean.lerp(new V3(this.vel.x * bow + acc.x * .055 + Math.sin(time.value * 1.7 + this.i) * sway, 0, this.vel.z * bow + acc.z * .055 + Math.cos(time.value * 1.3 + this.i * 2) * sway), 1 - Math.exp(-dt * 6));
     this.root.position.copy(this.pos); this.body.rotation.set(clamp(this.lean.z, -.2, .2), 0, clamp(-this.lean.x, -.2, .2)); this.base.rotation.y = this.heading;
     if (this.fainted || this.flop) { this.flop = clamp((this.flop || 0) + dt * (this.fainted ? 3 : -3), 0, 1); const e = this.flop * this.flop * (3 - 2 * this.flop), f = this.u.flesh.value; this.body.quaternion.setFromAxisAngle(new V3(camera.position.x - this.pos.x, 0, camera.position.z - this.pos.z).normalize(), e * 1.45); this.body.position.y = BALL + e * (f ? .22 - BALL : .25); } // unconscious: lying down, whichever way the camera looks
-    // legs keep pace with the ball; a basic mind drops animation frames
+    this.pose(dt, speed, run || this.hurry);
+  }
+  pose(dt, speed, quick) { // legs keep pace with the ball; a basic mind drops animation frames
     this.mind += (this.want - this.mind) * (1 - Math.exp(-dt * 6)); const U = this.u, step = this.mind < .35 ? 3 : this.mind < .65 ? 2 : 1;
-    if (speed > .15) { this.phase = (this.phase + Math.min(speed, run || this.hurry ? 4 : 2.4) * dt / 1.5 * WALK) % WALK; U.frame.value = Math.floor(this.phase / step) * step; }
+    if (speed > .15) { this.phase = (this.phase + Math.min(speed, quick ? 4 : 2.4) * dt / 1.5 * WALK) % WALK; U.frame.value = Math.floor(this.phase / step) * step; }
     else { this.idle += dt * 1.6; const k = Math.floor(this.idle) % 6; U.frame.value = WALK + (k < 4 ? k : 6 - k); }
     if (U.cols.value === 1 && !this.art.walk) this.sprite.position.y = .045 + (calm ? 0 : Math.abs(Math.sin(this.phase / WALK * TAU)) * .035 * Math.min(1, speed)); // no walk pictures: bob along instead
     if (this.asleep > 0 && !this.acting && speed < .1 && !this.goal) this.act('sleep', 9); const A = this.acting; if (A) { // walking off ends it, and so does waking up. A strike goes on while moving
